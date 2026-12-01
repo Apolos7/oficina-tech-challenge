@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Esta linguagem ubíqua estabelece os termos que devem ser usados de forma consistente nas conversas do time, regras de negócio, documentação, APIs e código do Sistema de Gestão de Oficina Mecânica. Ela considera os requisitos funcionais e o [mapa semântico do Event Storming](event-storming-llm.json). As relações reconstruídas nesse mapa dependem de validação do time, pois o export não preserva as conexões de origem e destino.
+Esta linguagem ubíqua estabelece os termos que devem ser usados de forma consistente nas conversas do time, regras de negócio, documentação, APIs e código do Sistema de Gestão de Oficina Mecânica. Ela considera os requisitos funcionais e o [mapa semântico do Event Storming](event-storming-llm.json). O time validou os limites e as relações dos agregados no quadro; como o export não preserva os identificadores das conexões, os detalhes reconstruídos no mapa devem ser conferidos com o quadro.
 
 O termo preferencial deve ser adotado tanto no singular quanto no plural, evitando sinônimos que possam alterar o significado do domínio.
 
@@ -65,7 +65,7 @@ O fluxo associa a execução à aprovação do orçamento e a entrega à finaliz
 
 ## Contextos delimitados candidatos
 
-Os agrupamentos abaixo são propostas, não limites confirmados. O Event Storming identifica os agregados Cliente, Ordem de Serviço e Estoque; a definição dos contextos e dos limites entre agregados depende de validação do time.
+O time identificou os contextos delimitados e validou os limites e as relações dos agregados Cliente, Ordem de Serviço e Estoque no Event Storming. Os agrupamentos abaixo continuam como propostas: seus nomes e limites ainda precisam ser confrontados com os contextos identificados no quadro.
 
 | Contexto | Responsabilidade | Conceitos principais |
 | --- | --- | --- |
