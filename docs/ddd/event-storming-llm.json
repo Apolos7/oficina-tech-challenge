@@ -1,0 +1,289 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Mapa semântico do Event Storming para uso por agentes. É uma leitura normalizada do quadro, não um contrato de API nem um modelo de persistência.",
+  "source": {
+    "name": "Event Storming — Agregados",
+    "artifact": "FigJam exportado pelo time",
+    "notation": {
+      "CMD": "comando: intenção que solicita uma mudança",
+      "EV": "evento de domínio: fato que já ocorreu",
+      "POL": "política: regra ou reação que conecta fatos a novas ações",
+      "AT": "ator: papel humano que inicia uma ação",
+      "AG": "agregado: limite de consistência do domínio",
+      "ML": "modelo de leitura: projeção ou lista consultável"
+    },
+    "limitations": [
+      "O export não preserva os identificadores de origem e destino dos conectores.",
+      "As relações abaixo foram consolidadas a partir dos agrupamentos, nomes e sequência visual do quadro; validação do time ainda é necessária antes de tratá-las como regra definitiva."
+    ]
+  },
+  "actors": [
+    {
+      "id": "atendente",
+      "responsibilities": [
+        "identificar e cadastrar cliente e veículo",
+        "abrir, complementar e entregar ordem de serviço",
+        "registrar solicitações e mudanças administrativas"
+      ]
+    },
+    {
+      "id": "mecanico",
+      "responsibilities": [
+        "diagnosticar, executar e finalizar serviços",
+        "registrar serviços adicionais, execução e uso de peças"
+      ]
+    },
+    {
+      "id": "estoquista",
+      "responsibilities": [
+        "registrar recebimento de peças e insumos",
+        "manter pendências de estoque e atender reservas"
+      ]
+    },
+    {
+      "id": "cliente",
+      "responsibilities": [
+        "avaliar e aprovar ou rejeitar orçamento",
+        "ser identificado na retirada da ordem de serviço"
+      ]
+    }
+  ],
+  "aggregates": [
+    {
+      "id": "cliente",
+      "responsibility": "Manter a identidade do cliente e seus veículos cadastrados ou identificados.",
+      "commands": [
+        "Identificar cliente por CPF/CNPJ",
+        "Validar CPF ou CNPJ com Módulo 11",
+        "Cadastrar cliente",
+        "Atualizar cadastro do cliente",
+        "Identificar veículo pela placa",
+        "Validar formato da placa LLLNLNN ou LLLNNNN",
+        "Cadastrar veículo",
+        "Atualizar cadastro do veículo"
+      ],
+      "events": [
+        "Cliente localizado pelo CPF/CNPJ",
+        "Cliente não localizado pelo CPF/CNPJ",
+        "Documento do cliente validado",
+        "Cliente cadastrado",
+        "Cadastro do cliente atualizado",
+        "Veículo localizado pela placa",
+        "Veículo não localizado pela placa",
+        "Placa do veículo validada",
+        "Veículo cadastrado",
+        "Cadastro do veículo atualizado"
+      ],
+      "policies": [
+        "Validação CPF/CNPJ",
+        "Validação de formato de placa"
+      ],
+      "read_models": [
+        "Dados do cliente",
+        "Dados do veículo"
+      ]
+    },
+    {
+      "id": "ordem_servico",
+      "responsibility": "Controlar o ciclo de vida da ordem de serviço, do recebimento à entrega, incluindo cliente, veículo, diagnóstico, orçamento, execução e comunicação.",
+      "commands": [
+        "Cadastrar nova ordem de serviço",
+        "Gerar número da ordem de serviço",
+        "Incluir cliente identificado na ordem de serviço",
+        "Incluir veículo identificado na ordem de serviço",
+        "Enviar notificação sobre a nova ordem de serviço recebida",
+        "Registrar solicitações de serviços na ordem de serviço do cliente",
+        "Registrar ordem de serviço para em diagnóstico",
+        "Enviar notificação da ordem de serviço em diagnóstico",
+        "Registrar serviços adicionais na ordem de serviço caso identificada a necessidade",
+        "Gerar o orçamento da ordem de serviço",
+        "Registrar ordem de serviço como aguardando aprovação",
+        "Notificar cliente da ordem de serviço aguardando aprovação",
+        "Avaliar o orçamento gerado da ordem de serviço",
+        "Priorizar ordens de serviço aprovadas",
+        "Executar ordem de serviço",
+        "Notificação enviada informando o início da execução da ordem de serviço",
+        "Registrar execução de serviços da ordem de serviço",
+        "Registrar ordem de serviço como em análise em caso de identificação de necessidade de serviços adicionais",
+        "Registrar ordem de serviço como finalizada",
+        "Notificar cliente da finalização da ordem de serviço",
+        "Registrar ordem de serviço como entregue pelo número e mediante identificação do cliente",
+        "Enviar notificação da situação entregue da ordem de serviço"
+      ],
+      "events": [
+        "Ordem de serviço é cadastrada",
+        "Número da ordem de serviço gerado",
+        "Ordem de serviço é registrada como recebida",
+        "Cliente incluído na ordem de serviço",
+        "Veículo incluído na ordem de serviço",
+        "Serviços solicitados registrados na ordem de serviço",
+        "Ordem de serviço é registrada como em diagnóstico",
+        "Notificação da ordem de serviço em diagnóstico enviada",
+        "Serviços adicionais registrados na ordem de serviço",
+        "Orçamento gerado",
+        "Ordem de serviço é registrada como aguardando aprovação",
+        "Cliente notificado sobre a nova ordem de serviço recebida",
+        "Cliente notificado sobre a ordem de serviço aguardando aprovação",
+        "Orçamento da ordem de serviço aprovado",
+        "Orçamento da ordem de serviço rejeitado",
+        "Ordem de serviço priorizada",
+        "Ordem de serviço registrada como em execução",
+        "Notificação informando o início da execução enviada ao cliente",
+        "Serviços da ordem de serviço são registrados como executados",
+        "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais",
+        "Ordem de serviço é registrada como finalizada",
+        "Cliente notificado sobre a finalização da ordem de serviço",
+        "Ordem de serviço do número é registrada como entregue mediante identificação do cliente",
+        "Notificação da situação entregue enviada ao cliente com número da ordem de serviço"
+      ],
+      "policies": [
+        "Geração do número da ordem de serviço",
+        "Atualização da ordem de serviço para recebida",
+        "Geração automática do orçamento com base na ordem de serviço",
+        "Atualização da ordem de serviço para aguardando aprovação do orçamento",
+        "Enviar notificação ao cliente com o número da ordem de serviço criada",
+        "Enviar notificação ao cliente com o número da ordem de serviço e orçamento para aprovação",
+        "Enviar notificação da situação em diagnóstico ao cliente com o número da ordem de serviço",
+        "Notificação para o cliente informando a execução da ordem de serviço com o número",
+        "Notificação para o cliente informando finalização da ordem de serviço com o número",
+        "Notificação para o cliente informando a situação entregue da ordem de serviço com o número"
+      ],
+      "read_models": [
+        "Lista de ordens de serviço",
+        "Ordens de serviço com orçamento aprovado",
+        "Ordens de serviço priorizadas",
+        "Ordens de serviço finalizadas",
+        "Critérios de priorização de ordem de serviço"
+      ]
+    },
+    {
+      "id": "estoque",
+      "responsibility": "Controlar disponibilidade, reserva, pendência, compra, entrada e baixa de peças e insumos usados nas ordens de serviço.",
+      "commands": [
+        "Incluir peças e insumos na ordem de serviço",
+        "Reservar peças e insumos da ordem de serviço no estoque",
+        "Registrar peças e insumos como pendentes na ordem de serviço",
+        "Registrar peças e insumos pendentes no estoque",
+        "Gerar pedido de compra de peças e insumos pendentes",
+        "Cadastrar peças e insumos recebidos",
+        "Atualizar peças e insumos pendentes em ordens de serviço",
+        "Registar uso de peças e insumos reservados na ordem de serviço",
+        "Registrar no estoque peças e insumos utilizados pela ordem de serviço"
+      ],
+      "events": [
+        "Peças e insumos incluídos na ordem de serviço",
+        "Peças e insumos reservados no estoque para a ordem de serviço",
+        "Estoque insuficiente identificado",
+        "Peças e insumos registrados como pendentes na ordem de serviço",
+        "Peças e insumos registrados como pendentes no estoque",
+        "Pedido de compra de peças e insumos pendentes gerado",
+        "Peças e insumos recebidos cadastrados",
+        "Entrada de peças e insumos registrada nas ordens de serviços pendentes",
+        "Uso de peças e insumos são registrados na ordem de serviço",
+        "Estoque atualizado após uso de peças e insumos na ordem de serviço"
+      ],
+      "policies": [
+        "Reserva de peças e insumos no estoque para a ordem de serviço",
+        "Geração de pendência de peças e insumos no estoque",
+        "Atualização das ordens de serviço com peças e insumos pendentes",
+        "Atualização do estoque com peças e insumos utilizados na ordem de serviço"
+      ],
+      "read_models": [
+        "Lista de peças e insumos disponíveis",
+        "Lista de peças e insumos pendentes no estoque"
+      ]
+    }
+  ],
+  "cross_aggregate_communication": [
+    {
+      "from": "cliente",
+      "to": "ordem_servico",
+      "purpose": "Uma ordem de serviço recebe referências ao cliente e ao veículo identificados ou cadastrados.",
+      "evidence": ["Cliente incluído na ordem de serviço", "Veículo incluído na ordem de serviço"]
+    },
+    {
+      "from": "ordem_servico",
+      "to": "estoque",
+      "purpose": "A ordem solicita inclusão e reserva de peças; o estoque responde com reserva ou pendência/insuficiência.",
+      "evidence": ["Peças e insumos incluídos na ordem de serviço", "Peças e insumos reservados no estoque para a ordem de serviço", "Estoque insuficiente identificado"]
+    },
+    {
+      "from": "estoque",
+      "to": "ordem_servico",
+      "purpose": "A entrada de itens pendentes atualiza as ordens de serviço que aguardavam material.",
+      "evidence": ["Entrada de peças e insumos registrada nas ordens de serviços pendentes"]
+    },
+    {
+      "from": "ordem_servico",
+      "to": "cliente",
+      "purpose": "O cliente é notificado em marcos do ciclo de vida: criação, diagnóstico, aguardando aprovação, execução, finalização e entrega.",
+      "evidence": ["Cliente notificado sobre a nova ordem de serviço recebida", "Notificação da ordem de serviço em diagnóstico enviada", "Cliente notificado sobre a ordem de serviço aguardando aprovação", "Notificação informando o início da execução enviada ao cliente", "Cliente notificado sobre a finalização da ordem de serviço", "Notificação da situação entregue enviada ao cliente com número da ordem de serviço"]
+    }
+  ],
+  "causal_flows": [
+    {
+      "id": "identificar_ou_cadastrar_cliente",
+      "steps": [
+        "Atendente solicita identificação por CPF/CNPJ.",
+        "Cliente localizado pelo CPF/CNPJ encerra a busca; cliente não localizado aciona validação CPF/CNPJ.",
+        "Documento validado permite cadastrar ou atualizar o cliente.",
+        "Cliente cadastrado ou atualizado torna seus dados disponíveis à ordem de serviço."
+      ]
+    },
+    {
+      "id": "identificar_ou_cadastrar_veiculo",
+      "steps": [
+        "Atendente identifica veículo pela placa.",
+        "Veículo não localizado aciona validação do formato da placa.",
+        "Placa validada permite cadastrar ou atualizar o veículo.",
+        "Veículo identificado ou cadastrado pode ser incluído na ordem de serviço."
+      ]
+    },
+    {
+      "id": "abertura_e_diagnostico_da_ordem",
+      "steps": [
+        "Atendente cadastra nova ordem de serviço; o fato de recebimento aciona a política de geração do número.",
+        "Cliente e veículo são incluídos; a criação dispara notificação ao cliente com o número.",
+        "Solicitações de serviço são registradas e a ordem entra em diagnóstico.",
+        "A situação de diagnóstico é comunicada ao cliente.",
+        "Se houver serviços adicionais, eles são registrados e a ordem retorna para análise."
+      ]
+    },
+    {
+      "id": "orcamento_e_aprovacao",
+      "steps": [
+        "A ordem em diagnóstico gera orçamento automaticamente com base nos seus itens.",
+        "A ordem passa para aguardando aprovação e o cliente recebe orçamento e número da ordem.",
+        "Cliente avalia o orçamento e produz aprovação ou rejeição.",
+        "Aprovação habilita priorização e preparação para execução; rejeição impede assumir execução sem nova decisão."
+      ]
+    },
+    {
+      "id": "reserva_e_reposicao_de_estoque",
+      "steps": [
+        "Itens são incluídos na ordem e o estoque tenta reservá-los.",
+        "Se houver insuficiência, itens ficam pendentes e é gerado pedido de compra.",
+        "Estoquista cadastra o recebimento; as ordens pendentes são atualizadas.",
+        "Na execução, o uso reservado é registrado e o estoque sofre baixa."
+      ]
+    },
+    {
+      "id": "execucao_finalizacao_e_entrega",
+      "steps": [
+        "Mecânico executa a ordem; a ordem entra em execução e o cliente é notificado.",
+        "Serviços executados e consumo de peças são registrados.",
+        "Mecânico finaliza a ordem; o cliente é notificado sobre a finalização.",
+        "Atendente entrega a ordem pelo número e mediante identificação do cliente; a situação entregue é notificada."
+      ]
+    }
+  ],
+  "agent_guidance": {
+    "invariants_to_preserve": [
+      "O orçamento deve ser avaliado pelo cliente antes de a ordem avançar para a execução.",
+      "A ordem só deve usar peças reservadas ou seguir o fluxo explícito de pendência e reposição.",
+      "A entrega exige o número da ordem e a identificação do cliente.",
+      "Regras de CPF/CNPJ e placa são políticas explícitas, não validações dispersas no adaptador HTTP."
+    ],
+    "implementation_hint": "Modele comandos como entradas dos casos de uso, eventos como fatos imutáveis e políticas como processadores/regras que podem emitir um novo comando. Mantenha as integrações de notificação e estoque atrás de portas de saída."
+  }
+}
