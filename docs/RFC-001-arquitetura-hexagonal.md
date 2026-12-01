@@ -1,14 +1,20 @@
 # RFC-001 - Adoção de arquitetura hexagonal no monólito
 
 - **Data:** 26/11/2026
-- **Status:** Aberta para comentários
+- **Status:** Encerrada (Aprovada)
 - **Responsável:** Ítalo Martins de Deus
 
 ## Resumo
 
-Propõe-se a adoção de uma arquitetura hexagonal para o back-end monolítico do sistema da oficina.
+Foi aprovada a adoção de uma arquitetura hexagonal para o back-end monolítico do sistema da oficina.
 
-A arquitetura deve manter as regras de negócio isoladas de frameworks, banco de dados e interfaces externas, facilitando testes, manutenção e evolução do sistema.
+A decisão mantém as regras de negócio isoladas de frameworks, banco de dados e interfaces externas, facilitando testes, manutenção e evolução do sistema. A decisão formal está registrada na [ADR-003](ADR-003-adocao-arquitetura-hexagonal.md).
+
+## Resultado da revisão
+
+A proposta foi aprovada pelo time em 30/11/2026. A solução será implementada como um único back-end monolítico com arquitetura hexagonal; não haverá divisão em microserviços nesta fase.
+
+Os itens antes listados como pontos em aberto passam a orientar o detalhamento e a implementação da decisão, sem alterar a direção arquitetural aprovada.
 
 ## Problema
 
@@ -215,7 +221,7 @@ A proposta será considerada adequada se:
 - A autenticação JWT estiver restrita às APIs administrativas;
 - A cobertura mínima de 80% for atingida nos domínios críticos.
 
-## Pontos em aberto
+## Pendências de implementação
 
 - Identificação final dos bounded contexts após o Event Storming;
 - Definição dos agregados e limites da `OrdemServico`;
@@ -228,9 +234,7 @@ A proposta será considerada adequada se:
 
 ## Próximos passos
 
-1. Revisar esta RFC com o grupo.
-2. Validar os limites do domínio a partir do Event Storming.
-3. Ajustar a proposta conforme os comentários.
-4. Formalizar a decisão em uma ADR caso a proposta seja aprovada.
-5. Implementar a estrutura inicial do monólito.
-6. Validar a arquitetura com testes dos principais casos de uso.
+1. Validar os limites do domínio a partir do Event Storming.
+2. Definir os agregados, a matriz de transições de status e os limites transacionais.
+3. Implementar a estrutura inicial do monólito conforme a [ADR-003](ADR-003-adocao-arquitetura-hexagonal.md).
+4. Validar a arquitetura com testes dos principais casos de uso.
