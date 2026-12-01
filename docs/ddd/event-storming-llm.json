@@ -1,21 +1,13 @@
 {
-  "schema_version": "1.0",
-  "purpose": "Mapa semântico do Event Storming para uso por agentes. É uma leitura normalizada do quadro, não um contrato de API nem um modelo de persistência.",
-  "source": {
-    "name": "Event Storming — Agregados",
-    "artifact": "FigJam exportado pelo time",
-    "notation": {
-      "CMD": "comando: intenção que solicita uma mudança",
-      "EV": "evento de domínio: fato que já ocorreu",
-      "POL": "política: regra ou reação que conecta fatos a novas ações",
-      "AT": "ator: papel humano que inicia uma ação",
-      "AG": "agregado: limite de consistência do domínio",
-      "ML": "modelo de leitura: projeção ou lista consultável"
-    },
-    "limitations": [
-      "O export não preserva os identificadores de origem e destino dos conectores.",
-      "As relações abaixo foram consolidadas a partir dos agrupamentos, nomes e sequência visual do quadro; validação do time ainda é necessária antes de tratá-las como regra definitiva."
-    ]
+  "schema_version": "2.0",
+  "purpose": "Representação definitiva e única do Event Storming para uso por agentes. Descreve o vocabulário do domínio, responsabilidades e relações causais explícitas entre atores, comandos, eventos, políticas e modelos de leitura.",
+  "notation": {
+    "CMD": "comando: intenção que solicita uma mudança",
+    "EV": "evento de domínio: fato que já ocorreu",
+    "POL": "política: regra ou reação que conecta fatos a novas ações",
+    "AT": "ator: papel humano que inicia uma ação",
+    "AG": "agregado: limite de consistência do domínio",
+    "ML": "modelo de leitura: projeção ou lista consultável"
   },
   "actors": [
     {
@@ -194,33 +186,7 @@
       ]
     }
   ],
-  "cross_aggregate_communication": [
-    {
-      "from": "cliente",
-      "to": "ordem_servico",
-      "purpose": "Uma ordem de serviço recebe referências ao cliente e ao veículo identificados ou cadastrados.",
-      "evidence": ["Cliente incluído na ordem de serviço", "Veículo incluído na ordem de serviço"]
-    },
-    {
-      "from": "ordem_servico",
-      "to": "estoque",
-      "purpose": "A ordem solicita inclusão e reserva de peças; o estoque responde com reserva ou pendência/insuficiência.",
-      "evidence": ["Peças e insumos incluídos na ordem de serviço", "Peças e insumos reservados no estoque para a ordem de serviço", "Estoque insuficiente identificado"]
-    },
-    {
-      "from": "estoque",
-      "to": "ordem_servico",
-      "purpose": "A entrada de itens pendentes atualiza as ordens de serviço que aguardavam material.",
-      "evidence": ["Entrada de peças e insumos registrada nas ordens de serviços pendentes"]
-    },
-    {
-      "from": "ordem_servico",
-      "to": "cliente",
-      "purpose": "O cliente é notificado em marcos do ciclo de vida: criação, diagnóstico, aguardando aprovação, execução, finalização e entrega.",
-      "evidence": ["Cliente notificado sobre a nova ordem de serviço recebida", "Notificação da ordem de serviço em diagnóstico enviada", "Cliente notificado sobre a ordem de serviço aguardando aprovação", "Notificação informando o início da execução enviada ao cliente", "Cliente notificado sobre a finalização da ordem de serviço", "Notificação da situação entregue enviada ao cliente com número da ordem de serviço"]
-    }
-  ],
-  "causal_flows": [
+  "narrative_flows": [
     {
       "id": "identificar_ou_cadastrar_cliente",
       "steps": [
@@ -285,5 +251,697 @@
       "Regras de CPF/CNPJ e placa são políticas explícitas, não validações dispersas no adaptador HTTP."
     ],
     "implementation_hint": "Modele comandos como entradas dos casos de uso, eventos como fatos imutáveis e políticas como processadores/regras que podem emitir um novo comando. Mantenha as integrações de notificação e estoque atrás de portas de saída."
-  }
+  },
+  "connections": [
+    {
+      "from": "Avaliar o orçamento gerado da ordem de serviço",
+      "to": "Orçamento da ordem de serviço aprovado"
+    },
+    {
+      "from": "Avaliar o orçamento gerado da ordem de serviço",
+      "to": "Orçamento da ordem de serviço rejeitado"
+    },
+    {
+      "from": "Priorizar ordens de serviço aprovadas",
+      "to": "Ordem de serviço priorizada"
+    },
+    {
+      "from": "Orçamento da ordem de serviço aprovado",
+      "to": "Priorizar ordens de serviço aprovadas"
+    },
+    {
+      "from": "Identificar cliente por CPF/CNPJ",
+      "to": "Cliente localizado pelo CPF/CNPJ"
+    },
+    {
+      "from": "Identificar cliente por CPF/CNPJ",
+      "to": "Cliente não localizado pelo CPF/CNPJ"
+    },
+    {
+      "from": "Documento do cliente validado",
+      "to": "Cadastrar cliente"
+    },
+    {
+      "from": "Validar CPF ou CNPJ com Módulo 11",
+      "to": "Documento do cliente validado"
+    },
+    {
+      "from": "Identificar veículo pela placa",
+      "to": "Veículo localizado pela placa"
+    },
+    {
+      "from": "Identificar veículo pela placa",
+      "to": "Veículo não localizado pela placa"
+    },
+    {
+      "from": "Cliente cadastrado",
+      "to": "Identificar veículo pela placa"
+    },
+    {
+      "from": "Cadastrar cliente",
+      "to": "Cliente cadastrado"
+    },
+    {
+      "from": "Validar formato da placa LLLNLNN ou LLLNNNN",
+      "to": "Placa do veículo validada"
+    },
+    {
+      "from": "Placa do veículo validada",
+      "to": "Cadastrar veículo"
+    },
+    {
+      "from": "Veículo cadastrado",
+      "to": "Cadastrar nova ordem de serviço"
+    },
+    {
+      "from": "Cadastrar veículo",
+      "to": "Veículo cadastrado"
+    },
+    {
+      "from": "Atualizar cadastro do veículo",
+      "to": "Cadastro do veículo atualizado"
+    },
+    {
+      "from": "Veículo localizado pela placa",
+      "to": "Atualizar cadastro do veículo"
+    },
+    {
+      "from": "Cadastro do cliente atualizado",
+      "to": "Identificar veículo pela placa"
+    },
+    {
+      "from": "Atualizar cadastro do cliente",
+      "to": "Cadastro do cliente atualizado"
+    },
+    {
+      "from": "Cliente localizado pelo CPF/CNPJ",
+      "to": "Atualizar cadastro do cliente"
+    },
+    {
+      "from": "Cadastro do veículo atualizado",
+      "to": "Cadastrar nova ordem de serviço"
+    },
+    {
+      "from": "Incluir veículo identificado na ordem de serviço",
+      "to": "Veículo incluído na ordem de serviço"
+    },
+    {
+      "from": "Registrar solicitações de serviços na ordem de serviço do cliente",
+      "to": "Serviços solicitados registrados na ordem de serviço"
+    },
+    {
+      "from": "Veículo incluído na ordem de serviço",
+      "to": "Registrar solicitações de serviços na ordem de serviço do cliente"
+    },
+    {
+      "from": "Cadastrar nova ordem de serviço",
+      "to": "Ordem de serviço é cadastrada"
+    },
+    {
+      "from": "Registrar ordem de serviço para em diagnóstico",
+      "to": "Ordem de serviço é registrada como em diagnóstico"
+    },
+    {
+      "from": "Serviços solicitados registrados na ordem de serviço",
+      "to": "Registrar ordem de serviço para em diagnóstico"
+    },
+    {
+      "from": "Registrar serviços adicionais na ordem de serviço casa identificada a necessidade",
+      "to": "Serviços adicionais registrado na ordem de serviço"
+    },
+    {
+      "from": "Ordem de serviço é registrada como em diagnóstico",
+      "to": "Registrar serviços adicionais na ordem de serviço casa identificada a necessidade"
+    },
+    {
+      "from": "Incluir peças e insumos na ordem de serviço",
+      "to": "Estoque insuficiente identificado"
+    },
+    {
+      "from": "Serviços adicionais registrado na ordem de serviço",
+      "to": "Incluir peças e insumos na ordem de serviço"
+    },
+    {
+      "from": "Lista de ordens de serviço",
+      "to": "Registrar ordem de serviço para em diagnóstico"
+    },
+    {
+      "from": "Dados do cliente",
+      "to": "Atualizar cadastro do cliente"
+    },
+    {
+      "from": "Dados do veículo",
+      "to": "Atualizar cadastro do veículo"
+    },
+    {
+      "from": "Estoque insuficiente identificado",
+      "to": "Registrar peças e insumos como pendentes na ordem de serviço"
+    },
+    {
+      "from": "Registrar peças e insumos como pendentes na ordem de serviço",
+      "to": "Peças e insumos registrados como pendentes na ordem de serviço"
+    },
+    {
+      "from": "Lista de peças e insumos disponíveis",
+      "to": "Incluir peças e insumos na ordem de serviço"
+    },
+    {
+      "from": "Registrar peças e insumos pendentes no estoque",
+      "to": "Peças e insumos registrados como pendentes no estoque"
+    },
+    {
+      "from": "Gerar pedido de compra de peças e insumos pendentes",
+      "to": "Pedido de compra de peças e insumos pendentes gerado"
+    },
+    {
+      "from": "Peças e insumos registrados como pendentes no estoque",
+      "to": "Gerar pedido de compra de peças e insumos pendentes"
+    },
+    {
+      "from": "Lista de peças e insumos pendentes no estoque",
+      "to": "Gerar pedido de compra de peças e insumos pendentes"
+    },
+    {
+      "from": "Cadastrar peças e insumos recebidos",
+      "to": "Peças e insumos recebidos cadastrados"
+    },
+    {
+      "from": "Pedido de compra de peças e insumos pendentes gerado",
+      "to": "Cadastrar peças e insumos recebidos"
+    },
+    {
+      "from": "Atualizar peças e insumidos pendentes em ordens de serviço",
+      "to": "Entrada de peças e insumos registrada nas ordens de serviços pendentes"
+    },
+    {
+      "from": "Incluir peças e insumos na ordem de serviço",
+      "to": "Peças e insumos incluído na ordem de serviço"
+    },
+    {
+      "from": "Reservar peças e insumos da ordem de serviço no estoque",
+      "to": "Peças e insumos reservados no estoque para a ordem de serviço"
+    },
+    {
+      "from": "Gerar o orçamento da ordem de serviço",
+      "to": "Orçamento gerado"
+    },
+    {
+      "from": "Registrar ordem de serviço como aguardando aprovação",
+      "to": "Ordem de serviço é registrada como aguardando aprovação"
+    },
+    {
+      "from": "Cliente notificado sobre a ordem de serviço aguardando aprovação",
+      "to": "Avaliar o orçamento gerado da ordem de serviço"
+    },
+    {
+      "from": "Notificar cliente da ordem de serviço aguardando aprovação",
+      "to": "Cliente notificado sobre a ordem de serviço aguardando aprovação"
+    },
+    {
+      "from": "Critérios de priorização de ordem de serviço",
+      "to": "Priorizar ordens de serviço aprovadas"
+    },
+    {
+      "from": "Ordens de serviço com orçamento aprovado",
+      "to": "Critérios de priorização de ordem de serviço"
+    },
+    {
+      "from": "Ordem de serviço priorizada",
+      "to": "Executar ordem de serviço"
+    },
+    {
+      "from": "Ordens de serviço priorizadas",
+      "to": "Executar ordem de serviço"
+    },
+    {
+      "from": "Registrar execução serviços da ordem de serviço",
+      "to": "Serviços da ordem de serviços são registrados como  executados"
+    },
+    {
+      "from": "Serviços da ordem de serviços são registrados como  executados",
+      "to": "Registar uso de peças e insumos reservados na ordem de serviço"
+    },
+    {
+      "from": "Registrar no estoque peças e insumos utilizados pela ordem de serviço",
+      "to": "Estoque atualizado após uso de peças e insumos na ordem de serviço"
+    },
+    {
+      "from": "Registar uso de peças e insumos reservados na ordem de serviço",
+      "to": "Uso de peças e insumos são registrados na ordem de serviço"
+    },
+    {
+      "from": "Estoque atualizado após uso de peças e insumos na ordem de serviço",
+      "to": "Registrar ordem serviço como finalizada"
+    },
+    {
+      "from": "Registrar ordem serviço como finalizada",
+      "to": "Ordem de serviço é registrada como finalizada"
+    },
+    {
+      "from": "Cliente notificado sobre a finalização da ordem de serviço",
+      "to": "Registrar ordem de serviço como entregue pelo número e mediante identificação do cliente"
+    },
+    {
+      "from": "Notificar cliente da finalização da ordem de serviço",
+      "to": "Cliente notificado sobre a finalização da ordem de serviço"
+    },
+    {
+      "from": "Ordens de serviço finalizadas",
+      "to": "Registrar ordem de serviço como entregue pelo número e mediante identificação do cliente"
+    },
+    {
+      "from": "Incluir cliente identificado na ordem de serviço",
+      "to": "Cliente incluído na ordem de serviço"
+    },
+    {
+      "from": "Cliente notificado sobre a nova ordem de serviço recebida",
+      "to": "Incluir veículo identificado na ordem de serviço"
+    },
+    {
+      "from": "Envia notificação sobre a nova ordem de serviço recebida",
+      "to": "Cliente notificado sobre a nova ordem de serviço recebida"
+    },
+    {
+      "from": "Notificação da ordem de serviço em diagnóstico enviada",
+      "to": "Incluir peças e insumos na ordem de serviço"
+    },
+    {
+      "from": "Envia notificação da ordem de serviço em diagnóstico",
+      "to": "Notificação da ordem de serviço em diagnóstico enviada"
+    },
+    {
+      "from": "Registrar ordem de serviço como recebida",
+      "to": "Ordem de serviço é registrada como recebida"
+    },
+    {
+      "from": "Número da ordem de serviço gerado",
+      "to": "Incluir cliente identificado na ordem de serviço"
+    },
+    {
+      "from": "Gerar número da ordem de serviço",
+      "to": "Número da ordem de serviço gerado"
+    },
+    {
+      "from": "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais",
+      "to": "Registrar serviços adicionais na ordem de serviço casa identificada a necessidade"
+    },
+    {
+      "from": "Notificação enviada informando o inicio da execução da ordem de serviço",
+      "to": "Notificação informando o inicio da execução enviada ao cliente"
+    },
+    {
+      "from": "Executar ordem de serviço",
+      "to": "Ordem de serviço registrada como em execução"
+    },
+    {
+      "from": "Notificação informando o inicio da execução enviada ao cliente",
+      "to": "Registrar execução serviços da ordem de serviço"
+    },
+    {
+      "from": "Registrar ordem de serviço como entregue pelo número e mediante identificação do cliente",
+      "to": "Ordem de serviço do número é registrada como entregue mediante identificação do cliente"
+    },
+    {
+      "from": "Enviar notificação da situação entregue da ordem de serviço",
+      "to": "Notificação da situação entregue enviada ao cliente com número da ordem de serviço"
+    },
+    {
+      "from": "Registrar ordem de serviço como em análise em caso de identificação de necessidade de serviços adicionais",
+      "to": "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais"
+    },
+    {
+      "from": "Estoque atualizado após uso de peças e insumos na ordem de serviço",
+      "to": "Registrar ordem de serviço como em análise em caso de identificação de necessidade de serviços adicionais"
+    },
+    {
+      "from": "Orçamento da ordem de serviço rejeitado",
+      "to": "Registrar ordem serviço como finalizada"
+    },
+    {
+      "from": "Registrar ordem serviço como finalizada",
+      "to": "Ordem de serviço é registrada como finalizada"
+    },
+    {
+      "from": "Avaliar o orçamento gerado da ordem de serviço",
+      "to": "Orçamento da ordem de serviço aprovado"
+    },
+    {
+      "from": "Cliente",
+      "to": "Orçamento da ordem de serviço rejeitado"
+    },
+    {
+      "from": "Identificar cliente por CPF/CNPJ",
+      "to": "Cliente localizado pelo CPF/CNPJ"
+    },
+    {
+      "from": "Identificar cliente por CPF/CNPJ",
+      "to": "Cliente não localizado pelo CPF/CNPJ"
+    },
+    {
+      "from": "Documento do cliente validado",
+      "to": "Atendente"
+    },
+    {
+      "from": "Validar CPF ou CNPJ com Módulo 11",
+      "to": "Documento do cliente validado"
+    },
+    {
+      "from": "Identificar veículo pela placa",
+      "to": "Veículo localizado pela placa"
+    },
+    {
+      "from": "Identificar veículo pela placa",
+      "to": "Veículo não localizado pela placa"
+    },
+    {
+      "from": "Validação de formato de placa",
+      "to": "Validar formato da placa LLLNLNN ou LLLNNNN"
+    },
+    {
+      "from": "Cliente cadastrado",
+      "to": "Atendente"
+    },
+    {
+      "from": "Cadastrar cliente",
+      "to": "Cliente cadastrado"
+    },
+    {
+      "from": "Validar formato da placa LLLNLNN ou LLLNNNN",
+      "to": "Placa do veículo validada"
+    },
+    {
+      "from": "Placa do veículo validada",
+      "to": "Atendente"
+    },
+    {
+      "from": "Veículo cadastrado",
+      "to": "Atendente"
+    },
+    {
+      "from": "Cadastrar veículo",
+      "to": "Veículo cadastrado"
+    },
+    {
+      "from": "Cadastro do veículo atualizado",
+      "to": "Atendente"
+    },
+    {
+      "from": "Cadastro do cliente atualizado",
+      "to": "Atendente"
+    },
+    {
+      "from": "Incluir veículo identificado na ordem de serviço",
+      "to": "Veículo incluído na ordem de serviço"
+    },
+    {
+      "from": "Veículo incluído na ordem de serviço",
+      "to": "Atendente"
+    },
+    {
+      "from": "Registrar solicitações de serviços na ordem de serviço do cliente",
+      "to": "Serviços solicitados registrados na ordem de serviço"
+    },
+    {
+      "from": "Cadastrar nova ordem de serviço",
+      "to": "Ordem de serviço é cadastrada"
+    },
+    {
+      "from": "Registrar serviços adicionais na ordem de serviço casa identificada a necessidade",
+      "to": "Serviços adicionais registrado na ordem de serviço"
+    },
+    {
+      "from": "Serviços solicitados registrados na ordem de serviço",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Atualizar cadastro do cliente",
+      "to": "Cadastro do cliente atualizado"
+    },
+    {
+      "from": "Cliente localizado pelo CPF/CNPJ",
+      "to": "Atendente"
+    },
+    {
+      "from": "Veículo localizado pela placa",
+      "to": "Atendente"
+    },
+    {
+      "from": "Atualizar cadastro do veículo",
+      "to": "Cadastro do veículo atualizado"
+    },
+    {
+      "from": "Estoque insuficiente identificado",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Geração de pendência de peças e insumos no estoque",
+      "to": "Registrar peças e insumos pendentes no estoque"
+    },
+    {
+      "from": "Registrar peças e insumos como pendentes na ordem de serviço",
+      "to": "Peças e insumos registrados como pendentes na ordem de serviço"
+    },
+    {
+      "from": "Serviços adicionais registrado na ordem de serviço",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Registrar peças e insumos pendentes no estoque",
+      "to": "Peças e insumos registrados como pendentes no estoque"
+    },
+    {
+      "from": "Gerar pedido de compra de peças e insumos pendentes",
+      "to": "Pedido de compra de peças e insumos pendentes gerado"
+    },
+    {
+      "from": "Peças e insumos registrados como pendentes no estoque",
+      "to": "Lista de peças e insumos pendentes no estoque"
+    },
+    {
+      "from": "Pedido de compra de peças e insumos pendentes gerado",
+      "to": "Estoquista"
+    },
+    {
+      "from": "Cadastrar peças e insumos recebidos",
+      "to": "Peças e insumos recebidos cadastrados"
+    },
+    {
+      "from": "Atualizar peças e insumidos pendentes em ordens de serviço",
+      "to": "Entrada de peças e insumos registrada nas ordens de serviços pendentes"
+    },
+    {
+      "from": "Reservar peças e insumos da ordem de serviço no estoque",
+      "to": "Peças e insumos reservados no estoque para a ordem de serviço"
+    },
+    {
+      "from": "Enviar notificação ao cliente com o número da ordem de serviço e orçamento para aprovação",
+      "to": "Notificar cliente da ordem de serviço aguardando aprovação"
+    },
+    {
+      "from": "Gerar o orçamento da ordem de serviço",
+      "to": "Orçamento gerado"
+    },
+    {
+      "from": "Registrar ordem de serviço como aguardando aprovação",
+      "to": "Ordem de serviço é registrada como aguardando aprovação"
+    },
+    {
+      "from": "Cliente notificado sobre a ordem de serviço aguardando aprovação",
+      "to": "Cliente"
+    },
+    {
+      "from": "Notificar cliente da ordem de serviço aguardando aprovação",
+      "to": "Cliente notificado sobre a ordem de serviço aguardando aprovação"
+    },
+    {
+      "from": "Priorizar ordens de serviço aprovadas",
+      "to": "Ordem de serviço priorizada"
+    },
+    {
+      "from": "Orçamento da ordem de serviço aprovado",
+      "to": "Atendente"
+    },
+    {
+      "from": "Ordem de serviço priorizada",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Registrar execução serviços da ordem de serviço",
+      "to": "Serviços da ordem de serviços são registrados como  executados"
+    },
+    {
+      "from": "Serviços da ordem de serviços são registrados como  executados",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Registrar no estoque peças e insumos utilizados pela ordem de serviço",
+      "to": "Estoque atualizado após uso de peças e insumos na ordem de serviço"
+    },
+    {
+      "from": "Registar uso de peças e insumos reservados na ordem de serviço",
+      "to": "Uso de peças e insumos são registrados na ordem de serviço"
+    },
+    {
+      "from": "Estoque atualizado após uso de peças e insumos na ordem de serviço",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Registrar ordem serviço como finalizada",
+      "to": "Ordem de serviço é registrada como finalizada"
+    },
+    {
+      "from": "Notificar cliente da finalização da ordem de serviço",
+      "to": "Cliente notificado sobre a finalização da ordem de serviço"
+    },
+    {
+      "from": "Cliente notificado sobre a finalização da ordem de serviço",
+      "to": "Atendente"
+    },
+    {
+      "from": "Incluir cliente identificado na ordem de serviço",
+      "to": "Cliente incluído na ordem de serviço"
+    },
+    {
+      "from": "Cliente notificado sobre a nova ordem de serviço recebida",
+      "to": "Atendente"
+    },
+    {
+      "from": "Envia notificação sobre a nova ordem de serviço recebida",
+      "to": "Cliente notificado sobre a nova ordem de serviço recebida"
+    },
+    {
+      "from": "Registrar ordem de serviço para em diagnóstico",
+      "to": "Ordem de serviço é registrada como em diagnóstico"
+    },
+    {
+      "from": "Enviar notificação da situação em diagnóstico ao cliente com o numero da ordem de serviço",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Notificação da ordem de serviço em diagnóstico enviada",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Envia notificação da ordem de serviço em diagnóstico",
+      "to": "Notificação da ordem de serviço em diagnóstico enviada"
+    },
+    {
+      "from": "Registrar ordem de serviço como recebida",
+      "to": "Ordem de serviço é registrada como recebida"
+    },
+    {
+      "from": "Número da ordem de serviço gerado",
+      "to": "Atendente"
+    },
+    {
+      "from": "Gerar número da ordem de serviço",
+      "to": "Número da ordem de serviço gerado"
+    },
+    {
+      "from": "Notificação para o cliente informando a execução da ordem de serviço com o número",
+      "to": "Notificação enviada informando o inicio da execução da ordem de serviço"
+    },
+    {
+      "from": "Notificação enviada informando o inicio da execução da ordem de serviço",
+      "to": "Notificação informando o inicio da execução enviada ao cliente"
+    },
+    {
+      "from": "Executar ordem de serviço",
+      "to": "Ordem de serviço registrada como em execução"
+    },
+    {
+      "from": "Notificação informando o inicio da execução enviada ao cliente",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Registrar ordem de serviço como entregue pelo número e mediante identificação do cliente",
+      "to": "Ordem de serviço do número é registrada como entregue mediante identificação do cliente"
+    },
+    {
+      "from": "Enviar notificação da situação entregue da ordem de serviço",
+      "to": "Notificação da situação entregue enviada ao cliente com número da ordem de serviço"
+    },
+    {
+      "from": "Registrar ordem de serviço como em análise em caso de identificação de necessidade de serviços adicionais",
+      "to": "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais"
+    },
+    {
+      "from": "Validação CPF/CNPJ",
+      "to": "Validar CPF ou CNPJ com Módulo 11"
+    },
+    {
+      "from": "Atualização da ordem de serviço para recebida",
+      "to": "Registrar ordem de serviço como recebida"
+    },
+    {
+      "from": "Enviar notificação ao cliente com o número da ordem de serviço criada",
+      "to": "Envia notificação sobre a nova ordem de serviço recebida"
+    },
+    {
+      "from": "Geração do número da ordem de serviço",
+      "to": "Gerar número da ordem de serviço"
+    },
+    {
+      "from": "Geração automática do orçamento com base na ordem de serviço",
+      "to": "Gerar o orçamento da ordem de serviço"
+    },
+    {
+      "from": "Reserva de peças e insumos no estoque para a ordem de serviço",
+      "to": "Reservar peças e insumos da ordem de serviço no estoque"
+    },
+    {
+      "from": "Enviar notificação da situação em diagnóstico ao cliente com o numero da ordem de serviço",
+      "to": "Envia notificação da ordem de serviço em diagnóstico"
+    },
+    {
+      "from": "Atualização da ordem de serviço para aguardando aprovação do orçamento",
+      "to": "Registrar ordem de serviço como aguardando aprovação"
+    },
+    {
+      "from": "Estoque atualizado após uso de peças e insumos na ordem de serviço",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Notificação para o cliente informando a situação entregue da ordem de serviço com o número",
+      "to": "Enviar notificação da situação entregue da ordem de serviço"
+    },
+    {
+      "from": "Notificação para o cliente informando finalização da ordem de serviço com o número",
+      "to": "Notificar cliente da finalização da ordem de serviço"
+    },
+    {
+      "from": "Atualização do estoque com peças e insumos utilizados na ordem de serviço",
+      "to": "Registrar no estoque peças e insumos utilizados pela ordem de serviço"
+    },
+    {
+      "from": "Registrar ordem serviço como finalizada",
+      "to": "Ordem de serviço é registrada como finalizada"
+    },
+    {
+      "from": "Orçamento da ordem de serviço rejeitado",
+      "to": "Registrar ordem serviço como finalizada"
+    },
+    {
+      "from": "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais",
+      "to": "Mecânico"
+    },
+    {
+      "from": "Incluir peças e insumos na ordem de serviço",
+      "to": "Peças e insumos incluído na ordem de serviço"
+    },
+    {
+      "from": "Incluir peças e insumos na ordem de serviço",
+      "to": "Estoque insuficiente identificado"
+    },
+    {
+      "from": "Atualização das ordens de serviço com peças e insumos pendentes",
+      "to": "Atualizar peças e insumidos pendentes em ordens de serviço"
+    }
+  ],
+  "interpretation_rules": [
+    "Cada item em connections representa uma relação direcionada: from -> to.",
+    "Use aggregates e actors como contexto de responsabilidade; eles não substituem uma relação explícita.",
+    "Uma conexão com ator ou modelo de leitura pode indicar participação, consulta ou passagem de responsabilidade; não a trate automaticamente como transição de estado.",
+    "Não infira uma conexão ausente no grafo."
+  ]
 }
