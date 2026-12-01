@@ -124,6 +124,6 @@ Eventos devem ser nomeados no passado, pois representam fatos já ocorridos. Os 
 Esta linguagem deve permanecer alinhada ao Event Storming, aos diagramas de agregados e aos contratos da API. Quando uma regra ou evento mudar, a atualização deve considerar, no mínimo:
 
 1. este glossário;
-2. o [mapa semântico do Event Storming](event-storming-llm.json) e o quadro de origem;
+2. o diagrama event storming e o quadro de origem;
 3. os requisitos funcionais e regras de negócio;
 4. a implementação e seus testes.
