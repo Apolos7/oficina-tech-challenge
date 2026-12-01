@@ -1,9 +1,9 @@
-# ADR-003 - Adoção de arquitetura hexagonal no monólito
+# ADR-002 - Adoção de arquitetura hexagonal no monólito
 
 - **Data:** 30/11/2026
 - **Status:** Aceita
 - **Responsável:** Ítalo Martins de Deus
-- **Origem:** [RFC-001 - Adoção de arquitetura hexagonal no monólito](RFC-001-arquitetura-hexagonal.md)
+- **Origem:** [RFC-001 - Adoção de arquitetura hexagonal no monólito](../rfc/RFC-001-arquitetura-hexagonal.md)
 
 ## Contexto
 

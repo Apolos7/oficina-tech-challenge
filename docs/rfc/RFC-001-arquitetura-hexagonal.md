@@ -8,7 +8,7 @@
 
 Foi aprovada a adoção de uma arquitetura hexagonal para o back-end monolítico do sistema da oficina.
 
-A decisão mantém as regras de negócio isoladas de frameworks, banco de dados e interfaces externas, facilitando testes, manutenção e evolução do sistema. A decisão formal está registrada na [ADR-003](ADR-003-adocao-arquitetura-hexagonal.md).
+A decisão mantém as regras de negócio isoladas de frameworks, banco de dados e interfaces externas, facilitando testes, manutenção e evolução do sistema. A decisão formal está registrada na [ADR-002](../adr/ADR-002-adocao-arquitetura-hexagonal.md).
 
 ## Resultado da revisão
 
@@ -236,5 +236,5 @@ A proposta será considerada adequada se:
 
 1. Validar os limites do domínio a partir do Event Storming.
 2. Definir os agregados, a matriz de transições de status e os limites transacionais.
-3. Implementar a estrutura inicial do monólito conforme a [ADR-003](ADR-003-adocao-arquitetura-hexagonal.md).
+3. Implementar a estrutura inicial do monólito conforme a [ADR-002](../adr/ADR-002-adocao-arquitetura-hexagonal.md).
 4. Validar a arquitetura com testes dos principais casos de uso.
