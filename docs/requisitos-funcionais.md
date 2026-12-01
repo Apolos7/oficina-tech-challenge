@@ -1,0 +1,123 @@
+# Requisitos Funcionais — Sistema de Gestão de Oficina Mecânica
+
+## 1. Objetivo e fontes
+
+Este documento define os requisitos funcionais do MVP do **Sistema Integrado de Atendimento e Execução de Serviços** de uma oficina mecânica.
+
+## 2. Atores
+
+| Ator | Responsabilidades no sistema |
+| --- | --- |
+| Atendente | Identifica e cadastra clientes e veículos, abre e prioriza OS, registra recebimento e entrega. |
+| Mecânico | Registra diagnóstico, inclui peças, insumos e serviços extras, executa e finaliza a OS. |
+| Estoquista | Controla estoque, registra pendências, compra e recebimento de peças e insumos. |
+| Cliente | Consulta a OS, avalia orçamentos, autoriza reparos adicionais e retira o veículo. |
+
+## 3. Requisitos funcionais
+
+### 3.1 Gestão de clientes
+
+- **RF-01 — Identificar cliente por CPF/CNPJ:** o sistema deve permitir ao atendente localizar um cliente pelo CPF ou CNPJ antes da abertura de uma OS.
+- **RF-02 — Validar CPF/CNPJ:** o sistema deve validar o documento informado, incluindo a validação pelos dígitos verificadores do Módulo 11, para identificação e cadastro. A ordem entre busca e validação permanece pendente.
+- **RF-03 — Manter clientes:** o sistema deve permitir cadastrar, consultar, atualizar e excluir clientes.
+- **RF-04 — Tratar cliente não localizado:** quando não houver cliente para o CPF/CNPJ pesquisado, o sistema deve permitir seu cadastro; também deve permitir a atualização de um cadastro existente quando necessária.
+
+### 3.2 Gestão de veículos
+
+- **RF-05 — Identificar veículo por placa:** o sistema deve permitir ao atendente localizar um veículo pela placa durante a abertura da OS.
+- **RF-06 — Validar placa:** o sistema deve aceitar somente placas nos formatos Mercosul `LLLNLNN` ou tradicional `LLLNNNN`.
+- **RF-07 — Manter veículos:** o sistema deve permitir cadastrar, consultar, atualizar e excluir veículos, contendo ao menos placa, marca, modelo e ano.
+- **RF-08 — Tratar veículo não localizado:** quando a placa não for encontrada, o sistema deve permitir cadastrar o veículo; também deve permitir atualizar um cadastro existente quando necessário.
+
+### 3.3 Gestão de catálogo e estoque
+
+- **RF-09 — Manter serviços:** o sistema deve permitir cadastrar, consultar, atualizar e excluir serviços do catálogo, incluindo as informações necessárias para compor o orçamento.
+- **RF-10 — Manter peças e insumos:** o sistema deve permitir cadastrar, consultar, atualizar e excluir peças e insumos, mantendo suas informações e saldo de estoque.
+- **RF-11 — Consultar disponibilidade:** o mecânico deve poder consultar a lista de peças e insumos disponíveis ao incluí-los em uma OS.
+- **RF-12 — Reservar estoque:** ao incluir na OS uma peça ou insumo disponível, o sistema deve reservá-lo no estoque para aquela OS.
+- **RF-13 — Registrar pendência de estoque:** se uma peça ou insumo necessário não estiver disponível, o sistema deve registrá-lo como pendente na OS e no controle de estoque.
+- **RF-14 — Gerir reposição:** o estoquista deve poder gerar pedido de compra para peças e insumos pendentes e registrar o recebimento deles.
+- **RF-15 — Atualizar pendências após recebimento:** após registrar a entrada de itens recebidos, o sistema deve atualizar as OS que aguardam esses itens.
+- **RF-16 — Baixar itens utilizados:** ao registrar o uso de peças e insumos reservados na execução da OS, o sistema deve atualizar o estoque.
+
+### 3.4 Criação e recebimento da ordem de serviço
+
+- **RF-17 — Criar OS:** o atendente deve poder criar uma ordem de serviço associando um cliente identificado e um veículo identificado.
+- **RF-18 — Registrar serviços solicitados:** a OS deve permitir a inclusão dos serviços solicitados pelo cliente, como troca de óleo e alinhamento.
+- **RF-19 — Incluir peças e insumos na OS:** a OS deve permitir incluir as peças e os insumos necessários para o atendimento.
+- **RF-20 — Gerar número da OS:** ao registrar o recebimento da OS, o sistema deve gerar um número para identificá-la; a unicidade precisa ser confirmada.
+- **RF-21 — Registrar OS recebida:** o atendente deve poder registrar a OS como recebida. O sistema deve atribuir o status **Recebida**.
+- **RF-22 — Notificar criação/recebimento:** após a OS ser recebida e numerada, o sistema deve disponibilizar ou enviar ao cliente uma notificação contendo o número da OS.
+- **RF-23 — Incluir solicitação adicional inicial:** antes do diagnóstico, o cliente deve poder solicitar a inclusão de novos serviços na OS, sujeitos às regras de orçamento e aprovação aplicáveis.
+
+### 3.5 Diagnóstico, orçamento e aprovação
+
+- **RF-24 — Registrar diagnóstico:** o mecânico deve poder registrar o início do diagnóstico de uma OS; o sistema deve atribuir o status **Em diagnóstico**.
+- **RF-25 — Notificar diagnóstico:** ao entrar em diagnóstico, o sistema deve disponibilizar ou enviar ao cliente uma notificação com a situação e o número da OS.
+- **RF-26 — Gerar orçamento automático:** o sistema deve gerar o orçamento da OS a partir dos serviços, peças e insumos incluídos, considerando os respectivos valores cadastrados.
+- **RF-27 — Aguardar aprovação:** após a geração do orçamento, o sistema deve registrar a OS como **Aguardando aprovação** e disponibilizar ou enviar o orçamento ao cliente.
+- **RF-28 — Registrar decisão do orçamento:** o cliente deve poder aprovar ou rejeitar o orçamento. O sistema deve registrar a decisão e seu resultado na OS.
+- **RF-29 — Impedir execução sem aprovação:** uma OS somente poderá seguir para execução quando houver orçamento aprovado.
+
+### 3.6 Priorização e execução dos serviços
+
+- **RF-30 — Priorizar OS aprovada:** o atendente deve poder priorizar ordens de serviço com orçamento aprovado, consultando a lista de OS aprovadas e os critérios de priorização definidos pela oficina.
+- **RF-31 — Iniciar execução:** o sistema deve permitir iniciar a execução de uma OS aprovada e atribuir o status **Em execução**.
+- **RF-32 — Registrar execução:** o mecânico deve poder registrar a execução dos serviços previstos na OS.
+- **RF-33 — Registrar serviços extras:** o mecânico deve poder registrar serviços adicionais ou a necessidade de reparos adicionais identificados na OS.
+- **RF-34 — Autorizar reparos adicionais:** o cliente deve poder autorizar ou recusar reparos adicionais identificados durante a execução. Reparos não autorizados não devem ser executados nem compor o valor aprovado.
+
+### 3.7 Finalização, entrega e acompanhamento
+
+- **RF-35 — Finalizar OS:** o mecânico deve poder registrar a conclusão dos serviços. O sistema deve atribuir o status **Finalizada**.
+- **RF-36 — Notificar finalização:** após a finalização, o sistema deve disponibilizar ou enviar uma notificação ao cliente informando que a OS foi concluída.
+- **RF-37 — Registrar entrega:** o atendente deve poder registrar a OS como entregue, atribuindo o status **Entregue**.
+- **RF-38 — Validar retirada:** a retirada do veículo pelo cliente deve requerer a identificação do cliente e o número da OS.
+- **RF-39 — Notificar entrega:** após o registro de entrega, o sistema deve disponibilizar ou enviar ao cliente uma notificação da nova situação.
+- **RF-40 — Consultar andamento pelo cliente:** o cliente deve poder consultar, por API, o andamento e os dados relevantes de sua OS.
+- **RF-41 — Listar e detalhar OS:** usuários administrativos devem poder listar as ordens de serviço e consultar seus detalhes, incluindo cliente, veículo, serviços, peças e insumos, orçamento e pendências. O conteúdo do histórico ainda precisa ser definido.
+
+### 3.8 Status e transições da OS
+
+- **RF-42 — Manter status previstos:** a OS deve possuir os status **Recebida**, **Em diagnóstico**, **Aguardando aprovação**, **Em execução**, **Finalizada** e **Entregue**.
+- **RF-43 — Controlar transições de status:** o sistema deve alterar o status a partir das ações autorizadas e impedir transições incompatíveis com o fluxo de negócio.
+- **RF-44 — Aplicar fluxo principal de status:** a sequência principal deve ser: `Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue`.
+- **RF-45 — Registrar histórico:** o conteúdo do histórico da OS e a forma de consulta devem ser definidos pelo time; alterações de status, decisões de orçamento e movimentações de estoque são candidatas a registro.
+
+### 3.9 Indicadores operacionais
+
+- **RF-46 — Monitorar tempo médio de execução:** o sistema deve calcular ou disponibilizar o monitoramento do tempo médio de execução dos serviços, utilizando as informações de início e conclusão registradas nas OS.
+
+## 4. Regras de negócio consolidadas
+
+- **RN-01:** CPF/CNPJ deve ser validado; a ordem entre localização e validação precisa ser confirmada.
+- **RN-02:** veículo com placa fora dos formatos aceitos não pode ser cadastrado ou associado a uma OS.
+- **RN-03:** a OS deve incluir cliente e veículo identificados; a cardinalidade precisa ser confirmada.
+- **RN-04:** o recebimento aciona a geração do número da OS; sua unicidade precisa ser confirmada.
+- **RN-05:** peças e insumos disponíveis incluídos em uma OS devem ser reservados; itens indisponíveis devem ser marcados como pendentes; a quantidade reservada deixa de estar disponível para outra OS.
+- **RN-06:** o orçamento deve refletir os serviços, peças e insumos registrados na OS no momento de sua geração.
+- **RN-07:** a execução depende de orçamento aprovado; orçamento rejeitado não autoriza a execução.
+- **RN-08:** reparos adicionais dependem de autorização do cliente antes de serem executados e cobrados; o tratamento de serviços adicionais e seu efeito no orçamento ainda precisam ser definidos.
+- **RN-09:** o consumo efetivo de itens reservados deve atualizar o saldo de estoque.
+- **RN-10:** a entrega do veículo somente pode ser registrada após a finalização da OS e mediante identificação do cliente e número da OS.
+
+## 5. Pendências para validação
+
+- Confirmar a sequência entre busca e validação de CPF/CNPJ e placa.
+- Confirmar a cardinalidade de cliente e veículo por OS e a unicidade do número da OS.
+- Definir o conteúdo e a estratégia de auditoria do histórico da OS.
+- Confirmar se a priorização é obrigatória antes da execução de toda OS aprovada.
+- Validar o tratamento da rejeição de orçamento e sua relação com a finalização da OS.
+- Definir o fluxo de serviços adicionais, seu efeito no orçamento e a relação de **em análise** com os seis status.
+- Validar a matriz completa de transições e as condições para avanço quando houver pendências de estoque.
+
+## 6. Critérios de aceite do fluxo principal
+
+O fluxo principal estará atendido quando for possível demonstrar, por API, que:
+
+1. Um atendente localiza ou cadastra cliente e veículo válidos e cria uma OS com serviços solicitados.
+2. Peças e insumos podem ser incluídos, reservados quando disponíveis ou registrados como pendentes quando indisponíveis.
+3. O sistema gera o orçamento, o disponibiliza ao cliente e registra sua aprovação ou rejeição.
+4. Uma OS aprovada percorre os status previstos até ser finalizada e entregue, sem permitir execução antes da aprovação.
+5. O cliente consulta o progresso da sua OS por API.
+6. A administração lista e detalha OS, mantém cadastros de clientes, veículos, serviços e estoque, e consulta o indicador de tempo médio de execução.
