@@ -1,0 +1,129 @@
+# Linguagem Ubíqua — Sistema de Gestão de Oficina Mecânica
+
+## Propósito
+
+Esta linguagem ubíqua estabelece os termos que devem ser usados de forma consistente nas conversas do time, regras de negócio, documentação, APIs e código do Sistema de Gestão de Oficina Mecânica. Ela considera os requisitos funcionais e o [mapa semântico do Event Storming](event-storming-llm.json). O time validou os limites e as relações dos agregados no quadro; como o export não preserva os identificadores das conexões, os detalhes reconstruídos no mapa devem ser conferidos com o quadro.
+
+O termo preferencial deve ser adotado tanto no singular quanto no plural, evitando sinônimos que possam alterar o significado do domínio.
+
+## Glossário do domínio
+
+| Termo | Definição | Não usar como sinônimo |
+| --- | --- | --- |
+| **Oficina** | Estabelecimento que recebe veículos e executa serviços de manutenção e reparo. | Loja, assistência. |
+| **Cliente** | Pessoa física ou jurídica identificada por CPF ou CNPJ, responsável pelo veículo e pela decisão sobre o orçamento. | Usuário, consumidor. |
+| **CPF/CNPJ** | Documento usado para identificar o cliente, sujeito à política de validação de CPF/CNPJ. | Documento sem validação. |
+| **Veículo** | Bem atendido pela oficina, identificado pela placa e associado a um cliente. Contém, no mínimo, placa, marca, modelo e ano. | Carro, automóvel. |
+| **Placa** | Identificador do veículo nos formatos tradicional (`LLLNNNN`) ou Mercosul (`LLLNLNN`). | Código do veículo. |
+| **Ordem de Serviço (OS)** | Registro do atendimento de um veículo, desde o recebimento até a entrega. Centraliza cliente, veículo, itens, orçamento, status e histórico. | Pedido, chamado, atendimento. |
+| **Número da OS** | Identificador gerado após o registro da OS como recebida. | Identificador provisório da OS. |
+| **Serviço solicitado** | Serviço inicialmente relatado pelo cliente ou incluído antes do diagnóstico. | Serviço executado. |
+| **Serviço** | Item do catálogo que representa uma atividade da oficina e possui dados para compor o orçamento. | Peça, insumo. |
+| **Serviço adicional (ou extra)** | Serviço identificado após as solicitações iniciais e registrado na OS quando surge a necessidade. | Serviço solicitado. |
+| **Peça** | Item físico de estoque que pode compor e ser consumido na execução de uma OS. | Serviço. |
+| **Insumo** | Material consumível necessário para executar um serviço. Segue as mesmas regras de disponibilidade e reserva de uma peça. | Serviço. |
+| **Estoque** | Controle das quantidades disponíveis, reservadas, pendentes e utilizadas de peças e insumos. | Catálogo. |
+| **Reserva de estoque** | Bloqueio de uma quantidade disponível para uma OS específica; ela deixa de estar disponível para outras OS. | Baixa, consumo. |
+| **Pendência de estoque** | Registro de item necessário para uma OS que não possui quantidade disponível. | Reserva. |
+| **Pedido de compra** | Solicitação de reposição gerada pelo estoquista para atender itens pendentes. | Recebimento. |
+| **Recebimento de itens** | Entrada de peças ou insumos no estoque, que pode atualizar pendências de OS. | Reserva, uso. |
+| **Orçamento** | Composição de serviços, peças e insumos de uma OS em um momento específico, com o respectivo valor. | Cobrança, pagamento. |
+| **Aprovação do orçamento** | Decisão explícita do cliente que permite a execução da OS conforme o orçamento aprovado. | Priorização. |
+| **Rejeição do orçamento** | Decisão do cliente que impede a execução do orçamento rejeitado. | Cancelamento da OS. |
+| **Reparo adicional** | Necessidade de reparo identificada após a abertura da OS e que requer autorização do cliente antes de ser executada e cobrada. | Serviço extra aprovado. |
+| **Diagnóstico** | Etapa em que o mecânico avalia a OS para identificar serviços, peças, insumos e reparos necessários. | Execução. |
+| **Execução** | Etapa em que o mecânico realiza os serviços autorizados e registra o uso efetivo dos itens reservados. | Diagnóstico. |
+| **Entrega** | Ato de devolver o veículo ao cliente identificado, após a finalização da OS. | Finalização. |
+| **Histórico da OS** | Registro consultável de fatos relacionados a uma OS; seu conteúdo e a estratégia de auditoria ainda precisam ser definidos. | Status atual. |
+| **Notificação** | Comunicação ao cliente sobre marcos da OS, incluindo recebimento, diagnóstico, situação aguardando aprovação, execução, finalização e entrega; canal e integração ainda precisam ser definidos. | Alteração de status. |
+
+## Ciclo de vida da Ordem de Serviço
+
+Os nomes abaixo representam os seis status exigidos para o fluxo principal. As transições devem ocorrer por ações de negócio; a matriz completa ainda precisa ser validada.
+
+| Status | Significado | Ação que o estabelece |
+| --- | --- | --- |
+| **Recebida** | A OS foi formalizada e o veículo foi recebido pela oficina; o recebimento aciona a geração do número. | Registrar recebimento da OS. |
+| **Em diagnóstico** | O mecânico está avaliando as necessidades de manutenção ou reparo. | Iniciar diagnóstico. |
+| **Aguardando aprovação** | Um orçamento foi gerado e está disponível para decisão do cliente. | Registrar OS como aguardando aprovação, após gerar o orçamento. |
+| **Em execução** | A oficina está executando os serviços de um orçamento aprovado. | Iniciar execução. |
+| **Finalizada** | Os serviços autorizados foram concluídos. | Finalizar OS. |
+| **Entregue** | O veículo foi entregue ao cliente identificado. | Registrar entrega. |
+
+Fluxo mínimo: `Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue`.
+
+O fluxo associa a execução à aprovação do orçamento e a entrega à finalização, ao número da OS e à identificação do cliente. O Event Storming também registra **em análise** quando surgem serviços adicionais; sua relação com os seis status exigidos e as transições de retorno aguardam definição. O tratamento após rejeição do orçamento também permanece em aberto.
+
+## Atores e responsabilidades
+
+| Ator | Vocabulário e responsabilidades no domínio |
+| --- | --- |
+| **Atendente** | Identifica ou cadastra cliente e veículo; cria, recebe, prioriza e entrega a OS. |
+| **Mecânico** | Registra diagnóstico; inclui itens e serviços; executa e finaliza a OS; identifica reparos adicionais. |
+| **Estoquista** | Controla estoque, registra pendências, gera pedidos de compra e registra recebimentos. |
+| **Cliente** | Consulta o andamento da OS, avalia orçamentos, autoriza reparos adicionais e retira o veículo. |
+
+## Contextos delimitados candidatos
+
+O time identificou os contextos delimitados e validou os limites e as relações dos agregados Cliente, Ordem de Serviço e Estoque no Event Storming. Os agrupamentos abaixo continuam como propostas: seus nomes e limites ainda precisam ser confrontados com os contextos identificados no quadro.
+
+| Contexto | Responsabilidade | Conceitos principais |
+| --- | --- | --- |
+| **Atendimento e Ordem de Serviço** | Criar, acompanhar e concluir o atendimento do veículo. | Cliente, veículo, OS, número da OS, status, histórico, entrega. |
+| **Catálogo e Estoque** | Manter serviços, peças e insumos e controlar suas quantidades. | Serviço, peça, insumo, disponibilidade, reserva, pendência, pedido de compra, recebimento. |
+| **Orçamento e Aprovação** | Compor o valor da OS e registrar a decisão do cliente. | Orçamento, item de orçamento, aprovação, rejeição, reparo adicional. |
+| **Notificações** | Comunicar eventos relevantes ao cliente. | Notificação, destinatário, evento de notificação. |
+| **Indicadores Operacionais** | Apurar informações de apoio à gestão da oficina. | Tempo de execução, tempo médio de execução. |
+
+## Regras expressas pelo vocabulário
+
+- **CPF/CNPJ** e **placa** estão sujeitos às respectivas políticas de validação. A sequência entre busca e validação precisa ser confirmada: o fluxo reconstruído prevê busca antes da validação quando o registro não é localizado.
+- O fluxo prevê a inclusão de **cliente** e **veículo** identificados na OS e a geração do **número da OS** após o recebimento.
+- Para peças e insumos incluídos na OS, o fluxo prevê tentativa de **reserva**; o uso dos itens reservados é registrado na execução e atualiza o estoque.
+- Um item indisponível é uma **pendência de estoque**, nunca uma reserva.
+- O **orçamento** espelha os serviços, peças e insumos existentes quando ele é gerado.
+- Um **reparo adicional** requer autorização do cliente antes de ser executado; o fluxo de nova aprovação e seu efeito sobre o orçamento precisam ser detalhados.
+- O **histórico da OS** não substitui o status atual; os fatos que deve preservar ainda precisam ser definidos.
+
+### Pendências de validação
+
+- Confirmar se cada OS deve estar vinculada a exatamente um cliente e um veículo e se o número da OS deve ser único.
+- Definir o conteúdo do histórico da OS, incluindo se deve registrar alterações de status, decisões de orçamento e movimentações de estoque, e a estratégia de auditoria.
+
+## Eventos de domínio
+
+Eventos devem ser nomeados no passado, pois representam fatos já ocorridos. Os exemplos abaixo normalizam nomes do Event Storming para código; não são contratos de implementação:
+
+- `OrdemDeServicoCadastrada`
+- `OrdemDeServicoRecebida`
+- `NumeroDaOrdemDeServicoGerado`
+- `OrdemDeServicoRegistradaEmDiagnostico`
+- `PecasEInsumosReservados`
+- `PendenciaDeEstoqueRegistrada`
+- `OrcamentoGerado`
+- `OrcamentoAprovado`
+- `OrcamentoRejeitado`
+- `ServicosAdicionaisRegistrados`
+- `OrdemDeServicoRegistradaEmAnalise`
+- `ServicosExecutados`
+- `EstoqueAtualizadoAposUso`
+- `OrdemDeServicoFinalizada`
+- `VeiculoEntregue`
+
+## Convenções para a implementação
+
+- Use os termos deste documento em nomes de classes, métodos, rotas, mensagens e testes. Exemplo: `OrdemDeServico`, e não `Chamado` ou `Pedido`.
+- Preserve os nomes de status definidos aqui em enumerações e contratos de API. Caso a API use valores técnicos, documente o mapeamento explicitamente.
+- Prefira comandos no imperativo, como `RegistrarRecebimentoDaOs`, `GerarOrcamento` e `AprovarOrcamento`.
+- Diferencie um **serviço solicitado**, um **serviço adicional** e um **serviço executado**: eles representam momentos distintos do fluxo.
+- Trate **peça** e **insumo** como categorias de item de estoque, mas não os chame genericamente de serviço.
+- Ao introduzir um novo termo, registre sua definição neste documento antes de adotá-lo em mais de um contexto.
+
+## Relação com a documentação DDD
+
+Esta linguagem deve permanecer alinhada ao Event Storming, aos diagramas de agregados e aos contratos da API. Quando uma regra ou evento mudar, a atualização deve considerar, no mínimo:
+
+1. este glossário;
+2. o diagrama event storming e o quadro de origem;
+3. os requisitos funcionais e regras de negócio;
+4. a implementação e seus testes.

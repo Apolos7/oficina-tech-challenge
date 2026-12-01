@@ -102,19 +102,20 @@ O domínio deve concentrar as regras relacionadas a:
 - Controle de estoque;
 - Validação de CPF, CNPJ e placa de veículo.
 
-A `OrdemServico` é uma candidata a agregado principal, contendo os itens de serviço, peças, orçamento e status da execução. Essa definição deverá ser validada durante o Event Storming.
+No Event Storming, identificamos Cliente, Ordem de Serviço e Estoque como agregados e definimos seus limites e relações, além dos limites transacionais. A matriz de transições de status ainda precisa ser documentada e validada.
 
 ### Camada de aplicação
 
 A camada de aplicação deve expor casos de uso, por exemplo:
 
-- `CriarOrdemServico`;
-- `AdicionarItensNaOrdemServico`;
+- `CriarOrdemDeServico`;
+- `AdicionarItensNaOrdemDeServico`;
 - `GerarOrcamento`;
 - `AprovarOrcamento`;
 - `RejeitarOrcamento`;
-- `AlterarStatusDaOrdemServico`;
-- `ConsultarOrdemServico`;
+- `IniciarDiagnostico`;
+- `FinalizarOrdemDeServico`;
+- `ConsultarOrdemDeServico`;
 - `ControlarEstoque`;
 - `CadastrarCliente`;
 - `CadastrarVeiculo`.
@@ -128,9 +129,9 @@ As portas de entrada representam as operações que a aplicação oferece para o
 Exemplo:
 
 ```text
-CriarOrdemServicoInputPort
+CriarOrdemDeServicoInputPort
 AprovarOrcamentoInputPort
-ConsultarOrdemServicoInputPort
+ConsultarOrdemDeServicoInputPort
 ```
 
 Os controllers REST devem apenas validar o formato da requisição, chamar as portas de entrada e retornar a resposta HTTP adequada.
@@ -142,7 +143,7 @@ As portas de saída abstraem recursos externos usados pelos casos de uso.
 Exemplos:
 
 ```text
-OrdemServicoRepository
+OrdemDeServicoRepository
 ClienteRepository
 VeiculoRepository
 EstoqueRepository
@@ -223,18 +224,13 @@ A proposta será considerada adequada se:
 
 ## Pendências de implementação
 
-- Identificação final dos bounded contexts após o Event Storming;
-- Definição dos agregados e limites da `OrdemServico`;
-- Matriz oficial de transições de status;
-- Regras para aprovação ou rejeição de orçamentos;
+- Matriz oficial de transições de status e relação de **em análise** com os seis status exigidos;
+- Tratamento da rejeição de orçamento e dos serviços adicionais, incluindo sua aprovação e efeito sobre o orçamento;
 - Estratégia de autorização dos diferentes perfis de usuário;
-- Necessidade de notificações externas;
-- Estratégia de auditoria das alterações da ordem de serviço;
-- Definição dos limites transacionais envolvendo ordem de serviço e estoque.
+- Definição de canal e integração externa para as notificações ao cliente previstas no fluxo;
+- Estratégia de auditoria das alterações da ordem de serviço.
 
 ## Próximos passos
 
-1. Validar os limites do domínio a partir do Event Storming.
-2. Definir os agregados, a matriz de transições de status e os limites transacionais.
-3. Implementar a estrutura inicial do monólito conforme a [ADR-002](../adr/ADR-002-adocao-arquitetura-hexagonal.md).
-4. Validar a arquitetura com testes dos principais casos de uso.
+1. Implementar a estrutura inicial do monólito conforme a [ADR-002](../adr/ADR-002-adocao-arquitetura-hexagonal.md).
+2. Validar a arquitetura com testes dos principais casos de uso.
