@@ -82,6 +82,8 @@ Na raiz do projeto, execute:
 
 ## Decisão e justificativa do banco de dados
 
+O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando seu modelo relacional, suporte a transações e a experiência da equipe. O banco ainda não está configurado na aplicação. O contexto e as consequências estão na [ADR-003](docs/adr/ADR-003-adocao-postgresql.md).
+
 ## Autenticação e credenciais de demonstração
 
 ## Estrutura dos principais diretórios
