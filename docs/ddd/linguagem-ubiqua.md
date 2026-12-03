@@ -21,6 +21,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Serviço** | Atividade oferecida pela oficina e cadastrada no catálogo para compor o orçamento. Não é definido como agregado. | Peça, insumo. |
 | **Serviço da OS** | Serviço incluído em uma ordem, com os dados e preço aplicados ao atendimento; pertence ao agregado Ordem de Serviço. | Cadastro do serviço. |
 | **Item do serviço** | Peça ou insumo necessário a um serviço da OS, identificado pelo item de estoque, quantidade e estado no atendimento. | Item de estoque. |
+| **Item do serviço cancelado** | Item que não será utilizado e permanece na OS para registrar seu cancelamento; uma reserva existente retorna ao saldo disponível. | Item excluído por erro de cadastro. |
 | **Serviço adicional (ou extra)** | Serviço identificado após as solicitações iniciais e registrado na OS quando surge a necessidade. | Serviço solicitado. |
 | **Peça** | Item físico de estoque que pode compor e ser consumido na execução de uma OS. | Serviço. |
 | **Insumo** | Material consumível necessário para executar um serviço. Segue as mesmas regras de disponibilidade e reserva de uma peça. | Serviço. |
@@ -82,8 +83,7 @@ O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregado
 ### Pendências de validação
 
 - Confirmar se cada OS deve estar vinculada a exatamente um cliente e um veículo e se o número da OS deve ser único.
-- Definir quando reservar itens, como tratar expiração ou rejeição e como atender pendências após reposição.
-- Detalhar a organização e as regras de consistência do cadastro de serviços, sem pressupor um agregado de Serviço.
+- Definir quando reservar itens, como tratar expiração ou rejeição, o que acontece com o item e a OS se o orçamento for aprovado sem estoque suficiente para reserva e como atender pendências após reposição.
 - Definir o conteúdo do histórico da OS, incluindo se deve registrar alterações de status, decisões de orçamento e movimentações de estoque, e a estratégia de auditoria.
 
 ## Eventos de domínio

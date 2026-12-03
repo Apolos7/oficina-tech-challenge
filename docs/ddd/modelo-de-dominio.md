@@ -20,7 +20,7 @@ O sistema possui um único **Bounded Context**: **Gestão da Oficina**. Nele, at
 - Veículos são mantidos por meio do agregado Cliente.
 - A Ordem de Serviço referencia cliente e veículo somente por seus identificadores.
 
-**Operações e regras:** cadastrar, consultar e atualizar clientes; incluir, consultar e atualizar veículos por meio de Cliente. A identificação do cliente usa CPF ou CNPJ válido; o veículo é identificado pela placa e pertence a um único cliente. A raiz controla as alterações dos veículos vinculados. A verificação de duplicidade entre clientes ou veículos exige coordenação do caso de uso com os dados existentes, pois não é uma regra que uma instância isolada possa garantir.
+**Operações e regras da raiz:** atualizar os dados do cliente e incluir ou atualizar veículos por meio de Cliente. A identificação do cliente usa CPF ou CNPJ válido; o veículo é identificado pela placa e pertence a um único cliente. A raiz controla as alterações dos veículos vinculados. Cadastro e consultas são coordenados por casos de uso; a verificação de duplicidade exige consulta aos dados existentes, pois não é uma regra que uma instância isolada possa garantir.
 
 Cliente ou veículo pode ser excluído para corrigir, por exemplo, um cadastro indevido, desde que não participe de uma OS nem possua outros vínculos que precisem ser preservados. Caso contrário, a exclusão é recusada e o cadastro permanece válido para atendimentos futuros. Não há desativação desses cadastros. Os demais vínculos impeditivos ainda precisam ser identificados.
 
@@ -48,7 +48,9 @@ Cada `ServicoDaOS` pode possuir zero ou mais `ItemDoServico`. Um Item do Serviç
 
 A OS preserva o preço aplicado no orçamento para fins comerciais e históricos. Isso não substitui o vínculo com o Item de Estoque, que continua sendo usado para reserva e consumo físico.
 
-**Operações e regras:** criar, listar, consultar e detalhar OS; incluir serviços e os itens necessários a cada serviço; gerar orçamento; registrar aprovação ou rejeição; propor reparos adicionais e registrar a decisão do cliente. O cliente pode consultar o andamento e acessar o orçamento; os atendimentos anteriores devem ser recuperáveis como histórico de cliente e veículo. A raiz controla seus componentes internos e as mudanças de status. Serviços autorizados podem ser executados conforme as regras da OS; um reparo adicional pendente ou recusado não pode ser executado nem cobrado.
+**Operações e regras da raiz:** incluir serviços e os itens necessários a cada serviço; gerar orçamento; registrar aprovação ou rejeição; propor reparos adicionais e registrar a decisão do cliente. A raiz controla seus componentes internos e as mudanças de status. Serviços autorizados podem ser executados conforme as regras da OS; um reparo adicional pendente ou recusado não pode ser executado nem cobrado.
+
+**Casos de uso e consultas:** criar, listar, consultar e detalhar OS. O cliente pode consultar o andamento e acessar o orçamento; os atendimentos anteriores devem ser recuperáveis como histórico de cliente e veículo. Listagens e consultas podem usar modelos de leitura e não precisam ser operações da raiz.
 
 Exemplo de fluxo:
 
@@ -66,13 +68,7 @@ ordem.executarReparo(reparo)  // permitido quanto à autorização
 
 Uma recusa também impede execução e cobrança. O exemplo não define o efeito da decisão sobre o orçamento ou o status da OS, nem dispensa outras condições necessárias para executar o reparo.
 
-### Catálogo de serviços
-
-O catálogo reúne os serviços oferecidos pela oficina para cadastro, consulta, alteração e exclusão. Ao incluir um serviço na OS, registra-se um `ServicoDaOS` com os dados e o preço aplicados ao atendimento. Alterações ou exclusão posteriores no catálogo não modificam os serviços e orçamentos já registrados na OS.
-
-Serviço é um conceito do domínio e não foi definido como agregado. O `ServicoDaOS` é parte da Ordem de Serviço e suas alterações passam pela raiz da OS. A organização e as regras de consistência do cadastro do catálogo ainda precisam ser detalhadas, sem presumir uma nova raiz de agregado.
-
-### Reparos adicionais
+#### Reparos adicionais
 
 Quando uma nova necessidade é identificada, a OS registra o reparo adicional com descrição, valor proposto e decisão pendente. A decisão do cliente é registrada como autorização ou recusa. Somente um reparo autorizado pode ser executado e cobrado.
 
@@ -92,7 +88,7 @@ Cada Item de Estoque controla:
 
 O saldo disponível é a quantidade livre para novas reservas. Ao reservar um item para um serviço, a quantidade correspondente é descontada desse saldo; o consumo posterior não volta a descontá-la.
 
-**Operações e regras:** cadastrar, consultar, atualizar e excluir peças e insumos; consultar a quantidade disponível, registrar entrada ou reposição e reservar uma quantidade para um serviço. Uma reserva não pode exceder o saldo disponível; uma tentativa sem saldo suficiente não deve reduzir o estoque nem ser registrada como reserva.
+**Operações e regras da raiz:** atualizar os dados do item, registrar entrada ou reposição e reservar uma quantidade para um serviço. Uma reserva não pode exceder o saldo disponível; uma tentativa sem saldo suficiente não deve reduzir o estoque nem ser registrada como reserva. Cadastro, consultas e exclusão são coordenados por casos de uso.
 
 A exclusão de peça ou insumo é recusada quando houver vínculos que precisem ser preservados, como reserva ou uso em uma OS. Não há desativação desses itens. Os demais vínculos impeditivos ainda precisam ser identificados.
 
@@ -106,6 +102,12 @@ persistirAlteracoesConformeEstrategiaDefinida()
 ```
 
 Se não houver saldo suficiente, o item da OS permanece previsto e registra-se a pendência. O exemplo ilustra responsabilidades, não uma ordem técnica de persistência ou uma estratégia transacional já escolhida.
+
+## Catálogo de serviços
+
+O catálogo reúne os serviços oferecidos pela oficina para cadastro, consulta, alteração e exclusão. Ao incluir um serviço na OS, registra-se um `ServicoDaOS` com os dados e o preço aplicados ao atendimento. Alterações ou exclusão posteriores no catálogo não modificam os serviços e orçamentos já registrados na OS.
+
+Serviço é um conceito do domínio e não foi definido como agregado. O `ServicoDaOS` é parte da Ordem de Serviço e suas alterações passam pela raiz da OS.
 
 ## Relações entre agregados
 
@@ -136,15 +138,18 @@ O `ItemDoServico` tem os seguintes estados:
 
 ```text
 PREVISTO → RESERVADO → UTILIZADO
+    │          │
+    └──────────┴──→ CANCELADO
 ```
 
 - **Previsto:** item incluído no serviço e considerado no orçamento, sem impactar o estoque.
 - **Reservado:** quantidade descontada do saldo disponível do Item de Estoque e destinada ao serviço.
 - **Utilizado:** item efetivamente aplicado no serviço; não há novo desconto, pois ele já ocorreu na reserva.
+- **Cancelado:** item não será utilizado, mas permanece na OS para registrar o cancelamento, por exemplo, quando o atendimento é encerrado após rejeição do orçamento.
 
-Não existe o estado `LIBERADO`. Quando um item reservado é removido da OS, ou quando o atendimento é cancelado, sua quantidade retorna ao saldo disponível e o Item do Serviço é removido.
+Não existe o estado `LIBERADO`. Ao cancelar um item reservado, sua quantidade retorna ao saldo disponível e o item permanece como `CANCELADO`. A exclusão continua possível para corrigir inclusão indevida, inclusive após reserva; nesse caso, a quantidade reservada retorna ao saldo disponível. O tratamento de itens já utilizados e as condições completas para exclusão permanecem em aberto.
 
-O momento da reserva permanece em aberto: na inclusão do item na OS ou após a aprovação do orçamento. A escolha deve considerar disponibilidade para outras ordens, prazo de reserva, rejeição e pendências por falta de estoque. Até essa decisão, a presença de um item previsto não garante disponibilidade.
+O momento da reserva permanece em aberto: na inclusão do item na OS ou após a aprovação do orçamento. No mesmo escopo, é necessário definir como tratar o item e a OS quando o orçamento é aprovado e não há estoque suficiente para a reserva, incluindo os efeitos no andamento da OS e o atendimento da pendência após reposição. A escolha deve considerar disponibilidade para outras ordens, prazo de reserva e rejeição. Até essa decisão, a presença de um item previsto não garante disponibilidade.
 
 ## Limites transacionais
 
