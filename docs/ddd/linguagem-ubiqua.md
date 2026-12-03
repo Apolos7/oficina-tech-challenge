@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Esta linguagem ubíqua estabelece os termos que devem ser usados de forma consistente nas conversas do time, regras de negócio, documentação, APIs e código do Sistema de Gestão de Oficina Mecânica. Ela considera os requisitos funcionais e o [mapa semântico do Event Storming](event-storming-llm.json). O time validou os limites e as relações dos agregados no quadro; como o export não preserva os identificadores das conexões, os detalhes reconstruídos no mapa devem ser conferidos com o quadro.
+Esta linguagem ubíqua estabelece os termos que devem ser usados de forma consistente nas conversas do time, regras de negócio, documentação, APIs e código do Sistema de Gestão de Oficina Mecânica. Ela considera os requisitos funcionais e o [quadro de Event Storming exportado](event-storming-final.png). O quadro deve ser mantido alinhado às definições atuais do modelo de domínio.
 
 O termo preferencial deve ser adotado tanto no singular quanto no plural, evitando sinônimos que possam alterar o significado do domínio.
 
@@ -18,7 +18,10 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Ordem de Serviço (OS)** | Registro do atendimento de um veículo, desde o recebimento até a entrega. Centraliza cliente, veículo, itens, orçamento, status e histórico. | Pedido, chamado, atendimento. |
 | **Número da OS** | Identificador gerado após o registro da OS como recebida. | Identificador provisório da OS. |
 | **Serviço solicitado** | Serviço inicialmente relatado pelo cliente ou incluído antes do diagnóstico. | Serviço executado. |
-| **Serviço** | Item do catálogo que representa uma atividade da oficina e possui dados para compor o orçamento. | Peça, insumo. |
+| **Serviço** | Atividade oferecida pela oficina e cadastrada no catálogo para compor o orçamento. Não é definido como agregado. | Peça, insumo. |
+| **Serviço da OS** | Serviço incluído em uma ordem, com os dados e preço aplicados ao atendimento; pertence ao agregado Ordem de Serviço. | Cadastro do serviço. |
+| **Item do serviço** | Peça ou insumo necessário a um serviço da OS, identificado pelo item de estoque, quantidade e estado no atendimento. | Item de estoque. |
+| **Item do serviço cancelado** | Item previsto que permanece na OS para registrar que não será utilizado após a rejeição do orçamento. A exclusão por erro só é permitida para item previsto antes da aprovação do orçamento. | Item excluído por erro de cadastro. |
 | **Serviço adicional (ou extra)** | Serviço identificado após as solicitações iniciais e registrado na OS quando surge a necessidade. | Serviço solicitado. |
 | **Peça** | Item físico de estoque que pode compor e ser consumido na execução de uma OS. | Serviço. |
 | **Insumo** | Material consumível necessário para executar um serviço. Segue as mesmas regras de disponibilidade e reserva de uma peça. | Serviço. |
@@ -47,12 +50,12 @@ Os nomes abaixo representam os seis status exigidos para o fluxo principal. As t
 | **Em diagnóstico** | O mecânico está avaliando as necessidades de manutenção ou reparo. | Iniciar diagnóstico. |
 | **Aguardando aprovação** | Um orçamento foi gerado e está disponível para decisão do cliente. | Registrar OS como aguardando aprovação, após gerar o orçamento. |
 | **Em execução** | A oficina está executando os serviços de um orçamento aprovado. | Iniciar execução. |
-| **Finalizada** | Os serviços autorizados foram concluídos. | Finalizar OS. |
+| **Finalizada** | Os serviços autorizados foram concluídos ou o orçamento foi rejeitado e a OS encerrada. | Finalizar OS. |
 | **Entregue** | O veículo foi entregue ao cliente identificado. | Registrar entrega. |
 
 Fluxo mínimo: `Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue`.
 
-O fluxo associa a execução à aprovação do orçamento e a entrega à finalização, ao número da OS e à identificação do cliente. O Event Storming também registra **em análise** quando surgem serviços adicionais; sua relação com os seis status exigidos e as transições de retorno aguardam definição. O tratamento após rejeição do orçamento também permanece em aberto.
+O fluxo associa a execução à aprovação do orçamento e a entrega à finalização, ao número da OS e à identificação do cliente. A rejeição do orçamento finaliza a OS e cancela seus itens previstos, preservando-os para rastreio. O Event Storming também registra **em análise** quando surgem serviços adicionais; sua relação com os seis status exigidos e as transições de retorno aguardam definição.
 
 ## Atores e responsabilidades
 
@@ -63,31 +66,25 @@ O fluxo associa a execução à aprovação do orçamento e a entrega à finaliz
 | **Estoquista** | Controla estoque, registra pendências, gera pedidos de compra e registra recebimentos. |
 | **Cliente** | Consulta o andamento da OS, avalia orçamentos, autoriza reparos adicionais e retira o veículo. |
 
-## Contextos delimitados candidatos
+## Contexto delimitado
 
-O time identificou os contextos delimitados e validou os limites e as relações dos agregados Cliente, Ordem de Serviço e Estoque no Event Storming. Os agrupamentos abaixo continuam como propostas: seus nomes e limites ainda precisam ser confrontados com os contextos identificados no quadro.
-
-| Contexto | Responsabilidade | Conceitos principais |
-| --- | --- | --- |
-| **Atendimento e Ordem de Serviço** | Criar, acompanhar e concluir o atendimento do veículo. | Cliente, veículo, OS, número da OS, status, histórico, entrega. |
-| **Catálogo e Estoque** | Manter serviços, peças e insumos e controlar suas quantidades. | Serviço, peça, insumo, disponibilidade, reserva, pendência, pedido de compra, recebimento. |
-| **Orçamento e Aprovação** | Compor o valor da OS e registrar a decisão do cliente. | Orçamento, item de orçamento, aprovação, rejeição, reparo adicional. |
-| **Notificações** | Comunicar eventos relevantes ao cliente. | Notificação, destinatário, evento de notificação. |
-| **Indicadores Operacionais** | Apurar informações de apoio à gestão da oficina. | Tempo de execução, tempo médio de execução. |
+O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregados Cliente, Ordem de Serviço e Item de Estoque. Atendimento, catálogo, orçamento, notificações e indicadores são responsabilidades do contexto, não necessariamente contextos independentes. Consulte o [modelo de domínio](modelo-de-dominio.md) para seus limites; o quadro de Event Storming deve ser alinhado a essa definição.
 
 ## Regras expressas pelo vocabulário
 
 - **CPF/CNPJ** e **placa** estão sujeitos às respectivas políticas de validação. A sequência entre busca e validação precisa ser confirmada: o fluxo reconstruído prevê busca antes da validação quando o registro não é localizado.
 - O fluxo prevê a inclusão de **cliente** e **veículo** identificados na OS e a geração do **número da OS** após o recebimento.
-- Para peças e insumos incluídos na OS, o fluxo prevê tentativa de **reserva**; o uso dos itens reservados é registrado na execução e atualiza o estoque.
+- Peças e insumos previstos na OS só podem ser reservados após a aprovação do orçamento e depois utilizados.
+- A rejeição do orçamento finaliza a OS e cancela seus itens previstos, sem reserva de estoque nesse fluxo.
 - Um item indisponível é uma **pendência de estoque**, nunca uma reserva.
 - O **orçamento** espelha os serviços, peças e insumos existentes quando ele é gerado.
-- Um **reparo adicional** requer autorização do cliente antes de ser executado; o fluxo de nova aprovação e seu efeito sobre o orçamento precisam ser detalhados.
+- Um **reparo adicional** é registrado com descrição, valor proposto e decisão pendente; somente após autorização pode ser executado e cobrado. O efeito da decisão sobre o orçamento e os status da OS precisa ser detalhado.
 - O **histórico da OS** não substitui o status atual; os fatos que deve preservar ainda precisam ser definidos.
 
 ### Pendências de validação
 
 - Confirmar se cada OS deve estar vinculada a exatamente um cliente e um veículo e se o número da OS deve ser único.
+- Definir o tratamento do item e da OS se o orçamento for aprovado sem estoque suficiente para reserva e como atender pendências após reposição.
 - Definir o conteúdo do histórico da OS, incluindo se deve registrar alterações de status, decisões de orçamento e movimentações de estoque, e a estratégia de auditoria.
 
 ## Eventos de domínio
