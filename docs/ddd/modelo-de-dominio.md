@@ -20,7 +20,9 @@ O sistema possui um único **Bounded Context**: **Gestão da Oficina**. Nele, at
 - Veículos são mantidos por meio do agregado Cliente.
 - A Ordem de Serviço referencia cliente e veículo somente por seus identificadores.
 
-**Operações e regras:** cadastrar ou atualizar os dados do cliente e incluir ou atualizar seus veículos. A identificação do cliente usa CPF ou CNPJ válido; o veículo é identificado pela placa e pertence a um único cliente. A raiz controla as alterações dos veículos vinculados. A verificação de duplicidade entre clientes ou veículos exige coordenação do caso de uso com os dados existentes, pois não é uma regra que uma instância isolada possa garantir.
+**Operações e regras:** cadastrar, consultar e atualizar clientes; incluir, consultar e atualizar veículos por meio de Cliente. A identificação do cliente usa CPF ou CNPJ válido; o veículo é identificado pela placa e pertence a um único cliente. A raiz controla as alterações dos veículos vinculados. A verificação de duplicidade entre clientes ou veículos exige coordenação do caso de uso com os dados existentes, pois não é uma regra que uma instância isolada possa garantir.
+
+Cliente ou veículo pode ser excluído para corrigir, por exemplo, um cadastro indevido, desde que não participe de uma OS nem possua outros vínculos que precisem ser preservados. Caso contrário, a exclusão é recusada e o cadastro permanece válido para atendimentos futuros. Não há desativação desses cadastros. Os demais vínculos impeditivos ainda precisam ser identificados.
 
 Exemplo de fluxo:
 
@@ -46,7 +48,7 @@ Cada `ServicoDaOS` pode possuir zero ou mais `ItemDoServico`. Um Item do Serviç
 
 A OS preserva o preço aplicado no orçamento para fins comerciais e históricos. Isso não substitui o vínculo com o Item de Estoque, que continua sendo usado para reserva e consumo físico.
 
-**Operações e regras:** incluir serviços da OS e os itens necessários a cada serviço; gerar orçamento; registrar aprovação ou rejeição; propor reparos adicionais e registrar a decisão do cliente. A raiz controla seus componentes internos e as mudanças de status. Serviços autorizados podem ser executados conforme as regras da OS; um reparo adicional pendente ou recusado não pode ser executado nem cobrado.
+**Operações e regras:** criar, listar, consultar e detalhar OS; incluir serviços e os itens necessários a cada serviço; gerar orçamento; registrar aprovação ou rejeição; propor reparos adicionais e registrar a decisão do cliente. O cliente pode consultar o andamento e acessar o orçamento; os atendimentos anteriores devem ser recuperáveis como histórico de cliente e veículo. A raiz controla seus componentes internos e as mudanças de status. Serviços autorizados podem ser executados conforme as regras da OS; um reparo adicional pendente ou recusado não pode ser executado nem cobrado.
 
 Exemplo de fluxo:
 
@@ -66,7 +68,7 @@ Uma recusa também impede execução e cobrança. O exemplo não define o efeito
 
 ### Catálogo de serviços
 
-O catálogo reúne os serviços oferecidos pela oficina para cadastro, consulta, alteração e exclusão. Ao incluir um serviço na OS, registra-se um `ServicoDaOS` com os dados e o preço aplicados ao atendimento. Alterações posteriores no catálogo não modificam o orçamento já registrado.
+O catálogo reúne os serviços oferecidos pela oficina para cadastro, consulta, alteração e exclusão. Ao incluir um serviço na OS, registra-se um `ServicoDaOS` com os dados e o preço aplicados ao atendimento. Alterações ou exclusão posteriores no catálogo não modificam os serviços e orçamentos já registrados na OS.
 
 Serviço é um conceito do domínio e não foi definido como agregado. O `ServicoDaOS` é parte da Ordem de Serviço e suas alterações passam pela raiz da OS. A organização e as regras de consistência do cadastro do catálogo ainda precisam ser detalhadas, sem presumir uma nova raiz de agregado.
 
@@ -90,7 +92,9 @@ Cada Item de Estoque controla:
 
 O saldo disponível é a quantidade livre para novas reservas. Ao reservar um item para um serviço, a quantidade correspondente é descontada desse saldo; o consumo posterior não volta a descontá-la.
 
-**Operações e regras:** consultar a quantidade disponível, registrar entrada ou reposição e reservar uma quantidade para um serviço. Uma reserva não pode exceder o saldo disponível; uma tentativa sem saldo suficiente não deve reduzir o estoque nem ser registrada como reserva.
+**Operações e regras:** cadastrar, consultar, atualizar e excluir peças e insumos; consultar a quantidade disponível, registrar entrada ou reposição e reservar uma quantidade para um serviço. Uma reserva não pode exceder o saldo disponível; uma tentativa sem saldo suficiente não deve reduzir o estoque nem ser registrada como reserva.
+
+A exclusão de peça ou insumo é recusada quando houver vínculos que precisem ser preservados, como reserva ou uso em uma OS. Não há desativação desses itens. Os demais vínculos impeditivos ainda precisam ser identificados.
 
 Exemplo de fluxo coordenado por um caso de uso, quando a política de reserva determinar sua realização:
 
@@ -148,6 +152,7 @@ O momento da reserva permanece em aberto: na inclusão do item na OS ou após a 
 - Inclusão de serviços, elaboração de orçamento, aprovação/rejeição e mudanças de status ocorrem no agregado Ordem de Serviço.
 - Entrada e reposição de peças e insumos ocorrem no agregado Item de Estoque.
 - Um caso de uso pode coordenar agregados distintos, mas um agregado não altera diretamente o estado interno de outro.
+- Antes de excluir um cadastro, o caso de uso verifica vínculos que impeçam a exclusão. A persistência deve preservar a integridade desses vínculos inclusive diante de operações concorrentes; a estratégia técnica ainda será definida.
 
 Quando a reserva for realizada, o caso de uso coordena a OS e os itens de estoque: cada Item de Estoque valida a disponibilidade e reduz seu saldo, enquanto os respectivos Itens do Serviço passam para `RESERVADO`. Se não houver saldo suficiente, o item permanece `PREVISTO` e a pendência é registrada. A política de atendimento da pendência após a reposição ainda deve ser definida.
 
