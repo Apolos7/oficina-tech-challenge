@@ -20,14 +20,14 @@ O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; 
 ### 3.1 Gestão de clientes
 
 - **RF-01 — Identificar cliente por CPF/CNPJ:** o sistema deve permitir ao atendente localizar um cliente pelo CPF ou CNPJ antes da abertura de uma OS.
-- **RF-02 — Validar CPF/CNPJ:** o sistema deve validar o documento informado, incluindo a validação pelos dígitos verificadores do Módulo 11, para identificação e cadastro. A ordem entre busca e validação permanece pendente.
+- **RF-02 — Validar CPF/CNPJ:** primeiro buscar o documento na base de clientes. Se não for encontrado, validar os dígitos verificadores pelo Módulo 11; permitir o cadastro somente se válido.
 - **RF-03 — Manter clientes:** o sistema deve permitir cadastrar, consultar, atualizar e excluir clientes, respeitando os vínculos que impedem a exclusão descritos no modelo de domínio.
 - **RF-04 — Tratar cliente não localizado:** quando não houver cliente para o CPF/CNPJ pesquisado, o sistema deve permitir seu cadastro; também deve permitir a atualização de um cadastro existente quando necessária.
 
 ### 3.2 Gestão de veículos
 
 - **RF-05 — Identificar veículo por placa:** o sistema deve permitir ao atendente localizar um veículo pela placa durante a abertura da OS.
-- **RF-06 — Validar placa:** o sistema deve aceitar somente placas nos formatos Mercosul `LLLNLNN` ou tradicional `LLLNNNN`.
+- **RF-06 — Validar placa:** primeiro buscar a placa na base de veículos. Se não for encontrada, validar seu formato Mercosul `LLLNLNN` ou tradicional `LLLNNNN`; permitir o cadastro somente se válido.
 - **RF-07 — Manter veículos:** o sistema deve permitir cadastrar, consultar, atualizar e excluir veículos, contendo ao menos placa, marca, modelo e ano, respeitando os vínculos que impedem a exclusão descritos no modelo de domínio.
 - **RF-08 — Tratar veículo não localizado:** quando a placa não for encontrada, o sistema deve permitir cadastrar o veículo; também deve permitir atualizar um cadastro existente quando necessário.
 
@@ -44,10 +44,10 @@ O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; 
 
 ### 3.4 Criação e recebimento da ordem de serviço
 
-- **RF-17 — Criar OS:** o atendente deve poder criar uma ordem de serviço associando um cliente identificado e um veículo identificado.
+- **RF-17 — Criar OS:** o atendente deve poder criar uma ordem de serviço associando exatamente um cliente identificado e um veículo vinculado a esse cliente.
 - **RF-18 — Registrar serviços solicitados:** a OS deve permitir a inclusão dos serviços solicitados pelo cliente, como troca de óleo e alinhamento.
 - **RF-19 — Incluir peças e insumos na OS:** a OS deve permitir incluir as peças e os insumos necessários para o atendimento.
-- **RF-20 — Gerar número da OS:** ao registrar o recebimento da OS, o sistema deve gerar um número para identificá-la; a unicidade precisa ser confirmada.
+- **RF-20 — Gerar número da OS:** ao registrar o recebimento da OS, o sistema deve gerar seu identificador único em formato UUID.
 - **RF-21 — Registrar OS recebida:** o atendente deve poder registrar a OS como recebida. O sistema deve atribuir o status **Recebida**.
 - **RF-22 — Notificar criação/recebimento:** após a OS ser recebida e numerada, o sistema deve disponibilizar ou enviar ao cliente uma notificação contendo o número da OS.
 - **RF-23 — Incluir solicitação adicional inicial:** antes do diagnóstico, o cliente deve poder solicitar a inclusão de novos serviços na OS, sujeitos às regras de orçamento e aprovação aplicáveis.
@@ -77,14 +77,14 @@ O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; 
 - **RF-38 — Validar retirada:** a retirada do veículo pelo cliente deve requerer a identificação do cliente e o número da OS.
 - **RF-39 — Notificar entrega:** após o registro de entrega, o sistema deve disponibilizar ou enviar ao cliente uma notificação da nova situação.
 - **RF-40 — Consultar andamento pelo cliente:** o cliente deve poder consultar, por API, o andamento e os dados relevantes de sua OS.
-- **RF-41 — Listar e detalhar OS:** usuários administrativos devem poder listar as ordens de serviço e consultar seus detalhes, incluindo cliente, veículo, serviços, peças e insumos, orçamento e pendências. O conteúdo do histórico ainda precisa ser definido.
+- **RF-41 — Listar e detalhar OS:** usuários administrativos devem poder listar as ordens de serviço e consultar seus detalhes, incluindo cliente, veículo, serviços, peças e insumos, orçamento e pendências. O histórico é consultado a partir dos dados transacionais armazenados e dos logs da aplicação.
 
 ### 3.8 Status e transições da OS
 
 - **RF-42 — Manter status previstos:** a OS deve possuir os status **Recebida**, **Em diagnóstico**, **Aguardando aprovação**, **Em execução**, **Finalizada** e **Entregue**.
 - **RF-43 — Controlar transições de status:** o sistema deve alterar o status a partir das ações autorizadas e impedir transições incompatíveis com o fluxo de negócio.
 - **RF-44 — Aplicar fluxo principal de status:** a sequência principal deve ser: `Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue`.
-- **RF-45 — Registrar histórico:** o conteúdo do histórico da OS e a forma de consulta devem ser definidos pelo time; alterações de status, decisões de orçamento e movimentações de estoque são candidatas a registro.
+- **RF-45 — Consultar histórico:** o histórico da OS deve ser consultado a partir dos dados transacionais armazenados e dos logs da aplicação. Os detalhes dos fatos disponíveis e da consulta ainda devem ser definidos.
 
 ### 3.9 Indicadores operacionais
 
@@ -92,10 +92,10 @@ O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; 
 
 ## 4. Regras de negócio consolidadas
 
-- **RN-01:** CPF/CNPJ deve ser validado; a ordem entre localização e validação precisa ser confirmada.
-- **RN-02:** veículo com placa fora dos formatos aceitos não pode ser cadastrado ou associado a uma OS.
-- **RN-03:** a OS deve incluir cliente e veículo identificados; a cardinalidade precisa ser confirmada.
-- **RN-04:** o recebimento aciona a geração do número da OS; sua unicidade precisa ser confirmada.
+- **RN-01:** buscar o CPF/CNPJ na base antes de validar; se não for encontrado, validar pelo Módulo 11 e impedir o cadastro quando inválido.
+- **RN-02:** buscar a placa na base antes de validar; se não for encontrada, validar o formato e impedir o cadastro quando inválido.
+- **RN-03:** um cliente pode ter vários veículos; cada veículo pertence a um único cliente. Cada OS deve estar vinculada a exatamente um cliente e um veículo pertencente a esse cliente.
+- **RN-04:** o recebimento aciona a geração do identificador único da OS em formato UUID.
 - **RN-05:** peças e insumos só podem ser reservados após a aprovação do orçamento; itens sem saldo suficiente geram pendência persistente e a quantidade reservada deixa de estar disponível para outra OS.
 - **RN-06:** o orçamento deve refletir os serviços, peças e insumos registrados na OS no momento de sua geração.
 - **RN-07:** a execução depende de orçamento aprovado; a rejeição finaliza a OS e cancela os itens previstos, sem autorizar a execução.
@@ -105,9 +105,7 @@ O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; 
 
 ## 5. Pendências para validação
 
-- Confirmar a sequência entre busca e validação de CPF/CNPJ e placa.
-- Confirmar a cardinalidade de cliente e veículo por OS e a unicidade do número da OS.
-- Definir o conteúdo e a estratégia de auditoria do histórico da OS.
+- Detalhar os fatos disponíveis no histórico e sua consulta a partir dos dados transacionais e logs.
 - Confirmar se a priorização é obrigatória antes da execução de toda OS aprovada.
 - Definir o fluxo de serviços adicionais, seu efeito no orçamento e a relação de **em análise** com os seis status.
 - Validar a matriz completa de transições e as condições para avanço quando houver pendências de estoque.

@@ -16,7 +16,7 @@ O sistema possui um único **Bounded Context**: **Gestão da Oficina**. Nele, at
 
 `Cliente` é o Aggregate Root responsável pela identificação do cliente, por CPF ou CNPJ, e pelos veículos a ele vinculados.
 
-- Um veículo pertence a um único cliente.
+- Um cliente pode ter vários veículos; cada veículo pertence a um único cliente.
 - Veículos são mantidos por meio do agregado Cliente.
 - A Ordem de Serviço referencia cliente e veículo somente por seus identificadores.
 
@@ -36,6 +36,8 @@ salvar(cliente)
 
 `OrdemDeServico` é o Aggregate Root central do atendimento de um veículo.
 
+Cada OS está vinculada a exatamente um cliente e um veículo, e o veículo deve estar vinculado ao cliente informado.
+
 Ele controla:
 
 - identificação do cliente e do veículo atendido;
@@ -53,6 +55,8 @@ A OS preserva o preço aplicado no orçamento para fins comerciais e históricos
 **Operações e regras da raiz:** incluir serviços e os itens necessários a cada serviço; gerar orçamento; registrar aprovação ou rejeição; propor reparos adicionais e registrar a decisão do cliente. A raiz controla seus componentes internos e as mudanças de status. Serviços autorizados podem ser executados conforme as regras da OS; um reparo adicional pendente ou recusado não pode ser executado nem cobrado.
 
 **Casos de uso e consultas:** criar, listar, consultar e detalhar OS. O cliente pode consultar o andamento e acessar o orçamento; os atendimentos anteriores devem ser recuperáveis como histórico de cliente e veículo. Listagens e consultas podem usar modelos de leitura e não precisam ser operações da raiz.
+
+O número da OS é um identificador único em formato UUID, gerado no recebimento. O histórico é consultado a partir dos dados transacionais armazenados e dos logs da aplicação; os fatos disponíveis e os detalhes da consulta serão definidos na modelagem.
 
 Exemplo de fluxo:
 

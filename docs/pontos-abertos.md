@@ -18,13 +18,12 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ### Identificação e vínculos
 
-- Confirmar a ordem entre busca e validação de CPF/CNPJ e placa; validar a cardinalidade de cliente e veículo por OS e a unicidade do número da OS.
 - Identificar outros vínculos que devem impedir a exclusão de cliente, veículo, peça ou insumo, além daqueles já descritos no modelo.
 - Documentos: [requisitos funcionais — RF-01 a RF-08 e RF-20](requisitos-funcionais.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [modelo de domínio](ddd/modelo-de-dominio.md).
 
 ### Histórico e auditoria
 
-- Definir quais fatos o histórico da OS preserva e como será consultado e auditado, incluindo possíveis alterações de status, decisões de orçamento e movimentações de estoque.
+- Detalhar quais fatos estarão disponíveis e como será feita a consulta do histórico, a partir dos dados transacionais armazenados e dos logs da aplicação. Alterações de status, decisões de orçamento e movimentações de estoque são possíveis conteúdos a detalhar.
 - Documentos: [modelo de domínio](ddd/modelo-de-dominio.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [requisitos funcionais — RF-41 e RF-45](requisitos-funcionais.md), [RFC-001](rfc/RFC-001-arquitetura-hexagonal.md).
 
 ## Integração e infraestrutura
@@ -38,8 +37,3 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 - Definir a estratégia de migrações e configuração dos ambientes PostgreSQL; documentar a execução quando a integração estiver implementada.
 - Documentos: [ADR-003](adr/ADR-003-adocao-postgresql.md), [README](../README.md).
-
-## Alinhamento dos artefatos
-
-- Revisar e atualizar o [quadro de Event Storming exportado](ddd/event-storming-final.png) para refletir as decisões atuais; verificar também a documentação externa e os diagramas exigidos na entrega.
-- Documentos: [linguagem ubíqua](ddd/linguagem-ubiqua.md), [modelo de domínio](ddd/modelo-de-dominio.md), [Tech Challenge](fase-1-tech-challenge.md).

@@ -17,7 +17,7 @@ Consulte o [modelo de domínio](ddd/modelo-de-dominio.md), os [requisitos funcio
 | Em execução | Finalizada | Finalizar OS. | Mecânico | Serviços autorizados concluídos. |
 | Finalizada | Entregue | Registrar entrega. | Atendente | Informar o número da OS e identificar o cliente. |
 
-O recebimento formaliza a OS e aciona a geração de seu número. A aprovação é uma decisão do cliente que permite preparar a execução; ela é distinta da ação de iniciar a execução. O Event Storming relaciona a priorização da OS à execução, mas ainda é necessário confirmar se ela é obrigatória em todos os casos. A entrega ocorre após a finalização.
+O recebimento formaliza a OS e aciona a geração de seu número único em formato UUID. A aprovação é uma decisão do cliente que permite preparar a execução; ela é distinta da ação de iniciar a execução. O Event Storming relaciona a priorização da OS à execução, mas ainda é necessário confirmar se ela é obrigatória em todos os casos. A entrega ocorre após a finalização.
 
 ## Pendências de validação
 

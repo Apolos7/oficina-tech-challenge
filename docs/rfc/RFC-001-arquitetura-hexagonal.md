@@ -228,7 +228,7 @@ A proposta será considerada adequada se:
 - Tratamento dos serviços adicionais, incluindo sua aprovação e efeito sobre o orçamento;
 - Estratégia de autorização dos diferentes perfis de usuário;
 - Definição de canal e integração externa para as notificações ao cliente previstas no fluxo;
-- Estratégia de auditoria das alterações da ordem de serviço.
+- Detalhamento dos fatos disponíveis e da consulta ao histórico da OS a partir dos dados transacionais e logs da aplicação.
 
 As decisões pendentes e os documentos relacionados estão em [Pontos em aberto](../pontos-abertos.md).
 
