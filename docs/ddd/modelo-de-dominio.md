@@ -4,6 +4,8 @@
 
 Este documento registra o modelo de domínio acordado pelo time a partir do Event Storming e da linguagem ubíqua. Ele é a referência para a implementação, os testes e a evolução da documentação DDD.
 
+As operações e os exemplos a seguir descrevem o comportamento desejado em pseudocódigo. Seus nomes são ilustrativos e não definem classes, assinaturas ou estruturas de persistência; eles não representam funcionalidades já implementadas.
+
 ## Bounded Context
 
 O sistema possui um único **Bounded Context**: **Gestão da Oficina**. Nele, atendimento ao cliente, execução de serviços e controle de peças e insumos compartilham a mesma linguagem ubíqua e o mesmo modelo de domínio.
@@ -17,6 +19,16 @@ O sistema possui um único **Bounded Context**: **Gestão da Oficina**. Nele, at
 - Um veículo pertence a um único cliente.
 - Veículos são mantidos por meio do agregado Cliente.
 - A Ordem de Serviço referencia cliente e veículo somente por seus identificadores.
+
+**Operações e regras:** cadastrar ou atualizar os dados do cliente e incluir ou atualizar seus veículos. A identificação do cliente usa CPF ou CNPJ válido; o veículo é identificado pela placa e pertence a um único cliente. A raiz controla as alterações dos veículos vinculados. A verificação de duplicidade entre clientes ou veículos exige coordenação do caso de uso com os dados existentes, pois não é uma regra que uma instância isolada possa garantir.
+
+Exemplo de fluxo:
+
+```text
+cliente = cadastrarCliente(nome, cpfOuCnpj)
+cliente.incluirVeiculo(placa, marca, modelo, ano)
+salvar(cliente)
+```
 
 ### Ordem de Serviço
 
@@ -34,6 +46,36 @@ Cada `ServicoDaOS` pode possuir zero ou mais `ItemDoServico`. Um Item do Serviç
 
 A OS preserva o preço aplicado no orçamento para fins comerciais e históricos. Isso não substitui o vínculo com o Item de Estoque, que continua sendo usado para reserva e consumo físico.
 
+**Operações e regras:** incluir serviços da OS e os itens necessários a cada serviço; gerar orçamento; registrar aprovação ou rejeição; propor reparos adicionais e registrar a decisão do cliente. A raiz controla seus componentes internos e as mudanças de status. Serviços autorizados podem ser executados conforme as regras da OS; um reparo adicional pendente ou recusado não pode ser executado nem cobrado.
+
+Exemplo de fluxo:
+
+```text
+ordem.adicionarServico(dadosDoCatalogo, precoAplicado)
+ordem.adicionarItemAoServico(servicoDaOs, itemEstoqueId, quantidade)
+ordem.gerarOrcamento()
+ordem.registrarAprovacaoDoOrcamento()
+
+reparo = ordem.proporReparoAdicional(descricao, valorProposto)
+ordem.executarReparo(reparo)  // rejeitado: decisão pendente
+ordem.autorizarReparo(reparo)
+ordem.executarReparo(reparo)  // permitido quanto à autorização
+```
+
+Uma recusa também impede execução e cobrança. O exemplo não define o efeito da decisão sobre o orçamento ou o status da OS, nem dispensa outras condições necessárias para executar o reparo.
+
+### Catálogo de serviços
+
+O catálogo reúne os serviços oferecidos pela oficina para cadastro, consulta, alteração e exclusão. Ao incluir um serviço na OS, registra-se um `ServicoDaOS` com os dados e o preço aplicados ao atendimento. Alterações posteriores no catálogo não modificam o orçamento já registrado.
+
+Serviço é um conceito do domínio e não foi definido como agregado. O `ServicoDaOS` é parte da Ordem de Serviço e suas alterações passam pela raiz da OS. A organização e as regras de consistência do cadastro do catálogo ainda precisam ser detalhadas, sem presumir uma nova raiz de agregado.
+
+### Reparos adicionais
+
+Quando uma nova necessidade é identificada, a OS registra o reparo adicional com descrição, valor proposto e decisão pendente. A decisão do cliente é registrada como autorização ou recusa. Somente um reparo autorizado pode ser executado e cobrado.
+
+O efeito da autorização ou recusa sobre o orçamento, as transições de status da OS e o tratamento das peças necessárias ainda precisam ser detalhados.
+
 ### Item de Estoque
 
 `ItemEstoque` é o Aggregate Root de cada peça ou insumo físico controlado pela oficina. O catálogo é a visão/conjunto dos itens de estoque disponíveis para consulta e manutenção; ele não é um agregado único.
@@ -47,6 +89,19 @@ Cada Item de Estoque controla:
 - pendências por indisponibilidade.
 
 O saldo disponível é a quantidade livre para novas reservas. Ao reservar um item para um serviço, a quantidade correspondente é descontada desse saldo; o consumo posterior não volta a descontá-la.
+
+**Operações e regras:** consultar a quantidade disponível, registrar entrada ou reposição e reservar uma quantidade para um serviço. Uma reserva não pode exceder o saldo disponível; uma tentativa sem saldo suficiente não deve reduzir o estoque nem ser registrada como reserva.
+
+Exemplo de fluxo coordenado por um caso de uso, quando a política de reserva determinar sua realização:
+
+```text
+item = consultarItemEstoque(itemEstoqueId)
+item.reservar(quantidade)           // valida e reduz o saldo disponível
+ordem.registrarItemReservado(servicoDaOs, itemEstoqueId, quantidade)
+persistirAlteracoesConformeEstrategiaDefinida()
+```
+
+Se não houver saldo suficiente, o item da OS permanece previsto e registra-se a pendência. O exemplo ilustra responsabilidades, não uma ordem técnica de persistência ou uma estratégia transacional já escolhida.
 
 ## Relações entre agregados
 
@@ -80,10 +135,12 @@ PREVISTO → RESERVADO → UTILIZADO
 ```
 
 - **Previsto:** item incluído no serviço e considerado no orçamento, sem impactar o estoque.
-- **Reservado:** orçamento aprovado e quantidade descontada do saldo disponível do Item de Estoque.
+- **Reservado:** quantidade descontada do saldo disponível do Item de Estoque e destinada ao serviço.
 - **Utilizado:** item efetivamente aplicado no serviço; não há novo desconto, pois ele já ocorreu na reserva.
 
 Não existe o estado `LIBERADO`. Quando um item reservado é removido da OS, ou quando o atendimento é cancelado, sua quantidade retorna ao saldo disponível e o Item do Serviço é removido.
+
+O momento da reserva permanece em aberto: na inclusão do item na OS ou após a aprovação do orçamento. A escolha deve considerar disponibilidade para outras ordens, prazo de reserva, rejeição e pendências por falta de estoque. Até essa decisão, a presença de um item previsto não garante disponibilidade.
 
 ## Limites transacionais
 
@@ -92,7 +149,9 @@ Não existe o estado `LIBERADO`. Quando um item reservado é removido da OS, ou 
 - Entrada e reposição de peças e insumos ocorrem no agregado Item de Estoque.
 - Um caso de uso pode coordenar agregados distintos, mas um agregado não altera diretamente o estado interno de outro.
 
-Na aprovação de orçamento, o caso de uso coordena a OS e os itens de estoque: cada Item de Estoque valida a disponibilidade e reduz seu saldo, enquanto os respectivos Itens do Serviço passam para `RESERVADO`. Se não houver saldo suficiente, o item permanece `PREVISTO` e a pendência é registrada conforme a regra de negócio.
+Quando a reserva for realizada, o caso de uso coordena a OS e os itens de estoque: cada Item de Estoque valida a disponibilidade e reduz seu saldo, enquanto os respectivos Itens do Serviço passam para `RESERVADO`. Se não houver saldo suficiente, o item permanece `PREVISTO` e a pendência é registrada. A política de atendimento da pendência após a reposição ainda deve ser definida.
+
+Conforme as aulas, a regra geral é alterar um agregado por transação. A estratégia para coordenar OS e estoque e garantir consistência em reservas concorrentes ainda deve ser definida; uma transação envolvendo múltiplos agregados é uma possibilidade técnica, não uma decisão assumida neste modelo.
 
 ## Relação com os demais artefatos
 
