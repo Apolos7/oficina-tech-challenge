@@ -46,6 +46,8 @@ Ele controla:
 
 Cada `ServicoDaOS` pode possuir zero ou mais `ItemDoServico`. Um Item do Serviço referencia um `ItemEstoque`, informa a quantidade necessária e registra seu estado no atendimento. Ele existe somente dentro da OS e mantém o vínculo rastreável entre serviço, peça ou insumo e quantidade.
 
+O vínculo com o estoque é feito pelo `itemEstoqueId` no Item do Serviço. A partir dessa relação, uma consulta pode identificar as OS e os itens de serviço associados a um item de estoque; o Item de Estoque não precisa armazenar referências à OS nem aos itens de serviço.
+
 A OS preserva o preço aplicado no orçamento para fins comerciais e históricos. Isso não substitui o vínculo com o Item de Estoque, que continua sendo usado para reserva e consumo físico.
 
 **Operações e regras da raiz:** incluir serviços e os itens necessários a cada serviço; gerar orçamento; registrar aprovação ou rejeição; propor reparos adicionais e registrar a decisão do cliente. A raiz controla seus componentes internos e as mudanças de status. Serviços autorizados podem ser executados conforme as regras da OS; um reparo adicional pendente ou recusado não pode ser executado nem cobrado.
@@ -92,7 +94,7 @@ O saldo disponível é a quantidade livre para novas reservas. Ao reservar um it
 
 A exclusão de peça ou insumo é recusada quando houver vínculos que precisem ser preservados, como reserva ou uso em uma OS. Não há desativação desses itens. Os demais vínculos impeditivos ainda precisam ser identificados.
 
-Exemplo de fluxo coordenado por um caso de uso, quando a política de reserva determinar sua realização:
+Exemplo de fluxo coordenado por um caso de uso após a aprovação do orçamento:
 
 ```text
 item = consultarItemEstoque(itemEstoqueId)
@@ -138,18 +140,18 @@ O `ItemDoServico` tem os seguintes estados:
 
 ```text
 PREVISTO → RESERVADO → UTILIZADO
-    │          │
-    └──────────┴──→ CANCELADO
+    │
+    └──→ CANCELADO
 ```
 
 - **Previsto:** item incluído no serviço e considerado no orçamento, sem impactar o estoque.
 - **Reservado:** quantidade descontada do saldo disponível do Item de Estoque e destinada ao serviço.
 - **Utilizado:** item efetivamente aplicado no serviço; não há novo desconto, pois ele já ocorreu na reserva.
-- **Cancelado:** item não será utilizado, mas permanece na OS para registrar o cancelamento, por exemplo, quando o atendimento é encerrado após rejeição do orçamento.
+- **Cancelado:** item previsto que não será utilizado e permanece na OS para registrar o ocorrido após a rejeição do orçamento.
 
-Não existe o estado `LIBERADO`. Ao cancelar um item reservado, sua quantidade retorna ao saldo disponível e o item permanece como `CANCELADO`. A exclusão continua possível para corrigir inclusão indevida, inclusive após reserva; nesse caso, a quantidade reservada retorna ao saldo disponível. O tratamento de itens já utilizados e as condições completas para exclusão permanecem em aberto.
+Não existe o estado `LIBERADO`. Se o orçamento for rejeitado, a OS é finalizada e seus itens previstos passam a `CANCELADO`, permanecendo registrados. Como a reserva ocorre somente após a aprovação, não há reserva a devolver nesse fluxo; a transição de `RESERVADO` para `CANCELADO` não faz parte dele. A exclusão para corrigir uma inclusão indevida só é permitida enquanto o item estiver `PREVISTO` e o orçamento ainda não tiver sido aprovado. Após a aprovação, o item não é excluído como correção de engano.
 
-O momento da reserva permanece em aberto: na inclusão do item na OS ou após a aprovação do orçamento. No mesmo escopo, é necessário definir como tratar o item e a OS quando o orçamento é aprovado e não há estoque suficiente para a reserva, incluindo os efeitos no andamento da OS e o atendimento da pendência após reposição. A escolha deve considerar disponibilidade para outras ordens, prazo de reserva e rejeição. Até essa decisão, a presença de um item previsto não garante disponibilidade.
+A reserva ocorre somente após a aprovação do orçamento. Permanece em aberto como tratar o item e a OS quando não há estoque suficiente para a reserva, incluindo os efeitos no andamento da OS e o atendimento da pendência após reposição. A presença de um item previsto não garante disponibilidade.
 
 ## Limites transacionais
 
@@ -165,7 +167,7 @@ Conforme as aulas, a regra geral é alterar um agregado por transação. A estra
 
 ## Relação com os demais artefatos
 
-- O [Event Storming](event-storming-llm.json) registra os eventos, comandos, atores e políticas que fundamentam o modelo.
+- O [quadro de Event Storming exportado](event-storming-final.png) apresenta os eventos, comandos, atores e políticas que fundamentam o modelo.
 - A [Linguagem Ubíqua](linguagem-ubiqua.md) define os termos obrigatórios para código, APIs, testes e documentação.
 - A implementação deve refletir estes agregados, seus limites de consistência e as referências por identificador.
 
