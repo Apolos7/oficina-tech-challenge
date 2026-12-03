@@ -102,7 +102,7 @@ O domínio deve concentrar as regras relacionadas a:
 - Controle de estoque;
 - Validação de CPF, CNPJ e placa de veículo.
 
-No Event Storming, identificamos Cliente, Ordem de Serviço e Estoque como agregados e definimos seus limites e relações, além dos limites transacionais. A matriz de transições de status ainda precisa ser documentada e validada.
+O [modelo de domínio](../ddd/modelo-de-dominio.md) detalha os agregados Cliente, Ordem de Serviço e Item de Estoque. A [matriz de transições](../matriz-transicoes-os.md) documenta o fluxo principal e ainda requer validação completa.
 
 ### Camada de aplicação
 
@@ -224,11 +224,13 @@ A proposta será considerada adequada se:
 
 ## Pendências de implementação
 
-- Matriz oficial de transições de status e relação de **em análise** com os seis status exigidos;
-- Tratamento da rejeição de orçamento e dos serviços adicionais, incluindo sua aprovação e efeito sobre o orçamento;
+- Validação completa da matriz de transições e relação de **em análise** com os seis status exigidos;
+- Tratamento dos serviços adicionais, incluindo sua aprovação e efeito sobre o orçamento;
 - Estratégia de autorização dos diferentes perfis de usuário;
 - Definição de canal e integração externa para as notificações ao cliente previstas no fluxo;
 - Estratégia de auditoria das alterações da ordem de serviço.
+
+As decisões pendentes e os documentos relacionados estão em [Pontos em aberto](../pontos-abertos.md).
 
 ## Próximos passos
 

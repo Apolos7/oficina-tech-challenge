@@ -2,6 +2,8 @@
 
 Esta matriz descreve o fluxo principal da Ordem de Serviço (OS) a partir dos requisitos e do Event Storming. A matriz completa e os casos em aberto ainda precisam ser validados pelo time.
 
+Consulte o [modelo de domínio](ddd/modelo-de-dominio.md), os [requisitos funcionais](requisitos-funcionais.md) e os [pontos em aberto](pontos-abertos.md).
+
 ## Fluxo principal
 
 `Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue`
@@ -11,6 +13,7 @@ Esta matriz descreve o fluxo principal da Ordem de Serviço (OS) a partir dos re
 | Recebida | Em diagnóstico | Iniciar diagnóstico. | Mecânico | OS recebida. |
 | Em diagnóstico | Aguardando aprovação | Registrar a OS como aguardando aprovação. | Não especificado. | Orçamento gerado e disponível para decisão do cliente. |
 | Aguardando aprovação | Em execução | Iniciar execução. | Mecânico | Orçamento aprovado pelo cliente. |
+| Aguardando aprovação | Finalizada | Rejeitar orçamento e encerrar a OS. | Cliente | Orçamento rejeitado; itens previstos são cancelados e preservados para rastreio. |
 | Em execução | Finalizada | Finalizar OS. | Mecânico | Serviços autorizados concluídos. |
 | Finalizada | Entregue | Registrar entrega. | Atendente | Informar o número da OS e identificar o cliente. |
 
@@ -18,7 +21,6 @@ O recebimento formaliza a OS e aciona a geração de seu número. A aprovação 
 
 ## Pendências de validação
 
-- Validar o tratamento da OS após a rejeição de um orçamento. O Event Storming relaciona a rejeição à finalização; é necessário esclarecer como isso se aplica à definição de **Finalizada**, que pressupõe a conclusão dos serviços autorizados.
 - Confirmar se a priorização pelo atendente é obrigatória antes do início da execução de toda OS aprovada.
 - Definir o fluxo de serviços adicionais, incluindo autorização e efeito sobre o orçamento.
 - Definir a relação da situação **em análise**, registrada no Event Storming, com os seis status exigidos e as transições de retorno.

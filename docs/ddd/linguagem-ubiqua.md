@@ -83,6 +83,8 @@ O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregado
 
 ### Pendências de validação
 
+Consulte [Pontos em aberto](../pontos-abertos.md) para a lista consolidada e os documentos relacionados.
+
 - Confirmar se cada OS deve estar vinculada a exatamente um cliente e um veículo e se o número da OS deve ser único.
 - Definir o tratamento do item e da OS se o orçamento for aprovado sem estoque suficiente para reserva e como atender pendências após reposição.
 - Definir o conteúdo do histórico da OS, incluindo se deve registrar alterações de status, decisões de orçamento e movimentações de estoque, e a estratégia de auditoria.

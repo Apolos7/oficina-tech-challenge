@@ -169,6 +169,7 @@ Conforme as aulas, a regra geral é alterar um agregado por transação. A estra
 
 - O [quadro de Event Storming exportado](event-storming-final.png) apresenta os eventos, comandos, atores e políticas que fundamentam o modelo.
 - A [Linguagem Ubíqua](linguagem-ubiqua.md) define os termos obrigatórios para código, APIs, testes e documentação.
+- Os [requisitos funcionais](../requisitos-funcionais.md) e a [matriz de transições](../matriz-transicoes-os.md) detalham os fluxos; [Pontos em aberto](../pontos-abertos.md) reúne as decisões pendentes.
 - A implementação deve refletir estes agregados, seus limites de consistência e as referências por identificador.
 
 Qualquer mudança em agregados, regras de transição ou limites transacionais deve atualizar este documento, a Linguagem Ubíqua e o Event Storming correspondente.
