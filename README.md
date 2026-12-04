@@ -104,6 +104,8 @@ O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando s
 ## Documentação DDD
 
 - [Linguagem ubíqua](docs/ddd/linguagem-ubiqua.md)
+- [Modelo de domínio](docs/ddd/modelo-de-dominio.md)
+- [Pontos em aberto](docs/pontos-abertos.md)
 - [Event Storming — imagem final](docs/ddd/event-storming-final.png)
 - [Matriz de transições da OS](docs/matriz-transicoes-os.md)
 - [Requisitos funcionais](docs/requisitos-funcionais.md)

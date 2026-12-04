@@ -16,7 +16,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Veículo** | Bem atendido pela oficina, identificado pela placa e associado a um cliente. Contém, no mínimo, placa, marca, modelo e ano. | Carro, automóvel. |
 | **Placa** | Identificador do veículo nos formatos tradicional (`LLLNNNN`) ou Mercosul (`LLLNLNN`). | Código do veículo. |
 | **Ordem de Serviço (OS)** | Registro do atendimento de um veículo, desde o recebimento até a entrega. Centraliza cliente, veículo, itens, orçamento, status e histórico. | Pedido, chamado, atendimento. |
-| **Número da OS** | Identificador gerado após o registro da OS como recebida. | Identificador provisório da OS. |
+| **Número da OS** | Identificador único em formato UUID, gerado ao registrar a OS como recebida. | Identificador provisório da OS. |
 | **Serviço solicitado** | Serviço inicialmente relatado pelo cliente ou incluído antes do diagnóstico. | Serviço executado. |
 | **Serviço** | Atividade oferecida pela oficina e cadastrada no catálogo para compor o orçamento. Não é definido como agregado. | Peça, insumo. |
 | **Serviço da OS** | Serviço incluído em uma ordem, com os dados e preço aplicados ao atendimento; pertence ao agregado Ordem de Serviço. | Cadastro do serviço. |
@@ -37,7 +37,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Diagnóstico** | Etapa em que o mecânico avalia a OS para identificar serviços, peças, insumos e reparos necessários. | Execução. |
 | **Execução** | Etapa em que o mecânico realiza os serviços autorizados e registra o uso efetivo dos itens reservados. | Diagnóstico. |
 | **Entrega** | Ato de devolver o veículo ao cliente identificado, após a finalização da OS. | Finalização. |
-| **Histórico da OS** | Registro consultável de fatos relacionados a uma OS; seu conteúdo e a estratégia de auditoria ainda precisam ser definidos. | Status atual. |
+| **Histórico da OS** | Consulta de fatos relacionados a uma OS a partir dos dados transacionais armazenados e dos logs da aplicação; seus detalhes ainda precisam ser definidos. | Status atual. |
 | **Notificação** | Comunicação ao cliente sobre marcos da OS, incluindo recebimento, diagnóstico, situação aguardando aprovação, execução, finalização e entrega; canal e integração ainda precisam ser definidos. | Alteração de status. |
 
 ## Ciclo de vida da Ordem de Serviço
@@ -68,24 +68,25 @@ O fluxo associa a execução à aprovação do orçamento e a entrega à finaliz
 
 ## Contexto delimitado
 
-O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregados Cliente, Ordem de Serviço e Item de Estoque. Atendimento, catálogo, orçamento, notificações e indicadores são responsabilidades do contexto, não necessariamente contextos independentes. Consulte o [modelo de domínio](modelo-de-dominio.md) para seus limites; o quadro de Event Storming deve ser alinhado a essa definição.
+O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregados Cliente, Ordem de Serviço e Item de Estoque. Atendimento, catálogo, orçamento, notificações e indicadores são responsabilidades do contexto, não necessariamente contextos independentes. Consulte o [modelo de domínio](modelo-de-dominio.md) para seus limites.
 
 ## Regras expressas pelo vocabulário
 
-- **CPF/CNPJ** e **placa** estão sujeitos às respectivas políticas de validação. A sequência entre busca e validação precisa ser confirmada: o fluxo reconstruído prevê busca antes da validação quando o registro não é localizado.
-- O fluxo prevê a inclusão de **cliente** e **veículo** identificados na OS e a geração do **número da OS** após o recebimento.
+- **CPF/CNPJ** e **placa** são buscados nas respectivas bases antes da validação. Se não forem encontrados, CPF/CNPJ passa pela validação de Módulo 11 e placa pela validação de formato; valores inválidos impedem o cadastro.
+- Um cliente pode ter vários veículos; cada veículo pertence a um único cliente. Cada OS possui exatamente um cliente e um veículo vinculado a ele; o **número da OS** é único em formato UUID e gerado no recebimento.
 - Peças e insumos previstos na OS só podem ser reservados após a aprovação do orçamento e depois utilizados.
 - A rejeição do orçamento finaliza a OS e cancela seus itens previstos, sem reserva de estoque nesse fluxo.
 - Um item indisponível é uma **pendência de estoque**, nunca uma reserva.
 - O **orçamento** espelha os serviços, peças e insumos existentes quando ele é gerado.
 - Um **reparo adicional** é registrado com descrição, valor proposto e decisão pendente; somente após autorização pode ser executado e cobrado. O efeito da decisão sobre o orçamento e os status da OS precisa ser detalhado.
-- O **histórico da OS** não substitui o status atual; os fatos que deve preservar ainda precisam ser definidos.
+- O **histórico da OS** é consultado a partir de dados transacionais e logs da aplicação e não substitui o status atual; seus detalhes ainda precisam ser definidos.
 
 ### Pendências de validação
 
-- Confirmar se cada OS deve estar vinculada a exatamente um cliente e um veículo e se o número da OS deve ser único.
+Consulte [Pontos em aberto](../pontos-abertos.md) para a lista consolidada e os documentos relacionados.
+
 - Definir o tratamento do item e da OS se o orçamento for aprovado sem estoque suficiente para reserva e como atender pendências após reposição.
-- Definir o conteúdo do histórico da OS, incluindo se deve registrar alterações de status, decisões de orçamento e movimentações de estoque, e a estratégia de auditoria.
+- Detalhar os fatos disponíveis no histórico e sua consulta a partir dos dados transacionais e logs.
 
 ## Eventos de domínio
 
