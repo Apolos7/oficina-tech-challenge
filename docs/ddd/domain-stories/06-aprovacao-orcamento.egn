@@ -24,23 +24,24 @@
       "target": "shape_10001",
       "waypoints": [
         {
-          "x": 135,
-          "y": 118,
           "original": {
-            "x": 135,
-            "y": 118
-          }
+            "x": 261,
+            "y": 288
+          },
+          "x": 298,
+          "y": 303
         },
         {
-          "x": 280,
-          "y": 118,
           "original": {
-            "x": 280,
-            "y": 118
-          }
+            "x": 485,
+            "y": 378
+          },
+          "x": 447,
+          "y": 363
         }
       ],
-      "number": 1
+      "number": 1,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -50,39 +51,24 @@
       "target": "shape_10002",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
-            "y": 80
-          }
+            "x": 261,
+            "y": 288
+          },
+          "x": 275,
+          "y": 260
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
-            "y": 40
-          }
-        },
-        {
-          "x": 538,
-          "y": 40,
-          "original": {
-            "x": 538,
-            "y": 40
-          }
-        },
-        {
-          "x": 538,
-          "y": 80,
-          "original": {
-            "x": 538,
-            "y": 80
-          }
+            "x": 386,
+            "y": 36
+          },
+          "x": 363,
+          "y": 83
         }
       ],
-      "number": 2
+      "number": 2,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -92,39 +78,24 @@
       "target": "shape_10003",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
-            "y": 80
-          }
+            "x": 261,
+            "y": 288
+          },
+          "x": 292,
+          "y": 277
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
-            "y": 40
-          }
-        },
-        {
-          "x": 758,
-          "y": 40,
-          "original": {
-            "x": 758,
-            "y": 40
-          }
-        },
-        {
-          "x": 758,
-          "y": 80,
-          "original": {
-            "x": 758,
-            "y": 80
-          }
+            "x": 580,
+            "y": 172
+          },
+          "x": 542,
+          "y": 186
         }
       ],
-      "number": 3
+      "number": 3,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -134,23 +105,24 @@
       "target": "shape_10004",
       "waypoints": [
         {
-          "x": 795,
-          "y": 118,
           "original": {
-            "x": 795,
-            "y": 118
-          }
+            "x": 580,
+            "y": 172
+          },
+          "x": 617,
+          "y": 166
         },
         {
-          "x": 940,
-          "y": 118,
           "original": {
-            "x": 940,
-            "y": 118
-          }
+            "x": 739,
+            "y": 146
+          },
+          "x": 701,
+          "y": 152
         }
       ],
-      "number": null
+      "number": null,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -160,23 +132,24 @@
       "target": "shape_10005",
       "waypoints": [
         {
-          "x": 940,
-          "y": 152,
           "original": {
-            "x": 940,
-            "y": 152
-          }
+            "x": 739,
+            "y": 146
+          },
+          "x": 774,
+          "y": 162
         },
         {
-          "x": 795,
-          "y": 283,
           "original": {
-            "x": 795,
-            "y": 283
-          }
+            "x": 903,
+            "y": 222
+          },
+          "x": 865,
+          "y": 204
         }
       ],
-      "number": 4
+      "number": 4,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -186,93 +159,83 @@
       "target": "shape_10007",
       "waypoints": [
         {
-          "x": 135,
-          "y": 518,
           "original": {
-            "x": 135,
-            "y": 518
-          }
+            "x": 261,
+            "y": 485
+          },
+          "x": 304,
+          "y": 485
         },
         {
-          "x": 280,
-          "y": 518,
           "original": {
-            "x": 280,
-            "y": 518
-          }
+            "x": 485,
+            "y": 485
+          },
+          "x": 447,
+          "y": 485
         }
       ],
-      "number": 5
+      "number": 5,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:actorSystem",
       "name": "Sistema da oficina",
       "id": "shape_10000",
-      "x": 60,
-      "y": 80
+      "x": 223,
+      "y": 250
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Orçamento",
       "id": "shape_10001",
-      "x": 280,
-      "y": 80
+      "x": 447,
+      "y": 340
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Ordem de serviço",
       "id": "shape_10002",
-      "x": 500,
-      "y": 80
+      "x": 348,
+      "y": -2
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Orçamento para avaliação",
       "id": "shape_10003",
-      "x": 720,
-      "y": 80
+      "x": 542,
+      "y": 134
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Cliente",
       "id": "shape_10004",
-      "x": 940,
-      "y": 80
+      "x": 701,
+      "y": 108
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Orçamento",
       "id": "shape_10005",
-      "x": 720,
-      "y": 280
+      "x": 865,
+      "y": 184
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Atendente",
       "id": "shape_10006",
-      "x": 60,
-      "y": 480
+      "x": 223,
+      "y": 447
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Ordem de serviço aprovada",
       "id": "shape_10007",
-      "x": 280,
-      "y": 480
+      "x": 447,
+      "y": 447
     },
     {
-      "type": "domainStory:textAnnotation",
-      "name": "",
-      "text": "A aprovação permite preparar a execução. Ainda é necessário confirmar se a priorização é obrigatória para toda OS aprovada.",
-      "id": "shape_10008",
-      "x": 60,
-      "y": 680,
-      "width": 300,
-      "height": 30,
-      "number": 30
-    },
-    {
-      "info": "A OS está em diagnóstico e contém os serviços, peças e insumos identificados."
+      "info": ""
     },
     {
       "version": "3.2.1"

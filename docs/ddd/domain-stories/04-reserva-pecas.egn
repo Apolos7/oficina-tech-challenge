@@ -24,23 +24,24 @@
       "target": "shape_10002",
       "waypoints": [
         {
-          "x": 135,
-          "y": 118,
           "original": {
-            "x": 135,
-            "y": 118
-          }
+            "x": 587,
+            "y": 424
+          },
+          "x": 587,
+          "y": 424
         },
         {
-          "x": 280,
-          "y": 118,
           "original": {
-            "x": 280,
-            "y": 118
-          }
+            "x": 732,
+            "y": 424
+          },
+          "x": 732,
+          "y": 424
         }
       ],
-      "number": 1
+      "number": 1,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -50,39 +51,24 @@
       "target": "shape_10003",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
-            "y": 80
-          }
+            "x": 550,
+            "y": 424
+          },
+          "x": 570,
+          "y": 402
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
-            "y": 40
-          }
-        },
-        {
-          "x": 538,
-          "y": 40,
-          "original": {
-            "x": 538,
-            "y": 40
-          }
-        },
-        {
-          "x": 538,
-          "y": 80,
-          "original": {
-            "x": 538,
-            "y": 80
-          }
+            "x": 770,
+            "y": 183
+          },
+          "x": 732,
+          "y": 225
         }
       ],
-      "number": 2
+      "number": 2,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -92,23 +78,24 @@
       "target": "shape_10004",
       "waypoints": [
         {
-          "x": 135,
-          "y": 318,
           "original": {
-            "x": 135,
-            "y": 318
-          }
+            "x": 770,
+            "y": 606
+          },
+          "x": 800,
+          "y": 594
         },
         {
-          "x": 280,
-          "y": 318,
           "original": {
-            "x": 280,
-            "y": 318
-          }
+            "x": 1019,
+            "y": 504
+          },
+          "x": 981,
+          "y": 520
         }
       ],
-      "number": 3
+      "number": 3,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -118,39 +105,24 @@
       "target": "shape_10005",
       "waypoints": [
         {
-          "x": 98,
-          "y": 280,
           "original": {
-            "x": 98,
-            "y": 280
-          }
+            "x": 770,
+            "y": 606
+          },
+          "x": 806,
+          "y": 621
         },
         {
-          "x": 98,
-          "y": 240,
           "original": {
-            "x": 98,
-            "y": 240
-          }
-        },
-        {
-          "x": 538,
-          "y": 240,
-          "original": {
-            "x": 538,
-            "y": 240
-          }
-        },
-        {
-          "x": 538,
-          "y": 280,
-          "original": {
-            "x": 538,
-            "y": 280
-          }
+            "x": 1019,
+            "y": 712
+          },
+          "x": 981,
+          "y": 696
         }
       ],
-      "number": 4
+      "number": 4,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -160,99 +132,84 @@
       "target": "shape_10006",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
-            "y": 80
-          }
+            "x": 550,
+            "y": 424
+          },
+          "x": 550,
+          "y": 386
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
-            "y": 40
-          }
-        },
-        {
-          "x": 758,
-          "y": 40,
-          "original": {
-            "x": 758,
-            "y": 40
-          }
-        },
-        {
-          "x": 758,
-          "y": 80,
-          "original": {
-            "x": 758,
-            "y": 80
-          }
+            "x": 550,
+            "y": 154
+          },
+          "x": 550,
+          "y": 239
         }
       ],
-      "number": 5
+      "number": 5,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:actorSystem",
       "name": "Sistema da oficina",
       "id": "shape_10000",
-      "x": 60,
-      "y": 280
+      "x": 732,
+      "y": 568
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Mecânico",
       "id": "shape_10001",
-      "x": 60,
-      "y": 80
+      "x": 512,
+      "y": 386
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Itens disponíveis no estoque",
       "id": "shape_10002",
-      "x": 280,
-      "y": 80
+      "x": 732,
+      "y": 386
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Peças e insumos necessários",
       "id": "shape_10003",
-      "x": 500,
-      "y": 80
+      "x": 732,
+      "y": 183
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Disponibilidade dos itens",
       "id": "shape_10004",
-      "x": 280,
-      "y": 280
+      "x": 981,
+      "y": 466
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Peças e insumos disponíveis",
       "id": "shape_10005",
-      "x": 500,
-      "y": 280
+      "x": 981,
+      "y": 674
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Itens reservados",
       "id": "shape_10006",
-      "x": 720,
-      "y": 80
+      "x": 512,
+      "y": 154
     },
     {
       "type": "domainStory:textAnnotation",
       "name": "",
       "text": "A quantidade reservada deixa de estar disponível para outras ordens. O uso e a baixa são registrados durante a execução.",
       "id": "shape_10007",
-      "x": 60,
-      "y": 480,
-      "width": 300,
-      "height": 30,
-      "number": 30
+      "x": 321,
+      "y": 573,
+      "width": 346.97395301327884,
+      "height": 66.76136363636363,
+      "number": 66.76136363636363
     },
     {
       "info": "Durante o diagnóstico, o mecânico identifica peças e insumos disponíveis para a OS."

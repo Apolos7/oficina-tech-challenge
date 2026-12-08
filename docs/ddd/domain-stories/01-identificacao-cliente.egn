@@ -26,18 +26,18 @@
         {
           "original": {
             "x": 230,
-            "y": 118
+            "y": 271
           },
           "x": 230,
-          "y": 118
+          "y": 271
         },
         {
           "original": {
             "x": 375,
-            "y": 118
+            "y": 271
           },
           "x": 375,
-          "y": 118
+          "y": 271
         }
       ],
       "number": 1,
@@ -53,18 +53,18 @@
         {
           "original": {
             "x": 450,
-            "y": 118
+            "y": 271
           },
           "x": 450,
-          "y": 118
+          "y": 271
         },
         {
           "original": {
             "x": 595,
-            "y": 118
+            "y": 271
           },
           "x": 595,
-          "y": 118
+          "y": 271
         }
       ],
       "number": null,
@@ -79,19 +79,19 @@
       "waypoints": [
         {
           "original": {
-            "x": 670,
-            "y": 118
+            "x": 633,
+            "y": 271
           },
-          "x": 670,
-          "y": 118
+          "x": 676,
+          "y": 271
         },
         {
           "original": {
-            "x": 815,
-            "y": 118
+            "x": 836,
+            "y": 271
           },
-          "x": 815,
-          "y": 118
+          "x": 836,
+          "y": 271
         }
       ],
       "number": 2,
@@ -106,19 +106,19 @@
       "waypoints": [
         {
           "original": {
-            "x": 633,
-            "y": 410
+            "x": 874,
+            "y": 469
           },
-          "x": 676,
-          "y": 410
+          "x": 917,
+          "y": 469
         },
         {
           "original": {
-            "x": 905,
-            "y": 410
+            "x": 1099,
+            "y": 469
           },
-          "x": 867,
-          "y": 410
+          "x": 1061,
+          "y": 469
         }
       ],
       "number": 3,
@@ -134,34 +134,26 @@
         {
           "original": {
             "x": 633,
-            "y": 80
+            "y": 233
           },
           "x": 633,
-          "y": 80
+          "y": 233
         },
         {
-          "original": {
-            "x": 633,
-            "y": 40
-          },
           "x": 633,
-          "y": 40
+          "y": 182
+        },
+        {
+          "x": 1073,
+          "y": 182
         },
         {
           "original": {
             "x": 1073,
-            "y": 40
+            "y": 233
           },
           "x": 1073,
-          "y": 40
-        },
-        {
-          "original": {
-            "x": 1073,
-            "y": 80
-          },
-          "x": 1073,
-          "y": 80
+          "y": 233
         }
       ],
       "number": 4,
@@ -176,19 +168,19 @@
       "waypoints": [
         {
           "original": {
-            "x": 633,
-            "y": 410
+            "x": 874,
+            "y": 469
           },
-          "x": 633,
-          "y": 372
+          "x": 836,
+          "y": 469
         },
         {
           "original": {
             "x": 633,
-            "y": 232
+            "y": 469
           },
-          "x": 633,
-          "y": 279
+          "x": 676,
+          "y": 469
         }
       ],
       "number": 5,
@@ -204,89 +196,106 @@
         {
           "original": {
             "x": 633,
-            "y": 194
+            "y": 431
           },
           "x": 633,
-          "y": 194
+          "y": 431
         },
         {
           "original": {
             "x": 633,
-            "y": 118
+            "y": 271
           },
           "x": 633,
-          "y": 165
+          "y": 318
         }
       ],
       "number": null,
       "pickedColor": "black"
     },
     {
+      "type": "domainStory:activity",
+      "name": "no",
+      "id": "connection_4859",
+      "pickedColor": "black",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 874,
+            "y": 271
+          },
+          "x": 874,
+          "y": 318
+        },
+        {
+          "original": {
+            "x": 874,
+            "y": 469
+          },
+          "x": 874,
+          "y": 431
+        }
+      ],
+      "source": "shape_10004",
+      "target": "shape_10000",
+      "multipleNumberAllowed": false
+    },
+    {
       "type": "domainStory:actorSystem",
       "name": "Sistema da oficina",
       "id": "shape_10000",
-      "x": 595,
-      "y": 372
+      "x": 836,
+      "y": 431
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Cliente",
       "id": "shape_10001",
       "x": 155,
-      "y": 80
+      "y": 233
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "CPF ou CNPJ",
       "id": "shape_10002",
       "x": 375,
-      "y": 80
+      "y": 233
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Atendente",
       "id": "shape_10003",
       "x": 595,
-      "y": 80
+      "y": 233
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "CPF ou CNPJ",
       "id": "shape_10004",
-      "x": 815,
-      "y": 80
+      "x": 836,
+      "y": 233
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "CPF ou CNPJ",
       "id": "shape_10005",
-      "x": 867,
-      "y": 372
+      "x": 1061,
+      "y": 431
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Dados do cliente",
       "id": "shape_10006",
       "x": 1035,
-      "y": 80
+      "y": 233
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Dados do cliente",
       "id": "shape_10007",
       "x": 595,
-      "y": 194
-    },
-    {
-      "type": "domainStory:textAnnotation",
-      "name": "",
-      "text": "Se o cliente já estiver cadastrado, o atendente utiliza os dados encontrados. A sequência entre busca e validação ainda precisa ser confirmada.",
-      "id": "shape_10008",
-      "x": 374,
-      "y": -73,
-      "width": 518,
-      "height": 51,
-      "number": 51
+      "y": 431
     },
     {
       "info": "O cliente procura a oficina e apresenta sua identificação. Cenário de cliente ainda não localizado."

@@ -24,23 +24,24 @@
       "target": "shape_10002",
       "waypoints": [
         {
-          "x": 135,
-          "y": 118,
           "original": {
-            "x": 135,
+            "x": 230,
             "y": 118
-          }
+          },
+          "x": 230,
+          "y": 118
         },
         {
-          "x": 280,
-          "y": 118,
           "original": {
-            "x": 280,
+            "x": 375,
             "y": 118
-          }
+          },
+          "x": 375,
+          "y": 118
         }
       ],
-      "number": 1
+      "number": 1,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -50,23 +51,24 @@
       "target": "shape_10003",
       "waypoints": [
         {
-          "x": 135,
-          "y": 318,
           "original": {
-            "x": 135,
+            "x": 230,
             "y": 318
-          }
+          },
+          "x": 230,
+          "y": 318
         },
         {
-          "x": 280,
-          "y": 318,
           "original": {
-            "x": 280,
+            "x": 375,
             "y": 318
-          }
+          },
+          "x": 375,
+          "y": 318
         }
       ],
-      "number": 2
+      "number": 2,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -76,23 +78,24 @@
       "target": "shape_10005",
       "waypoints": [
         {
-          "x": 135,
-          "y": 518,
           "original": {
-            "x": 135,
+            "x": 230,
             "y": 518
-          }
+          },
+          "x": 230,
+          "y": 518
         },
         {
-          "x": 280,
-          "y": 518,
           "original": {
-            "x": 280,
+            "x": 375,
             "y": 518
-          }
+          },
+          "x": 375,
+          "y": 518
         }
       ],
-      "number": 3
+      "number": 3,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -102,39 +105,40 @@
       "target": "shape_10006",
       "waypoints": [
         {
-          "x": 98,
-          "y": 480,
           "original": {
-            "x": 98,
+            "x": 193,
             "y": 480
-          }
+          },
+          "x": 193,
+          "y": 480
         },
         {
-          "x": 98,
-          "y": 440,
           "original": {
-            "x": 98,
+            "x": 193,
             "y": 440
-          }
+          },
+          "x": 193,
+          "y": 440
         },
         {
-          "x": 538,
-          "y": 440,
           "original": {
-            "x": 538,
+            "x": 633,
             "y": 440
-          }
+          },
+          "x": 633,
+          "y": 440
         },
         {
-          "x": 538,
-          "y": 480,
           "original": {
-            "x": 538,
+            "x": 633,
             "y": 480
-          }
+          },
+          "x": 633,
+          "y": 480
         }
       ],
-      "number": 4
+      "number": 4,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -144,114 +148,115 @@
       "target": "shape_10007",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
+            "x": 193,
             "y": 80
-          }
+          },
+          "x": 193,
+          "y": 80
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
+            "x": 193,
             "y": 40
-          }
+          },
+          "x": 193,
+          "y": 40
         },
         {
-          "x": 538,
-          "y": 40,
           "original": {
-            "x": 538,
+            "x": 633,
             "y": 40
-          }
+          },
+          "x": 633,
+          "y": 40
         },
         {
-          "x": 538,
-          "y": 80,
           "original": {
-            "x": 538,
+            "x": 633,
             "y": 80
-          }
+          },
+          "x": 633,
+          "y": 80
         }
       ],
-      "number": 5
+      "number": 5,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:actorSystem",
       "name": "Sistema da oficina",
       "id": "shape_10000",
-      "x": 60,
+      "x": 155,
       "y": 280
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Mecânico",
       "id": "shape_10001",
-      "x": 60,
+      "x": 155,
       "y": 80
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Necessidade de reparo adicional",
       "id": "shape_10002",
-      "x": 280,
+      "x": 375,
       "y": 80
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Ordem de serviço em análise",
       "id": "shape_10003",
-      "x": 280,
+      "x": 375,
       "y": 280
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Cliente",
       "id": "shape_10004",
-      "x": 60,
+      "x": 155,
       "y": 480
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Reparo adicional",
       "id": "shape_10005",
-      "x": 280,
+      "x": 375,
       "y": 480
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Reparo adicional",
       "id": "shape_10006",
-      "x": 500,
+      "x": 595,
       "y": 480
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Reparo adicional autorizado",
       "id": "shape_10007",
-      "x": 500,
+      "x": 595,
       "y": 80
     },
     {
       "type": "domainStory:textAnnotation",
       "name": "",
-      "text": "A autorização do cliente é necessária antes da execução e da cobrança. O fluxo de nova aprovação, seu efeito no orçamento e a relação de “em análise” com os status ainda precisam ser definidos.",
+      "text": "A autorização do cliente é necessária antes da execução e da cobrança.",
       "id": "shape_10008",
-      "x": 60,
-      "y": 680,
+      "x": 43,
+      "y": -89,
       "width": 300,
-      "height": 30,
-      "number": 30
+      "height": 43,
+      "number": 43
     },
     {
       "type": "domainStory:textAnnotation",
       "name": "",
       "text": "Se o cliente recusar o reparo, ele não deve ser executado nem cobrado.",
       "id": "shape_10009",
-      "x": 500,
-      "y": 680,
+      "x": 483,
+      "y": -82,
       "width": 300,
       "height": 30,
       "number": 30

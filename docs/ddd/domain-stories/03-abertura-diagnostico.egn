@@ -24,23 +24,24 @@
       "target": "shape_10002",
       "waypoints": [
         {
-          "x": 135,
-          "y": 118,
           "original": {
-            "x": 135,
-            "y": 118
-          }
+            "x": 718,
+            "y": -26
+          },
+          "x": 680,
+          "y": -26
         },
         {
-          "x": 280,
-          "y": 118,
           "original": {
-            "x": 280,
-            "y": 118
-          }
+            "x": 370,
+            "y": -26
+          },
+          "x": 413,
+          "y": -26
         }
       ],
-      "number": 1
+      "number": 1,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -50,23 +51,24 @@
       "target": "shape_10003",
       "waypoints": [
         {
-          "x": 135,
-          "y": 318,
           "original": {
-            "x": 135,
-            "y": 318
-          }
+            "x": 370,
+            "y": 166
+          },
+          "x": 406,
+          "y": 160
         },
         {
-          "x": 280,
-          "y": 318,
           "original": {
-            "x": 280,
-            "y": 318
-          }
+            "x": 602,
+            "y": 127
+          },
+          "x": 564,
+          "y": 133
         }
       ],
-      "number": 2
+      "number": 2,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -76,39 +78,24 @@
       "target": "shape_10004",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
-            "y": 80
-          }
+            "x": 718,
+            "y": -26
+          },
+          "x": 761,
+          "y": -26
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
-            "y": 40
-          }
-        },
-        {
-          "x": 538,
-          "y": 40,
-          "original": {
-            "x": 538,
-            "y": 40
-          }
-        },
-        {
-          "x": 538,
-          "y": 80,
-          "original": {
-            "x": 538,
-            "y": 80
-          }
+            "x": 1073,
+            "y": -26
+          },
+          "x": 1035,
+          "y": -26
         }
       ],
-      "number": 3
+      "number": 3,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -118,23 +105,24 @@
       "target": "shape_10006",
       "waypoints": [
         {
-          "x": 135,
-          "y": 518,
           "original": {
-            "x": 135,
-            "y": 518
-          }
+            "x": 981,
+            "y": 319
+          },
+          "x": 1004,
+          "y": 300
         },
         {
-          "x": 280,
-          "y": 518,
           "original": {
-            "x": 280,
-            "y": 518
-          }
+            "x": 1169,
+            "y": 166
+          },
+          "x": 1131,
+          "y": 197
         }
       ],
-      "number": 4
+      "number": 4,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -144,23 +132,24 @@
       "target": "shape_10001",
       "waypoints": [
         {
-          "x": 297,
-          "y": 480,
           "original": {
-            "x": 297,
-            "y": 480
-          }
+            "x": 1169,
+            "y": 166
+          },
+          "x": 1131,
+          "y": 150
         },
         {
-          "x": 118,
-          "y": 155,
           "original": {
-            "x": 118,
-            "y": 155
-          }
+            "x": 718,
+            "y": -26
+          },
+          "x": 754,
+          "y": -11
         }
       ],
-      "number": null
+      "number": null,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -170,39 +159,24 @@
       "target": "shape_10007",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
-            "y": 80
-          }
+            "x": 718,
+            "y": -26
+          },
+          "x": 746,
+          "y": -40
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
-            "y": 40
-          }
-        },
-        {
-          "x": 758,
-          "y": 40,
-          "original": {
-            "x": 758,
-            "y": 40
-          }
-        },
-        {
-          "x": 758,
-          "y": 80,
-          "original": {
-            "x": 758,
-            "y": 80
-          }
+            "x": 997,
+            "y": -166
+          },
+          "x": 959,
+          "y": -147
         }
       ],
-      "number": 5
+      "number": 5,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -212,39 +186,24 @@
       "target": "shape_10008",
       "waypoints": [
         {
-          "x": 98,
-          "y": 280,
           "original": {
-            "x": 98,
-            "y": 280
-          }
+            "x": 370,
+            "y": 166
+          },
+          "x": 409,
+          "y": 179
         },
         {
-          "x": 98,
-          "y": 240,
           "original": {
-            "x": 98,
-            "y": 240
-          }
-        },
-        {
-          "x": 538,
-          "y": 240,
-          "original": {
-            "x": 538,
-            "y": 240
-          }
-        },
-        {
-          "x": 538,
-          "y": 280,
-          "original": {
-            "x": 538,
-            "y": 280
-          }
+            "x": 687,
+            "y": 272
+          },
+          "x": 649,
+          "y": 259
         }
       ],
-      "number": 6
+      "number": 6,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -254,23 +213,24 @@
       "target": "shape_10005",
       "waypoints": [
         {
-          "x": 500,
-          "y": 335,
           "original": {
-            "x": 500,
-            "y": 335
-          }
+            "x": 687,
+            "y": 272
+          },
+          "x": 731,
+          "y": 279
         },
         {
-          "x": 135,
-          "y": 500,
           "original": {
-            "x": 135,
-            "y": 500
-          }
+            "x": 981,
+            "y": 319
+          },
+          "x": 943,
+          "y": 313
         }
       ],
-      "number": null
+      "number": null,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -280,23 +240,24 @@
       "target": "shape_10010",
       "waypoints": [
         {
-          "x": 135,
-          "y": 718,
           "original": {
-            "x": 135,
-            "y": 718
-          }
+            "x": 278,
+            "y": 250
+          },
+          "x": 300,
+          "y": 280
         },
         {
-          "x": 280,
-          "y": 718,
           "original": {
-            "x": 280,
-            "y": 718
-          }
+            "x": 495,
+            "y": 548
+          },
+          "x": 467,
+          "y": 510
         }
       ],
-      "number": 7
+      "number": 7,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -306,39 +267,24 @@
       "target": "shape_10011",
       "waypoints": [
         {
-          "x": 98,
-          "y": 280,
           "original": {
-            "x": 98,
-            "y": 280
-          }
+            "x": 370,
+            "y": 166
+          },
+          "x": 393,
+          "y": 195
         },
         {
-          "x": 98,
-          "y": 240,
           "original": {
-            "x": 98,
-            "y": 240
-          }
-        },
-        {
-          "x": 758,
-          "y": 240,
-          "original": {
-            "x": 758,
-            "y": 240
-          }
-        },
-        {
-          "x": 758,
-          "y": 280,
-          "original": {
-            "x": 758,
-            "y": 280
-          }
+            "x": 641,
+            "y": 514
+          },
+          "x": 611,
+          "y": 476
         }
       ],
-      "number": 8
+      "number": 8,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -348,107 +294,164 @@
       "target": "shape_10005",
       "waypoints": [
         {
-          "x": 720,
-          "y": 329,
           "original": {
-            "x": 720,
-            "y": 329
-          }
+            "x": 641,
+            "y": 514
+          },
+          "x": 668,
+          "y": 499
         },
         {
-          "x": 135,
-          "y": 506,
           "original": {
-            "x": 135,
-            "y": 506
-          }
+            "x": 981,
+            "y": 319
+          },
+          "x": 943,
+          "y": 341
         }
       ],
-      "number": null
+      "number": null,
+      "pickedColor": "black"
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "exibe ao",
+      "id": "connection_4517",
+      "pickedColor": "black",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 602,
+            "y": 127
+          },
+          "x": 621,
+          "y": 104
+        },
+        {
+          "original": {
+            "x": 717,
+            "y": -9
+          },
+          "x": 692,
+          "y": 21
+        }
+      ],
+      "source": "shape_10003",
+      "target": "shape_10001",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "no",
+      "id": "connection_9360",
+      "pickedColor": "black",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 370,
+            "y": -26
+          },
+          "x": 370,
+          "y": 21
+        },
+        {
+          "original": {
+            "x": 370,
+            "y": 166
+          },
+          "x": 370,
+          "y": 128
+        }
+      ],
+      "source": "shape_10002",
+      "target": "shape_10000",
+      "multipleNumberAllowed": false
     },
     {
       "type": "domainStory:actorSystem",
       "name": "Sistema da oficina",
       "id": "shape_10000",
-      "x": 60,
-      "y": 280
+      "x": 332,
+      "y": 128
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Atendente",
       "id": "shape_10001",
-      "x": 60,
-      "y": 80
+      "x": 680,
+      "y": -64
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Ordem de serviço",
       "id": "shape_10002",
-      "x": 280,
-      "y": 80
+      "x": 332,
+      "y": -64
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Número da OS",
       "id": "shape_10003",
-      "x": 280,
-      "y": 280
+      "x": 564,
+      "y": 89
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Dados do cliente e veículo",
       "id": "shape_10004",
-      "x": 500,
-      "y": 80
+      "x": 1035,
+      "y": -64
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Cliente",
       "id": "shape_10005",
-      "x": 60,
-      "y": 480
+      "x": 943,
+      "y": 281
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Serviços solicitados",
       "id": "shape_10006",
-      "x": 280,
-      "y": 480
+      "x": 1131,
+      "y": 128
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Serviços solicitados",
       "id": "shape_10007",
-      "x": 720,
-      "y": 80
+      "x": 959,
+      "y": -204
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Notificação de recebimento com número da OS",
       "id": "shape_10008",
-      "x": 500,
-      "y": 280
+      "x": 649,
+      "y": 234
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Mecânico",
       "id": "shape_10009",
-      "x": 60,
-      "y": 680
+      "x": 240,
+      "y": 212
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Diagnóstico da OS",
       "id": "shape_10010",
-      "x": 280,
-      "y": 680
+      "x": 457,
+      "y": 510
     },
     {
       "type": "domainStory:workObjectDocument",
-      "name": "Notificação de diagnóstico",
+      "name": "Notificação de diagnóstico iniciada",
       "id": "shape_10011",
-      "x": 720,
-      "y": 280
+      "x": 603,
+      "y": 476
     },
     {
       "info": "Cliente e veículo foram identificados para o atendimento."

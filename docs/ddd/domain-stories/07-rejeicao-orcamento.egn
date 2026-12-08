@@ -24,23 +24,24 @@
       "target": "shape_10002",
       "waypoints": [
         {
-          "x": 135,
-          "y": 118,
           "original": {
-            "x": 135,
+            "x": 193,
             "y": 118
-          }
+          },
+          "x": 236,
+          "y": 118
         },
         {
-          "x": 280,
-          "y": 118,
           "original": {
-            "x": 280,
+            "x": 394,
             "y": 118
-          }
+          },
+          "x": 394,
+          "y": 118
         }
       ],
-      "number": 1
+      "number": 1,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -50,39 +51,40 @@
       "target": "shape_10003",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
+            "x": 193,
             "y": 80
-          }
+          },
+          "x": 193,
+          "y": 80
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
+            "x": 193,
             "y": 40
-          }
+          },
+          "x": 193,
+          "y": 40
         },
         {
-          "x": 538,
-          "y": 40,
           "original": {
-            "x": 538,
+            "x": 633,
             "y": 40
-          }
+          },
+          "x": 633,
+          "y": 40
         },
         {
-          "x": 538,
-          "y": 80,
           "original": {
-            "x": 538,
+            "x": 633,
             "y": 80
-          }
+          },
+          "x": 633,
+          "y": 80
         }
       ],
-      "number": 2
+      "number": 2,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -92,69 +94,70 @@
       "target": "shape_10004",
       "waypoints": [
         {
-          "x": 135,
-          "y": 318,
           "original": {
-            "x": 135,
-            "y": 318
-          }
+            "x": 193,
+            "y": 241
+          },
+          "x": 236,
+          "y": 241
         },
         {
-          "x": 280,
-          "y": 318,
           "original": {
-            "x": 280,
-            "y": 318
-          }
+            "x": 432,
+            "y": 241
+          },
+          "x": 394,
+          "y": 241
         }
       ],
-      "number": 3
+      "number": 3,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:actorSystem",
       "name": "Sistema da oficina",
       "id": "shape_10000",
-      "x": 60,
-      "y": 280
+      "x": 155,
+      "y": 203
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Cliente",
       "id": "shape_10001",
-      "x": 60,
+      "x": 155,
       "y": 80
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Orçamento",
       "id": "shape_10002",
-      "x": 280,
+      "x": 394,
       "y": 80
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Orçamento",
       "id": "shape_10003",
-      "x": 500,
+      "x": 595,
       "y": 80
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Decisão de rejeição",
       "id": "shape_10004",
-      "x": 280,
-      "y": 280
+      "x": 394,
+      "y": 203
     },
     {
       "type": "domainStory:textAnnotation",
       "name": "",
-      "text": "O orçamento rejeitado não autoriza a execução. O tratamento posterior da OS permanece em aberto.",
+      "text": "O orçamento rejeitado não autoriza a execução.",
       "id": "shape_10005",
-      "x": 60,
-      "y": 480,
-      "width": 300,
-      "height": 30,
-      "number": 30
+      "x": 245,
+      "y": -31,
+      "width": 336,
+      "height": 28,
+      "number": 28
     },
     {
       "info": "O cliente recebeu o orçamento e a OS aguarda sua decisão."

@@ -24,23 +24,24 @@
       "target": "shape_10001",
       "waypoints": [
         {
-          "x": 135,
-          "y": 118,
           "original": {
-            "x": 135,
+            "x": 193,
             "y": 118
-          }
+          },
+          "x": 236,
+          "y": 118
         },
         {
-          "x": 280,
-          "y": 118,
           "original": {
-            "x": 280,
+            "x": 417,
             "y": 118
-          }
+          },
+          "x": 417,
+          "y": 118
         }
       ],
-      "number": 1
+      "number": 1,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -50,39 +51,24 @@
       "target": "shape_10002",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
-            "y": 80
-          }
+            "x": 193,
+            "y": 118
+          },
+          "x": 205,
+          "y": 87
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
-            "y": 40
-          }
-        },
-        {
-          "x": 538,
-          "y": 40,
-          "original": {
-            "x": 538,
-            "y": 40
-          }
-        },
-        {
-          "x": 538,
-          "y": 80,
-          "original": {
-            "x": 538,
-            "y": 80
-          }
+            "x": 316,
+            "y": -206
+          },
+          "x": 284,
+          "y": -121
         }
       ],
-      "number": 2
+      "number": 2,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -92,23 +78,24 @@
       "target": "shape_10004",
       "waypoints": [
         {
-          "x": 135,
-          "y": 318,
           "original": {
-            "x": 135,
-            "y": 318
-          }
+            "x": 193,
+            "y": 366
+          },
+          "x": 226,
+          "y": 385
         },
         {
-          "x": 280,
-          "y": 318,
           "original": {
-            "x": 280,
-            "y": 318
-          }
+            "x": 455,
+            "y": 519
+          },
+          "x": 417,
+          "y": 497
         }
       ],
-      "number": 3
+      "number": 3,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -118,39 +105,24 @@
       "target": "shape_10005",
       "waypoints": [
         {
-          "x": 98,
-          "y": 280,
           "original": {
-            "x": 98,
-            "y": 280
-          }
+            "x": 193,
+            "y": 366
+          },
+          "x": 236,
+          "y": 366
         },
         {
-          "x": 98,
-          "y": 240,
           "original": {
-            "x": 98,
-            "y": 240
-          }
-        },
-        {
-          "x": 538,
-          "y": 240,
-          "original": {
-            "x": 538,
-            "y": 240
-          }
-        },
-        {
-          "x": 538,
-          "y": 280,
-          "original": {
-            "x": 538,
-            "y": 280
-          }
+            "x": 455,
+            "y": 366
+          },
+          "x": 417,
+          "y": 366
         }
       ],
-      "number": 4
+      "number": 4,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -160,39 +132,24 @@
       "target": "shape_10006",
       "waypoints": [
         {
-          "x": 98,
-          "y": 280,
           "original": {
-            "x": 98,
-            "y": 280
-          }
+            "x": 193,
+            "y": 366
+          },
+          "x": 220,
+          "y": 351
         },
         {
-          "x": 98,
-          "y": 240,
           "original": {
-            "x": 98,
-            "y": 240
-          }
-        },
-        {
-          "x": 758,
-          "y": 240,
-          "original": {
-            "x": 758,
-            "y": 240
-          }
-        },
-        {
-          "x": 758,
-          "y": 280,
-          "original": {
-            "x": 758,
-            "y": 280
-          }
+            "x": 455,
+            "y": 217
+          },
+          "x": 417,
+          "y": 239
         }
       ],
-      "number": 5
+      "number": 5,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:activity",
@@ -202,106 +159,80 @@
       "target": "shape_10007",
       "waypoints": [
         {
-          "x": 98,
-          "y": 80,
           "original": {
-            "x": 98,
-            "y": 80
-          }
+            "x": 193,
+            "y": 118
+          },
+          "x": 220,
+          "y": 102
         },
         {
-          "x": 98,
-          "y": 40,
           "original": {
-            "x": 98,
-            "y": 40
-          }
-        },
-        {
-          "x": 758,
-          "y": 40,
-          "original": {
-            "x": 758,
-            "y": 40
-          }
-        },
-        {
-          "x": 758,
-          "y": 80,
-          "original": {
-            "x": 758,
-            "y": 80
-          }
+            "x": 455,
+            "y": -33
+          },
+          "x": 417,
+          "y": -11
         }
       ],
-      "number": 6
+      "number": 6,
+      "pickedColor": "black"
     },
     {
       "type": "domainStory:actorSystem",
       "name": "Sistema da oficina",
       "id": "shape_10000",
-      "x": 60,
+      "x": 155,
       "y": 80
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Estoque insuficiente",
       "id": "shape_10001",
-      "x": 280,
+      "x": 417,
       "y": 80
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Pendência de peças e insumos",
       "id": "shape_10002",
-      "x": 500,
-      "y": 80
+      "x": 278,
+      "y": -206
     },
     {
       "type": "domainStory:actorPerson",
       "name": "Estoquista",
       "id": "shape_10003",
-      "x": 60,
-      "y": 280
+      "x": 155,
+      "y": 328
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Lista de itens pendentes",
       "id": "shape_10004",
-      "x": 280,
-      "y": 280
+      "x": 417,
+      "y": 481
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Pedido de compra",
       "id": "shape_10005",
-      "x": 500,
-      "y": 280
+      "x": 417,
+      "y": 328
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Peças e insumos recebidos",
       "id": "shape_10006",
-      "x": 720,
-      "y": 280
+      "x": 417,
+      "y": 179
     },
     {
       "type": "domainStory:workObjectDocument",
       "name": "Ordens de serviço pendentes",
       "id": "shape_10007",
-      "x": 720,
-      "y": 80
-    },
-    {
-      "type": "domainStory:textAnnotation",
-      "name": "",
-      "text": "A regra para retomar a reserva após o recebimento deve ser detalhada pelo time.",
-      "id": "shape_10008",
-      "x": 60,
-      "y": 480,
-      "width": 300,
-      "height": 30,
-      "number": 30
+      "x": 417,
+      "y": -33
     },
     {
       "info": "Uma peça ou insumo necessário foi incluído na OS e não há quantidade disponível."

@@ -18,6 +18,34 @@
   "dst": [
     {
       "type": "domainStory:activity",
+      "name": "no",
+      "id": "connection_0595",
+      "pickedColor": "black",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 853,
+            "y": 118
+          },
+          "x": 853,
+          "y": 165
+        },
+        {
+          "original": {
+            "x": 853,
+            "y": 295
+          },
+          "x": 853,
+          "y": 270
+        }
+      ],
+      "source": "shape_10004",
+      "target": "shape_10000",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
       "name": "informa",
       "id": "connection_10000",
       "source": "shape_10001",
@@ -278,7 +306,7 @@
       "y": 270
     },
     {
-      "info": "O cliente já foi identificado e o atendente precisa identificar seu veículo. Cenário de veículo ainda não localizado."
+      "info": ""
     },
     {
       "version": "3.2.1"
