@@ -14,7 +14,7 @@ O projeto está em fase inicial: há uma aplicação Spring Boot básica e um te
 
 ## Arquitetura utilizada
 
-O time adotou arquitetura hexagonal em um back-end monolítico. A proposta separa o domínio e os casos de uso dos adaptadores de entrada e saída, mantendo as regras de negócio independentes de frameworks e infraestrutura. A organização está em implementação; os diretórios e componentes previstos ainda não estão presentes.
+O time adotou arquitetura hexagonal em um back-end monolítico. A proposta separa o domínio e os casos de uso dos adaptadores de entrada e saída, mantendo as regras de negócio independentes de frameworks e infraestrutura. Os pacotes iniciais estão definidos e testes de arquitetura verificam a direção das dependências. Os componentes de negócio e os adaptadores serão implementados nos próximos incrementos.
 
 A decisão está descrita na [ADR de arquitetura](docs/adr/ADR-002-adocao-arquitetura-hexagonal.md) e na [RFC-001](docs/rfc/RFC-001-arquitetura-hexagonal.md).
 
@@ -95,7 +95,11 @@ O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando s
 │   ├── ddd/              # Linguagem ubíqua e Event Storming
 │   └── rfc/              # Propostas e detalhamento de arquitetura
 ├── infra/                # Reservado para arquivos de infraestrutura
-├── src/main/             # Aplicação e configuração
+├── src/main/java/br/com/fiap/oficina/
+│   ├── domain/           # Modelo e regras de negócio
+│   ├── application/      # Casos de uso e portas de entrada e saída
+│   ├── adapter/          # Adaptadores de entrada e saída
+│   └── config/           # Composição e configuração Spring
 ├── src/test/             # Testes da aplicação
 ├── Dockerfile            # Build da imagem da aplicação
 └── pom.xml               # Configuração Maven do projeto
