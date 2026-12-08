@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.domain;
 
 import org.junit.jupiter.api.Test;
+import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClienteTest {
@@ -11,6 +12,8 @@ class ClienteTest {
         assertThrows(IllegalArgumentException.class, () -> new Cliente("Ana", "11111111111"));
         assertThrows(IllegalArgumentException.class, () -> new Cliente(" ", "52998224725"));
         Cliente cliente = new Cliente("Ana", "52998224725");
+        assertNotNull(cliente.id());
+        assertNotEquals(cliente.id(), new Cliente("Ana", "52998224725").id());
         cliente.atualizarNome("Maria");
         assertThrows(IllegalArgumentException.class, () -> cliente.atualizarNome(null));
         assertEquals("Maria", cliente.nome());
@@ -19,14 +22,20 @@ class ClienteTest {
     @Test
     void incluiEAtualizaVeiculosPelaRaiz() {
         Cliente cliente = new Cliente("Ana", "52998224725");
-        cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);
-        cliente.incluirVeiculo("XYZ1A23", "Ford", "Ka", 2021);
+        Veiculo primeiro = cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);
+        Veiculo segundo = cliente.incluirVeiculo("XYZ1A23", "Ford", "Ka", 2021);
+        assertNotNull(primeiro.id());
+        assertNotEquals(primeiro.id(), segundo.id());
         assertEquals(2, cliente.veiculos().size());
-        cliente.atualizarVeiculo("ABC1234", "Fiat", "Argo", 2022);
-        assertEquals(new Veiculo("ABC1234", "Fiat", "Argo", 2022), cliente.veiculos().get(0));
+        cliente.atualizarVeiculo(primeiro.id(), "DEF5678", "Fiat", "Argo", 2022);
+        assertEquals(primeiro.id(), cliente.veiculos().get(0).id());
+        assertEquals("DEF5678", cliente.veiculos().get(0).placa());
+        assertEquals("Argo", cliente.veiculos().get(0).modelo());
         assertThrows(UnsupportedOperationException.class, () -> cliente.veiculos().clear());
-        assertThrows(IllegalArgumentException.class, () -> cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020));
-        assertThrows(IllegalArgumentException.class, () -> cliente.atualizarVeiculo("ZZZ1234", "Fiat", "Uno", 2020));
+        assertThrows(IllegalArgumentException.class, () -> cliente.incluirVeiculo("DEF5678", "Fiat", "Uno", 2020));
+        assertThrows(IllegalArgumentException.class, () -> cliente.atualizarVeiculo(primeiro.id(), "XYZ1A23", "Fiat", "Uno", 2020));
+        assertThrows(IllegalArgumentException.class, () -> cliente.atualizarVeiculo(UUID.randomUUID(), "ZZZ1234", "Fiat", "Uno", 2020));
+        assertEquals("DEF5678", cliente.veiculos().get(0).placa());
         assertEquals(2, cliente.veiculos().size());
     }
 
@@ -38,8 +47,8 @@ class ClienteTest {
         assertThrows(IllegalArgumentException.class, () -> cliente.incluirVeiculo("ABC1234", "Fiat", null, 2020));
         assertThrows(IllegalArgumentException.class, () -> cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 0));
         assertTrue(cliente.veiculos().isEmpty());
-        cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);
-        assertThrows(IllegalArgumentException.class, () -> cliente.atualizarVeiculo("ABC1234", "Fiat", "", 2022));
+        Veiculo veiculo = cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);
+        assertThrows(IllegalArgumentException.class, () -> cliente.atualizarVeiculo(veiculo.id(), "ABC1234", "Fiat", "", 2022));
         assertEquals("Uno", cliente.veiculos().get(0).modelo());
     }
 }
