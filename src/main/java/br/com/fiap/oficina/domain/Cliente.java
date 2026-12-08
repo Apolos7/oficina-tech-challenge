@@ -29,6 +29,10 @@ public final class Cliente {
 
     public List<Veiculo> veiculos() { return List.copyOf(veiculos.values()); }
 
+    public boolean possuiVeiculo(UUID veiculoId) {
+        return veiculos.containsKey(veiculoId);
+    }
+
     public void atualizarNome(String nome) {
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("Nome é obrigatório");
