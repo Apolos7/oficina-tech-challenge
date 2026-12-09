@@ -26,6 +26,8 @@ class ClienteTest {
         Veiculo segundo = cliente.incluirVeiculo("XYZ1A23", "Ford", "Ka", 2021);
         assertNotNull(primeiro.id());
         assertNotEquals(primeiro.id(), segundo.id());
+        assertTrue(cliente.possuiVeiculo(primeiro.id()));
+        assertFalse(cliente.possuiVeiculo(UUID.randomUUID()));
         assertEquals(2, cliente.veiculos().size());
         cliente.atualizarVeiculo(primeiro.id(), "DEF5678", "Fiat", "Argo", 2022);
         assertEquals(primeiro.id(), cliente.veiculos().get(0).id());

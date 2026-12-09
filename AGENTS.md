@@ -8,3 +8,7 @@
 - A camada de aplicação coordena casos de uso, consultas e transações entre agregados; não concentre nela regras que pertencem naturalmente ao domínio. Use serviços de domínio quando uma regra não pertencer naturalmente a uma única entidade ou objeto de valor.
 - Preserve os limites dos agregados e prefira referências por identificador entre eles. Adaptadores, persistência e frameworks não devem vazar para o domínio.
 - Cubra regras e invariantes com testes de comportamento, incluindo operações inválidas e garantia de que elas não alteram o estado. Consultas, DTOs e acesso a valores não precisam ser transformados artificialmente em comportamento.
+
+## Comentários no código
+
+- Não adicione comentários no código, incluindo Javadoc, a menos que sejam solicitados explicitamente. Prefira nomes claros e comportamentos que expressem sua intenção.
