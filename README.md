@@ -24,6 +24,7 @@ A decisão está descrita na [ADR de arquitetura](docs/adr/ADR-002-adocao-arquit
 - **Spring Boot 4.2.0** para a aplicação.
 - **Maven Wrapper**, com distribuição Maven 3.10.1, para build e testes.
 - **Docker**, com um `Dockerfile` para o build da aplicação.
+- **PostgreSQL 19** e **Flyway Community** para persistência e versionamento do esquema.
 
 A escolha de linguagem e framework está registrada na [ADR-001](docs/adr/ADR-001-definicao-linguagem-framework.md).
 
@@ -31,7 +32,7 @@ A escolha de linguagem e framework está registrada na [ADR-001](docs/adr/ADR-00
 
 - JDK 27 configurado no `JAVA_HOME`. Opcionalmente, use o [SDKMAN!](https://sdkman.io/) para instalar e selecionar o Java do projeto.
 - Acesso às dependências Maven e à distribuição usada pelo Maven Wrapper na primeira execução. Não é necessário instalar Maven separadamente.
-- Docker, caso queira criar a imagem da aplicação.
+- Docker com Compose para o banco local e, opcionalmente, para criar a imagem da aplicação.
 
 ### Configurando o Java com SDKMAN! no Linux
 
@@ -55,19 +56,61 @@ A escolha de linguagem e framework está registrada na [ADR-001](docs/adr/ADR-00
 
 ## Instruções para execução local
 
-Na raiz do projeto, inicie a aplicação com:
+Na raiz do projeto, crie o arquivo de configuração local a partir do exemplo e ajuste os valores se necessário:
+
+```bash
+cp infra/local/.local.example infra/local/.local
+```
+
+O arquivo `infra/local/.local` é ignorado pelo Git e contém as configurações compartilhadas pelo banco, pela aplicação e pelas migrations. Os valores de exemplo são exclusivos para desenvolvimento local. Escreva os valores de forma compatível com Bash e Docker Compose e carregue apenas arquivos confiáveis, pois `source` executa seu conteúdo no shell.
+
+Carregue as variáveis no terminal e inicie o PostgreSQL, aguardando o healthcheck:
+
+```bash
+set -a
+source infra/local/.local
+set +a
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --wait
+```
+
+Repita o carregamento das variáveis em novos terminais ou após alterar o arquivo. O PostgreSQL fica acessível somente no endereço local e na porta `DATABASE_PORT`. O volume `postgres-data` preserva os dados entre reinicializações. As variáveis de inicialização do PostgreSQL são aplicadas na criação do volume; alterar usuário, senha ou nome do banco depois disso não modifica o banco existente.
+
+A aplicação usa `DATABASE_URL` (URL JDBC), `DATABASE_USERNAME` e `DATABASE_PASSWORD`, que devem estar presentes no ambiente de execução. O exemplo monta a URL a partir de `DATABASE_PORT` e `DATABASE_NAME`; mantenha esses valores coerentes caso ajuste o arquivo. Para outros ambientes, configure essas variáveis e armazene credenciais em um mecanismo de segredos apropriado.
+
+Por enquanto, o Flyway valida e aplica automaticamente as migrations pendentes durante a inicialização da aplicação. Se a conexão, a validação ou uma migration falhar, a inicialização falha. Para consultar ou executar migrations manualmente no checkout correspondente à versão da aplicação, configure também as variáveis usadas pelo plugin do Flyway:
+
+```bash
+export FLYWAY_URL="$DATABASE_URL"
+export FLYWAY_USER="$DATABASE_USERNAME"
+export FLYWAY_PASSWORD="$DATABASE_PASSWORD"
+./mvnw flyway:info
+./mvnw flyway:migrate
+./mvnw flyway:validate
+```
+
+O plugin aplica os arquivos de `src/main/resources/db/migration` e permite execução fora de ordem conforme a ADR-004. Migrações já aplicadas em ambiente compartilhado são imutáveis; correções exigem novos arquivos. Para criar uma migration vazia no Linux (requer `flock`):
+
+```bash
+bash scripts/criar-migration.sh criarTabelaExemplo
+```
+
+O Flyway 12.11.0 avisa que sua última versão de PostgreSQL oficialmente verificada é a 18. A migration mínima foi testada com PostgreSQL 19; mantenha essa compatibilidade sob avaliação ao adicionar migrations.
+
+O controle administrativo por API e o bloqueio automático de tráfego ainda não estão implementados. O processo de implantação deve aguardar a inicialização bem-sucedida antes de liberar tráfego e impedir sua liberação em caso de falha. A compatibilidade com versões anteriores e a recuperação exigem planejamento próprio, conforme a ADR-004.
+
+Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inicialização:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-A aplicação atual é a estrutura inicial do projeto e ainda não expõe os fluxos de negócio. O ambiente completo com `docker-compose.yml` ainda precisa ser preparado.
+A aplicação atual é a estrutura inicial do projeto e ainda não expõe os fluxos de negócio.
 
 Para criar e executar a imagem definida no `Dockerfile`:
 
 ```bash
 docker build -t oficina .
-docker run --rm oficina
+docker run --rm --network host -e DATABASE_URL -e DATABASE_USERNAME -e DATABASE_PASSWORD oficina
 ```
 
 ## Instruções para execução dos testes
@@ -78,11 +121,19 @@ Na raiz do projeto, execute:
 ./mvnw test
 ```
 
+Para testar a conexão e as migrations contra o PostgreSQL local, com o Compose iniciado e as variáveis de `infra/local/.local` carregadas no terminal:
+
+```bash
+./mvnw verify -Pintegration
+```
+
+Os testes criam e removem esquemas temporários no banco configurado por `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD`; o usuário precisa ter permissão para criar e remover esquemas. Use um banco de testes, não um ambiente de produção. A execução falha se o banco não estiver disponível. Além da inicialização, os testes verificam migrations fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
+
 ## Documentação da API
 
 ## Decisão e justificativa do banco de dados
 
-O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando seu modelo relacional, suporte a transações e a experiência da equipe. O banco ainda não está configurado na aplicação. O contexto e as consequências estão na [ADR-003](docs/adr/ADR-003-adocao-postgresql.md).
+O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando seu modelo relacional, suporte a transações e a experiência da equipe. O contexto e as consequências estão na [ADR-003](docs/adr/ADR-003-adocao-postgresql.md); a estratégia de migrations está na [ADR-004](docs/adr/ADR-004-migracoes-banco-de-dados.md).
 
 ## Autenticação e credenciais de demonstração
 
@@ -94,7 +145,7 @@ O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando s
 │   ├── adr/              # Decisões de arquitetura
 │   ├── ddd/              # Linguagem ubíqua e Event Storming
 │   └── rfc/              # Propostas e detalhamento de arquitetura
-├── infra/                # Reservado para arquivos de infraestrutura
+├── infra/local/          # Compose e exemplo de configuração do ambiente local
 ├── src/main/java/br/com/fiap/oficina/
 │   ├── domain/           # Modelo e regras de negócio
 │   ├── application/      # Casos de uso e portas de entrada e saída

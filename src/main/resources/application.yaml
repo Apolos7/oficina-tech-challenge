@@ -1,3 +1,9 @@
 spring:
   application:
     name: oficina
+  flyway:
+    out-of-order: true
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
