@@ -35,5 +35,4 @@ O MySQL foi considerado como alternativa. A equipe optou pelo PostgreSQL por sua
 
 ## Pendências
 
-- Definir a estratégia de migrações e a configuração dos ambientes.
-- Documentar a configuração e os passos de execução quando a integração estiver implementada.
+- Completar a configuração e o provisionamento dos ambientes além do ambiente local. A estratégia de migrações está registrada na [ADR-004](ADR-004-migracoes-banco-de-dados.md).

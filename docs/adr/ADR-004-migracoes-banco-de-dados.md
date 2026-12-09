@@ -1,7 +1,7 @@
 # ADR-004 - Migrações de banco de dados com Flyway
 
 - **Data:** 03/12/2026
-- **Status:** Proposta
+- **Status:** Aceita; implementação em etapas
 - **Relacionada:** [ADR-002 - Adoção de arquitetura hexagonal](ADR-002-adocao-arquitetura-hexagonal.md) e [ADR-003 - Adoção do PostgreSQL](ADR-003-adocao-postgresql.md)
 
 ## Contexto
@@ -10,7 +10,7 @@ O esquema PostgreSQL precisará evoluir junto com a aplicação e manter um hist
 
 O processo de entrega precisa consultar e executar migrações antes de liberar uma nova versão para tráfego. Também precisa apoiar o retorno a uma versão anterior da aplicação, considerando a compatibilidade dessa versão com o esquema e os dados existentes.
 
-## Decisão proposta
+## Decisão
 
 Adotar o **Flyway Community** integrado ao Spring Boot para controlar migrações SQL versionadas. Os arquivos ficarão em `src/main/resources/db/migration` e serão distribuídos no artefato da aplicação. O Flyway registrará as execuções na tabela de histórico de esquema do banco.
 
@@ -28,7 +28,9 @@ Após uma migração ser aplicada em qualquer ambiente compartilhado, seu conte�
 
 ### Execução e controle administrativo
 
-A execução automática do Flyway na inicialização do Spring Boot ficará desativada. A aplicação disponibilizará operações administrativas para consultar o estado e controlar a execução. A inicialização dessas operações, incluindo sua autenticação e autorização, não poderá depender de tabelas ou estruturas que ainda precisam ser migradas. A aplicação poderá subir com o esquema pendente, mas não deverá receber tráfego de negócio até que as migrações exigidas pelo artefato estejam aplicadas e a validação tenha sido concluída com sucesso.
+Temporariamente, o Spring Boot executa o Flyway na inicialização, valida o histórico e aplica migrations pendentes. Falhas de conexão, validação ou execução impedem a inicialização. O processo de entrega deve aguardar a inicialização bem-sucedida antes de liberar tráfego. A execução usa as migrations empacotadas no artefato e mantém `outOfOrder` habilitado.
+
+Como evolução planejada, a aplicação disponibilizará operações administrativas para consultar o estado e controlar a execução, e a execução automática será revista. A inicialização dessas operações, incluindo sua autenticação e autorização, não poderá depender de tabelas ou estruturas que ainda precisam ser migradas. Os endpoints protegidos e o bloqueio de tráfego permanecem pendentes. O plugin Maven também está disponível para operações manuais; ele utiliza os scripts do checkout, que deve corresponder exatamente ao artefato implantado.
 
 O contrato a detalhar na implementação terá as seguintes operações administrativas, protegidas por JWT e por autorização específica para gerenciamento de migrações:
 
@@ -41,7 +43,9 @@ O contrato a detalhar na implementação terá as seguintes operações administ
 
 As respostas não devem expor credenciais nem o conteúdo dos scripts SQL. A implementação deverá registrar o resultado das operações e tratar falhas sem informar sucesso. Em caso de solicitações concorrentes, deverá respeitar o mecanismo de bloqueio do Flyway e informar o resultado de cada solicitação.
 
-### Rollout
+### Rollout administrativo planejado
+
+O fluxo abaixo depende das operações administrativas ainda não implementadas. Enquanto elas não estiverem disponíveis, as migrations são executadas na inicialização, e o processo de entrega deve aguardar seu sucesso antes de liberar tráfego.
 
 1. Disponibilizar o artefato da nova versão com as migrações necessárias, mantendo o tráfego de negócio bloqueado para essa versão.
 2. Consultar o estado do banco e validar o histórico com os arquivos disponíveis no artefato.
@@ -73,7 +77,7 @@ Quando for necessária uma correção no banco, ela deverá ser preparada e vers
 
 ## Alternativas consideradas
 
-- **Aplicação automática na inicialização:** simplifica a inicialização, mas não oferece o acionamento explícito desejado para o processo de entrega.
+- **Aplicação automática na inicialização:** adotada temporariamente por simplificar a inicialização; não oferece o acionamento explícito planejado para o processo de entrega.
 - **Migrações manuais sem Flyway:** exigiriam um mecanismo próprio para histórico, validação e coordenação de execução.
 
 ## Pendências de implementação

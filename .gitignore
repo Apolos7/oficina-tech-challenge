@@ -1,5 +1,7 @@
 HELP.md
 target/
+.migration-create.lock
+/infra/local/.local
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

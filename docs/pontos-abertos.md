@@ -42,7 +42,7 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ### Banco e ambientes
 
-- Avaliar e decidir sobre a [ADR-004](adr/ADR-004-migracoes-banco-de-dados.md), que está em proposta e descreve Flyway Community, execução fora de ordem e controle administrativo das migrações.
-- Definir a configuração dos ambientes PostgreSQL e, caso a proposta seja aceita, os caminhos HTTP, formatos de resposta e mecanismo de autorização das operações administrativas de migração, incluindo acesso independente do esquema pendente.
+- Implementar o controle administrativo e de tráfego previsto na [ADR-004](adr/ADR-004-migracoes-banco-de-dados.md), incluindo caminhos HTTP, formatos de resposta e autorização independente do esquema pendente. Até então, o processo de entrega deve impedir a liberação prematura de tráfego.
+- Definir a configuração e o provisionamento dos ambientes PostgreSQL além do ambiente local documentado.
 - Definir como declarar e verificar a compatibilidade entre versões da aplicação e do esquema, além da estratégia de backup e restauração para recuperação.
 - Documentos: [ADR-003](adr/ADR-003-adocao-postgresql.md), [ADR-004](adr/ADR-004-migracoes-banco-de-dados.md), [README](../README.md).

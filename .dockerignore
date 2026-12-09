@@ -6,3 +6,4 @@ target
 *.log
 README.md
 docs
+infra/local/.local
