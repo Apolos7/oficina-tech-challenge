@@ -127,7 +127,7 @@ Para testar a conexão e as migrations contra o PostgreSQL local, com o Compose 
 ./mvnw verify -Pintegration
 ```
 
-O teste cria e remove um esquema temporário no banco configurado por `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD`; o usuário precisa ter permissão para criar esquemas. Use um banco de testes, não um ambiente de produção. A execução falha se o banco não estiver disponível.
+Os testes criam e removem esquemas temporários no banco configurado por `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD`; o usuário precisa ter permissão para criar e remover esquemas. Use um banco de testes, não um ambiente de produção. A execução falha se o banco não estiver disponível. Além da inicialização, os testes verificam migrations fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
 ## Documentação da API
 
