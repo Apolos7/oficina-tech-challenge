@@ -9,7 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 		"spring.datasource.password=test",
 		"spring.flyway.enabled=false"
 })
-class OficinaApplicationTests {
+class OficinaApplicationIT {
 
 	@Test
 	void contextLoads() {
