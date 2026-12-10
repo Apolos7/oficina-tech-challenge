@@ -9,7 +9,6 @@ public final class ValidacaoCpfCnpj {
     private ValidacaoCpfCnpj() {
     }
 
-    /** Prepara uma chave de busca sem validar os dígitos verificadores. */
     public static String normalizarParaBusca(String documento) {
         if (documento == null) return "";
         if (documento.matches(CPF_FORMATADO) || documento.matches(CNPJ_FORMATADO)) {
