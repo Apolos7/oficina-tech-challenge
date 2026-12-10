@@ -35,7 +35,7 @@ public final class Cliente {
     public String telefone() { return telefone; }
 
     public void atualizarContato(String email, String telefone) {
-        if (email == null || email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
+        if (!emailValido(email)) {
             throw new IllegalArgumentException("E-mail inválido");
         }
         if (telefone != null && !telefone.matches("[0-9]{10,11}")) {
@@ -45,11 +45,23 @@ public final class Cliente {
         this.telefone = telefone;
     }
 
+    private static boolean emailValido(String email) {
+        if (email == null || email.length() > 254) return false;
+        String[] partes = email.split("@", -1);
+        if (partes.length != 2 || partes[0].length() > 64) return false;
+        String local = "[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+";
+        String rotulo = "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?";
+        return partes[0].matches(local + "(?:\\." + local + ")*")
+                && partes[1].matches(rotulo + "(?:\\." + rotulo + ")+");
+    }
+
     public List<Veiculo> veiculos() { return List.copyOf(veiculos.values()); }
 
     public boolean possuiVeiculo(UUID veiculoId) {
         return veiculos.containsKey(veiculoId);
     }
+
+    public boolean possuiVeiculos() { return !veiculos.isEmpty(); }
 
     public void atualizarNome(String nome) {
         if (nome == null || nome.isBlank() || nome.length() > 255) {

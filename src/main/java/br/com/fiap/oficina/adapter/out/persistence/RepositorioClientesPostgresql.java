@@ -25,6 +25,9 @@ public final class RepositorioClientesPostgresql implements RepositorioClientes 
 
     @Override
     public boolean inserir(Cliente cliente) {
+        if (cliente.possuiVeiculos()) {
+            throw new IllegalArgumentException("Cadastro de cliente com veículos ainda não é suportado");
+        }
         return jdbc.update("INSERT INTO cliente (id, nome, documento, email, telefone) VALUES (?, ?, ?, ?, ?) "
                         + "ON CONFLICT (documento) DO NOTHING", cliente.id(), cliente.nome(), cliente.documento(),
                 cliente.email(), cliente.telefone()) == 1;

@@ -60,6 +60,17 @@ class CadastroClientesIT {
     }
 
     @Test
+    void recusaPersistirClienteComVeiculoSemCriarCadastro() {
+        Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", null);
+        cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);
+
+        assertThrows(IllegalArgumentException.class, () -> repositorio.inserir(cliente));
+        assertTrue(cliente.possuiVeiculos());
+        assertTrue(cadastro.consultar("52998224725").isEmpty());
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM cliente", Integer.class));
+    }
+
+    @Test
     void duplicidadeConcorrentePreservaUmUnicoCadastro() throws Exception {
         var pronto = new CountDownLatch(2);
         var inicio = new CountDownLatch(1);

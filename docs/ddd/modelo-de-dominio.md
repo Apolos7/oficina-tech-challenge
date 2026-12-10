@@ -24,6 +24,8 @@ O sistema possui um único **Bounded Context**: **Gestão da Oficina**. Nele, at
 
 O cadastro exige e-mail e aceita telefone opcional. Na implementação atual, o telefone informado deve conter 10 ou 11 dígitos; a abrangência dos formatos de telefone permanece em [Pontos em aberto](../pontos-abertos.md). Um Cliente criado pelo domínio segue essas mesmas regras. A busca normaliza CPF ou CNPJ nos formatos aceitos antes da consulta, sem validar os dígitos; a validação é feita ao criar um novo cliente.
 
+O e-mail aceita a forma não citada com caracteres ASCII, parte local de até 64 caracteres e domínio com pelo menos dois rótulos; pontos consecutivos ou nas extremidades de componentes não são aceitos. A validação de formato não verifica a existência da caixa postal. A porta de inserção atual aceita somente clientes sem veículos e recusa os demais sem gravá-los; a persistência de veículos vinculados será implementada posteriormente.
+
 Cliente ou veículo pode ser excluído para corrigir, por exemplo, um cadastro indevido, desde que não participe de uma OS nem possua outros vínculos que precisem ser preservados. Caso contrário, a exclusão é recusada e o cadastro permanece válido para atendimentos futuros. Não há desativação desses cadastros. Os demais vínculos impeditivos ainda precisam ser identificados.
 
 Exemplo de fluxo:

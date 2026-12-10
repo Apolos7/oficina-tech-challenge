@@ -24,6 +24,22 @@ class ClienteTest {
     }
 
     @Test
+    void validaFormatoDoEmailSemAlterarContatoEmCasoDeErro() {
+        Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", "71999999999");
+        for (String invalido : new String[]{"ana@empresa..com", "ana@.empresa.com", "ana@empresa.com.",
+                "ana@-empresa.com", "ana@empresa-.com", "ana..silva@example.com", ".ana@example.com",
+                "ana.@example.com", "ana@@example.com", "ana silva@example.com"}) {
+            assertThrows(IllegalArgumentException.class, () -> cliente.atualizarContato(invalido, null), invalido);
+            assertEquals("ana@example.com", cliente.email());
+            assertEquals("71999999999", cliente.telefone());
+        }
+        for (String valido : new String[]{"ana.silva+oficina@example.com", "ANA@sub.empresa.com.br", "a@b.co"}) {
+            cliente.atualizarContato(valido, null);
+            assertEquals(valido, cliente.email());
+        }
+    }
+
+    @Test
     void identificaClienteEValidaDados() {
         assertEquals("52998224725", new Cliente("Ana", "529.982.247-25", "contato@example.com", null).documento());
         assertEquals("11222333000181", new Cliente("Empresa", "11.222.333/0001-81", "contato@example.com", null).documento());

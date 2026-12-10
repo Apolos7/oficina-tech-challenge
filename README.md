@@ -106,6 +106,8 @@ Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inic
 
 A aplicação ainda não expõe os fluxos de negócio por HTTP. A porta de aplicação `GestaoClientes` permite cadastrar e consultar por CPF ou CNPJ. O cadastro exige nome e e-mail; o telefone é opcional e, quando informado, deve conter 10 ou 11 dígitos na implementação atual. CPF e CNPJ são armazenados sem pontuação; o domínio normaliza os formatos aceitos para busca antes de validar os dígitos no novo cadastro.
 
+A validação aceita e-mail não citado com caracteres ASCII e domínio com pelo menos dois rótulos; ela não confirma a existência da caixa postal. A inserção atual de cliente recusa agregados que já contenham veículos, pois a persistência desses vínculos ainda não foi implementada.
+
 Para criar e executar a imagem definida no `Dockerfile`:
 
 ```bash
