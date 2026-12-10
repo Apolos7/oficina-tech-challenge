@@ -24,6 +24,23 @@ class ClienteTest {
     }
 
     @Test
+    void telefoneOpcionalExigeOnzeDigitosQuandoInformado() {
+        Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", "71999999999");
+        for (String invalido : new String[]{"7199999999", "719999999999", "(71)999999999", ""}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> cliente.atualizarContato("nova@example.com", invalido), invalido);
+            assertEquals("ana@example.com", cliente.email());
+            assertEquals("71999999999", cliente.telefone());
+        }
+        cliente.atualizarContato("ana@example.com", null);
+        assertNull(cliente.telefone());
+        cliente.atualizarContato("ana@example.com", "71999999999");
+        assertEquals("71999999999", cliente.telefone());
+        assertThrows(IllegalArgumentException.class,
+                () -> new Cliente("Ana", "52998224725", "ana@example.com", "7199999999"));
+    }
+
+    @Test
     void validaFormatoDoEmailSemAlterarContatoEmCasoDeErro() {
         Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", "71999999999");
         for (String invalido : new String[]{"ana@empresa..com", "ana@.empresa.com", "ana@empresa.com.",

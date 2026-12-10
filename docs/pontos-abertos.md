@@ -19,7 +19,6 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ### Identificação e vínculos
 
-- Definir a abrangência dos formatos de telefone aceitos, inclusive números internacionais. O telefone é opcional e a implementação atual aceita 10 ou 11 dígitos; o e-mail é obrigatório.
 - Identificar outros vínculos que devem impedir a exclusão de cliente, veículo, peça ou insumo, além daqueles já descritos no modelo.
 - Definir a estratégia de persistência que preserve a integridade dos vínculos impeditivos de exclusão, inclusive diante de operações concorrentes.
 - Documentos: [requisitos funcionais — RF-01 a RF-10](requisitos-funcionais.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [modelo de domínio](ddd/modelo-de-dominio.md).

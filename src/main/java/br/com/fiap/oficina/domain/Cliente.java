@@ -38,8 +38,8 @@ public final class Cliente {
         if (!emailValido(email)) {
             throw new IllegalArgumentException("E-mail inválido");
         }
-        if (telefone != null && !telefone.matches("[0-9]{10,11}")) {
-            throw new IllegalArgumentException("Telefone deve conter 10 ou 11 dígitos");
+        if (telefone != null && !telefone.matches("[0-9]{11}")) {
+            throw new IllegalArgumentException("Telefone deve conter 11 dígitos");
         }
         this.email = email;
         this.telefone = telefone;
