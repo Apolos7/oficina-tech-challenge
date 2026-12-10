@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.application.cliente;
 
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+import br.com.fiap.oficina.domain.Cliente;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -8,6 +9,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import org.mockito.ArgumentCaptor;
 
 class CadastroClientesTest {
     private final RepositorioClientes repositorio = mock(RepositorioClientes.class);
@@ -37,6 +39,10 @@ class CadastroClientesTest {
         DadosCliente criado = cadastro.cadastrar("Ana", "529.982.247-25", "ana@example.com", "71999999999");
         assertEquals("52998224725", criado.documento());
         assertEquals("ana@example.com", criado.email());
+        ArgumentCaptor<Cliente> captor = ArgumentCaptor.forClass(Cliente.class);
+        verify(repositorio).inserir(captor.capture());
+        assertEquals(criado.id(), captor.getValue().id());
+        assertEquals(criado.documento(), captor.getValue().documento());
         assertThrows(DocumentoJaCadastradoException.class,
                 () -> cadastro.cadastrar("Outra", "52998224725", "outra@example.com", null));
     }
@@ -47,5 +53,11 @@ class CadastroClientesTest {
         DadosCliente criado = cadastro.cadastrar("Oficina", "04.252.011/0001-10", "contato@example.com", null);
         assertEquals("04252011000110", criado.documento());
         verify(repositorio).buscarPorDocumento("04252011000110");
+    }
+
+    @Test
+    void consultaDocumentoMalformadoSemTransformarEmOutroDocumento() {
+        cadastro.consultar("529.982.24725");
+        verify(repositorio).buscarPorDocumento("529.982.24725");
     }
 }

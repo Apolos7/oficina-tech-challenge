@@ -19,6 +19,7 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ### Identificação e vínculos
 
+- Validar a política provisória do cadastro de clientes: e-mail obrigatório e telefone opcional com 10 ou 11 dígitos, incluindo formatos, números internacionais e alternativas para clientes sem e-mail.
 - Identificar outros vínculos que devem impedir a exclusão de cliente, veículo, peça ou insumo, além daqueles já descritos no modelo.
 - Definir a estratégia de persistência que preserve a integridade dos vínculos impeditivos de exclusão, inclusive diante de operações concorrentes.
 - Documentos: [requisitos funcionais — RF-01 a RF-10](requisitos-funcionais.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [modelo de domínio](ddd/modelo-de-dominio.md).

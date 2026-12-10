@@ -2,6 +2,7 @@ package br.com.fiap.oficina.adapter.out.persistence;
 
 import br.com.fiap.oficina.application.cliente.DadosCliente;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+import br.com.fiap.oficina.domain.Cliente;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.Optional;
@@ -23,7 +24,7 @@ public final class RepositorioClientesPostgresql implements RepositorioClientes 
     }
 
     @Override
-    public boolean inserir(DadosCliente cliente) {
+    public boolean inserir(Cliente cliente) {
         return jdbc.update("INSERT INTO cliente (id, nome, documento, email, telefone) VALUES (?, ?, ?, ?, ?) "
                         + "ON CONFLICT (documento) DO NOTHING", cliente.id(), cliente.nome(), cliente.documento(),
                 cliente.email(), cliente.telefone()) == 1;

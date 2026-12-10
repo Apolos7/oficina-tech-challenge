@@ -4,6 +4,7 @@ import br.com.fiap.oficina.application.cliente.DadosCliente;
 import br.com.fiap.oficina.application.cliente.DocumentoJaCadastradoException;
 import br.com.fiap.oficina.application.port.in.GestaoClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+import br.com.fiap.oficina.domain.Cliente;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -87,7 +88,7 @@ class CadastroClientesIT {
         var pronto = new CountDownLatch(2);
         var inicio = new CountDownLatch(1);
         Callable<Boolean> tentativa = () -> {
-            var cliente = new DadosCliente(UUID.randomUUID(), "Ana", "52998224725", "ana@example.com", null);
+            var cliente = new Cliente("Ana", "52998224725", "ana@example.com", null);
             pronto.countDown();
             if (!inicio.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Timeout");
             return repositorio.inserir(cliente);

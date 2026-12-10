@@ -14,17 +14,13 @@ public final class Cliente {
     private String telefone;
     private final Map<UUID, Veiculo> veiculos = new LinkedHashMap<>();
 
-    public Cliente(String nome, String documento) {
+    public Cliente(String nome, String documento, String email, String telefone) {
         this.id = UUID.randomUUID();
         if (!ValidacaoCpfCnpj.cpfValido(documento) && !ValidacaoCpfCnpj.cnpjValido(documento)) {
             throw new IllegalArgumentException("CPF ou CNPJ inválido");
         }
-        this.documento = documento.replace(".", "").replace("/", "").replace("-", "");
+        this.documento = ValidacaoCpfCnpj.normalizarParaBusca(documento);
         atualizarNome(nome);
-    }
-
-    public Cliente(String nome, String documento, String email, String telefone) {
-        this(nome, documento);
         atualizarContato(email, telefone);
     }
 
