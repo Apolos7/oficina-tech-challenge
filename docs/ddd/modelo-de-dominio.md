@@ -22,7 +22,7 @@ O sistema possui um único **Bounded Context**: **Gestão da Oficina**. Nele, at
 
 **Operações e regras da raiz:** atualizar os dados do cliente e incluir ou atualizar veículos por meio de Cliente. A identificação do cliente usa CPF ou CNPJ válido; o veículo é identificado pela placa e pertence a um único cliente. A raiz controla as alterações dos veículos vinculados. Cadastro e consultas são coordenados por casos de uso; a verificação de duplicidade exige consulta aos dados existentes, pois não é uma regra que uma instância isolada possa garantir.
 
-Na implementação atual, o cadastro exige e-mail e aceita telefone opcional com 10 ou 11 dígitos. Essas regras de contato são provisórias e precisam de validação do time, conforme [Pontos em aberto](../pontos-abertos.md). Um Cliente criado pelo domínio segue essas mesmas regras. A busca normaliza CPF ou CNPJ nos formatos aceitos antes da consulta, sem validar os dígitos; a validação é feita ao criar um novo cliente.
+O cadastro exige e-mail e aceita telefone opcional. Na implementação atual, o telefone informado deve conter 10 ou 11 dígitos; a abrangência dos formatos de telefone permanece em [Pontos em aberto](../pontos-abertos.md). Um Cliente criado pelo domínio segue essas mesmas regras. A busca normaliza CPF ou CNPJ nos formatos aceitos antes da consulta, sem validar os dígitos; a validação é feita ao criar um novo cliente.
 
 Cliente ou veículo pode ser excluído para corrigir, por exemplo, um cadastro indevido, desde que não participe de uma OS nem possua outros vínculos que precisem ser preservados. Caso contrário, a exclusão é recusada e o cadastro permanece válido para atendimentos futuros. Não há desativação desses cadastros. Os demais vínculos impeditivos ainda precisam ser identificados.
 

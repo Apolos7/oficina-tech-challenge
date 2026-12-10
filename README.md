@@ -104,7 +104,7 @@ Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inic
 ./mvnw spring-boot:run
 ```
 
-A aplicação ainda não expõe os fluxos de negócio por HTTP. A porta de aplicação `GestaoClientes` permite cadastrar e consultar por CPF ou CNPJ. O cadastro exige nome e e-mail; o telefone é opcional e, quando informado, deve conter 10 ou 11 dígitos. Essas regras de contato aguardam validação do time. CPF e CNPJ são armazenados sem pontuação; o domínio normaliza os formatos aceitos para busca antes de validar os dígitos no novo cadastro.
+A aplicação ainda não expõe os fluxos de negócio por HTTP. A porta de aplicação `GestaoClientes` permite cadastrar e consultar por CPF ou CNPJ. O cadastro exige nome e e-mail; o telefone é opcional e, quando informado, deve conter 10 ou 11 dígitos na implementação atual. CPF e CNPJ são armazenados sem pontuação; o domínio normaliza os formatos aceitos para busca antes de validar os dígitos no novo cadastro.
 
 Para criar e executar a imagem definida no `Dockerfile`:
 
