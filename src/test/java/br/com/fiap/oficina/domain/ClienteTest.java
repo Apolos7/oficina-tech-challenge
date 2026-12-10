@@ -5,6 +5,16 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClienteTest {
+
+    @Test
+    void contatoInvalidoNaoAlteraContatoExistente() {
+        Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", "71999999999");
+        assertThrows(IllegalArgumentException.class,
+                () -> cliente.atualizarContato("nova@example.com", "123"));
+        assertEquals("ana@example.com", cliente.email());
+        assertEquals("71999999999", cliente.telefone());
+    }
+
     @Test
     void identificaClienteEValidaDados() {
         assertEquals("52998224725", new Cliente("Ana", "529.982.247-25").documento());

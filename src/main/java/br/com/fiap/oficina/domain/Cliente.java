@@ -10,6 +10,8 @@ public final class Cliente {
     private String nome;
     private final UUID id;
     private final String documento;
+    private String email;
+    private String telefone;
     private final Map<UUID, Veiculo> veiculos = new LinkedHashMap<>();
 
     public Cliente(String nome, String documento) {
@@ -21,11 +23,31 @@ public final class Cliente {
         atualizarNome(nome);
     }
 
+    public Cliente(String nome, String documento, String email, String telefone) {
+        this(nome, documento);
+        atualizarContato(email, telefone);
+    }
+
     public String nome() { return nome; }
 
     public UUID id() { return id; }
 
     public String documento() { return documento; }
+
+    public String email() { return email; }
+
+    public String telefone() { return telefone; }
+
+    public void atualizarContato(String email, String telefone) {
+        if (email == null || email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
+            throw new IllegalArgumentException("E-mail inválido");
+        }
+        if (telefone != null && !telefone.matches("[0-9]{10,11}")) {
+            throw new IllegalArgumentException("Telefone deve conter 10 ou 11 dígitos");
+        }
+        this.email = email;
+        this.telefone = telefone;
+    }
 
     public List<Veiculo> veiculos() { return List.copyOf(veiculos.values()); }
 
@@ -34,8 +56,8 @@ public final class Cliente {
     }
 
     public void atualizarNome(String nome) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("Nome é obrigatório");
+        if (nome == null || nome.isBlank() || nome.length() > 255) {
+            throw new IllegalArgumentException("Nome deve ter entre 1 e 255 caracteres");
         }
         this.nome = nome;
     }

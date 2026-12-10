@@ -1,0 +1,31 @@
+package br.com.fiap.oficina.adapter.out.persistence;
+
+import br.com.fiap.oficina.application.cliente.DadosCliente;
+import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public final class RepositorioClientesPostgresql implements RepositorioClientes {
+    private final JdbcTemplate jdbc;
+
+    public RepositorioClientesPostgresql(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public Optional<DadosCliente> buscarPorDocumento(String documento) {
+        return jdbc.query("SELECT id, nome, documento, email, telefone FROM cliente WHERE documento = ?",
+                (rs, numero) -> new DadosCliente(rs.getObject("id", UUID.class), rs.getString("nome"),
+                        rs.getString("documento"), rs.getString("email"), rs.getString("telefone")), documento)
+                .stream().findFirst();
+    }
+
+    @Override
+    public boolean inserir(DadosCliente cliente) {
+        return jdbc.update("INSERT INTO cliente (id, nome, documento, email, telefone) VALUES (?, ?, ?, ?, ?) "
+                        + "ON CONFLICT (documento) DO NOTHING", cliente.id(), cliente.nome(), cliente.documento(),
+                cliente.email(), cliente.telefone()) == 1;
+    }
+}

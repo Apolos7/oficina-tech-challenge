@@ -10,7 +10,7 @@ O sistema pretende apoiar o cadastro de clientes, veículos, serviços, peças e
 
 O fluxo principal previsto para a OS é: **Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue**. A matriz completa de transições e os casos em aberto ainda precisam de validação pelo time.
 
-O projeto está em fase inicial: há uma aplicação Spring Boot básica e um teste de inicialização. Os fluxos de negócio e as APIs ainda serão implementados.
+O projeto está em fase inicial. O cadastro e a consulta de clientes estão disponíveis por uma porta de aplicação; as APIs e os demais fluxos de negócio ainda serão implementados.
 
 ## Arquitetura utilizada
 
@@ -104,7 +104,7 @@ Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inic
 ./mvnw spring-boot:run
 ```
 
-A aplicação atual é a estrutura inicial do projeto e ainda não expõe os fluxos de negócio.
+A aplicação ainda não expõe os fluxos de negócio por HTTP. A porta de aplicação `GestaoClientes` permite cadastrar e consultar por CPF ou CNPJ. O cadastro exige nome e e-mail; o telefone é opcional e, quando informado, deve conter 10 ou 11 dígitos. CPF e CNPJ são armazenados sem pontuação.
 
 Para criar e executar a imagem definida no `Dockerfile`:
 
