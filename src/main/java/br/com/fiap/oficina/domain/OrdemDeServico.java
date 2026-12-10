@@ -6,15 +6,14 @@ import java.util.Objects;
 import java.util.UUID;
 
 public final class OrdemDeServico {
-    public enum Status { RECEBIDA, FINALIZADA }
-    public enum DecisaoOrcamento { PENDENTE, APROVADO, REPROVADO }
+    public enum Status { RECEBIDA, EM_DIAGNOSTICO, AGUARDANDO_APROVACAO, EM_EXECUCAO, FINALIZADA }
 
     private final UUID id;
     private final UUID clienteId;
     private final UUID veiculoId;
     private final List<ServicoDaOS> servicos = new ArrayList<>();
     private Status status = Status.RECEBIDA;
-    private DecisaoOrcamento decisaoOrcamento = DecisaoOrcamento.PENDENTE;
+    private Orcamento orcamento;
 
     private OrdemDeServico(UUID id, UUID clienteId, UUID veiculoId) {
         this.id = id;
@@ -35,60 +34,88 @@ public final class OrdemDeServico {
     public UUID clienteId() { return clienteId; }
     public UUID veiculoId() { return veiculoId; }
     public Status status() { return status; }
-    public DecisaoOrcamento decisaoOrcamento() { return decisaoOrcamento; }
+    public Orcamento orcamento() { return orcamento; }
     public List<ServicoDaOS> servicos() { return List.copyOf(servicos); }
 
     public ServicoDaOS adicionarServico(UUID servicoId, String descricao, java.math.BigDecimal precoAplicado) {
-        validarAberta();
+        validarAntesDoOrcamento();
         ServicoDaOS servico = new ServicoDaOS(servicoId, descricao, precoAplicado);
         servicos.add(servico);
         return servico;
     }
 
-    public ItemDoServico adicionarItem(UUID servicoDaOsId, UUID itemEstoqueId, int quantidade) {
-        validarAberta();
-        return buscarServico(servicoDaOsId).adicionarItem(itemEstoqueId, quantidade);
+    public ItemDoServico adicionarItem(UUID servicoDaOsId, UUID itemEstoqueId, int quantidade, java.math.BigDecimal precoUnitarioAplicado) {
+        validarAntesDoOrcamento();
+        return buscarServico(servicoDaOsId).adicionarItem(itemEstoqueId, quantidade, precoUnitarioAplicado);
     }
 
     public void excluirItemPrevisto(UUID servicoDaOsId, UUID itemDoServicoId) {
-        validarAberta();
-        if (decisaoOrcamento != DecisaoOrcamento.PENDENTE) {
+        validarAntesDoOrcamento();
+        if (orcamento != null) {
             throw new IllegalStateException("Item só pode ser excluído antes da decisão do orçamento");
         }
         buscarServico(servicoDaOsId).excluirItemPrevisto(itemDoServicoId);
     }
 
     public void registrarItemReservado(UUID servicoDaOsId, UUID itemDoServicoId) {
-        validarAberta();
-        if (decisaoOrcamento != DecisaoOrcamento.APROVADO) {
+        if ((status != Status.AGUARDANDO_APROVACAO && status != Status.EM_EXECUCAO)
+                || orcamento == null || !orcamento.aprovado()) {
             throw new IllegalStateException("Reserva exige orçamento aprovado");
         }
         buscarItem(servicoDaOsId, itemDoServicoId).reservar();
     }
 
     public void registrarItemUtilizado(UUID servicoDaOsId, UUID itemDoServicoId) {
-        validarAberta();
+        if (status != Status.EM_EXECUCAO) {
+            throw new IllegalStateException("Execução exige orçamento aprovado e OS em execução");
+        }
         buscarItem(servicoDaOsId, itemDoServicoId).utilizar();
     }
 
+    public void iniciarDiagnostico() {
+        if (status != Status.RECEBIDA) {
+            throw new IllegalStateException("Diagnóstico só pode iniciar em OS recebida");
+        }
+        status = Status.EM_DIAGNOSTICO;
+    }
+
+    public Orcamento gerarOrcamento() {
+        if (status != Status.EM_DIAGNOSTICO) {
+            throw new IllegalStateException("Orçamento só pode ser gerado durante o diagnóstico");
+        }
+        if (orcamento != null) {
+            throw new IllegalStateException("Orçamento já foi gerado");
+        }
+        orcamento = Orcamento.gerar(servicos);
+        status = Status.AGUARDANDO_APROVACAO;
+        return orcamento;
+    }
+
     public void reprovarOrcamento() {
-        validarAberta();
-        if (decisaoOrcamento != DecisaoOrcamento.PENDENTE) {
+        if (status != Status.AGUARDANDO_APROVACAO || orcamento == null
+                || orcamento.status() != Orcamento.Status.AGUARDANDO_APROVACAO) {
             throw new IllegalStateException("Orçamento já recebeu uma decisão");
         }
         for (ServicoDaOS servico : servicos) {
             servico.cancelarItensPrevistos();
         }
-        decisaoOrcamento = DecisaoOrcamento.REPROVADO;
+        orcamento.reprovar();
         status = Status.FINALIZADA;
     }
 
     public void aprovarOrcamento() {
-        validarAberta();
-        if (decisaoOrcamento != DecisaoOrcamento.PENDENTE) {
+        if (status != Status.AGUARDANDO_APROVACAO || orcamento == null
+                || orcamento.status() != Orcamento.Status.AGUARDANDO_APROVACAO) {
             throw new IllegalStateException("Orçamento já recebeu uma decisão");
         }
-        decisaoOrcamento = DecisaoOrcamento.APROVADO;
+        orcamento.aprovar();
+    }
+
+    public void iniciarExecucao() {
+        if (status != Status.AGUARDANDO_APROVACAO || orcamento == null || !orcamento.aprovado()) {
+            throw new IllegalStateException("Execução exige orçamento aprovado");
+        }
+        status = Status.EM_EXECUCAO;
     }
 
     private ServicoDaOS buscarServico(UUID id) {
@@ -103,9 +130,9 @@ public final class OrdemDeServico {
         return buscarServico(servicoDaOsId).item(itemDoServicoId);
     }
 
-    private void validarAberta() {
-        if (status == Status.FINALIZADA) {
-            throw new IllegalStateException("OS finalizada não permite alterações");
+    private void validarAntesDoOrcamento() {
+        if (status != Status.RECEBIDA && status != Status.EM_DIAGNOSTICO) {
+            throw new IllegalStateException("Serviços e itens só podem ser alterados antes da geração do orçamento");
         }
     }
 }

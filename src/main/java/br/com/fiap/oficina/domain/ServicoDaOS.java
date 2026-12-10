@@ -32,8 +32,14 @@ public final class ServicoDaOS {
     public BigDecimal precoAplicado() { return precoAplicado; }
     public List<ItemDoServico> itens() { return List.copyOf(itens); }
 
-    ItemDoServico adicionarItem(UUID itemEstoqueId, int quantidade) {
-        ItemDoServico item = new ItemDoServico(itemEstoqueId, quantidade);
+    BigDecimal valorTotal() {
+        return itens.stream()
+                .map(ItemDoServico::valorTotal)
+                .reduce(precoAplicado, BigDecimal::add);
+    }
+
+    ItemDoServico adicionarItem(UUID itemEstoqueId, int quantidade, BigDecimal precoUnitarioAplicado) {
+        ItemDoServico item = new ItemDoServico(itemEstoqueId, quantidade, precoUnitarioAplicado);
         itens.add(item);
         return item;
     }
