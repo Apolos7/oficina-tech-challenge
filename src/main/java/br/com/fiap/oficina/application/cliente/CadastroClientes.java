@@ -1,0 +1,34 @@
+package br.com.fiap.oficina.application.cliente;
+
+import br.com.fiap.oficina.domain.Cliente;
+import br.com.fiap.oficina.domain.ValidacaoCpfCnpj;
+import br.com.fiap.oficina.application.port.in.GestaoClientes;
+import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+
+import java.util.Optional;
+
+public final class CadastroClientes implements GestaoClientes {
+    private final RepositorioClientes repositorio;
+
+    public CadastroClientes(RepositorioClientes repositorio) {
+        this.repositorio = repositorio;
+    }
+
+    public DadosCliente cadastrar(String nome, String documento, String email, String telefone) {
+        String chave = ValidacaoCpfCnpj.normalizarParaBusca(documento);
+        if (repositorio.buscarPorDocumento(chave).isPresent()) {
+            throw new DocumentoJaCadastradoException();
+        }
+        Cliente cliente = new Cliente(nome, documento, email, telefone);
+        DadosCliente dados = new DadosCliente(cliente.id(), cliente.nome(), cliente.documento(),
+                cliente.email(), cliente.telefone());
+        if (!repositorio.inserir(cliente)) {
+            throw new DocumentoJaCadastradoException();
+        }
+        return dados;
+    }
+
+    public Optional<DadosCliente> consultar(String documento) {
+        return repositorio.buscarPorDocumento(ValidacaoCpfCnpj.normalizarParaBusca(documento));
+    }
+}

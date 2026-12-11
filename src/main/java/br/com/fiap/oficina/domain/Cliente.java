@@ -10,15 +10,18 @@ public final class Cliente {
     private String nome;
     private final UUID id;
     private final String documento;
+    private String email;
+    private String telefone;
     private final Map<UUID, Veiculo> veiculos = new LinkedHashMap<>();
 
-    public Cliente(String nome, String documento) {
+    public Cliente(String nome, String documento, String email, String telefone) {
         this.id = UUID.randomUUID();
         if (!ValidacaoCpfCnpj.cpfValido(documento) && !ValidacaoCpfCnpj.cnpjValido(documento)) {
             throw new IllegalArgumentException("CPF ou CNPJ inválido");
         }
-        this.documento = documento.replace(".", "").replace("/", "").replace("-", "");
+        this.documento = ValidacaoCpfCnpj.normalizarParaBusca(documento);
         atualizarNome(nome);
+        atualizarContato(email, telefone);
     }
 
     public String nome() { return nome; }
@@ -27,15 +30,42 @@ public final class Cliente {
 
     public String documento() { return documento; }
 
+    public String email() { return email; }
+
+    public String telefone() { return telefone; }
+
+    public void atualizarContato(String email, String telefone) {
+        if (!emailValido(email)) {
+            throw new IllegalArgumentException("E-mail inválido");
+        }
+        if (telefone != null && !telefone.matches("[0-9]{11}")) {
+            throw new IllegalArgumentException("Telefone deve conter 11 dígitos");
+        }
+        this.email = email;
+        this.telefone = telefone;
+    }
+
+    private static boolean emailValido(String email) {
+        if (email == null || email.length() > 254) return false;
+        String[] partes = email.split("@", -1);
+        if (partes.length != 2 || partes[0].length() > 64) return false;
+        String local = "[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+";
+        String rotulo = "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?";
+        return partes[0].matches(local + "(?:\\." + local + ")*")
+                && partes[1].matches(rotulo + "(?:\\." + rotulo + ")+");
+    }
+
     public List<Veiculo> veiculos() { return List.copyOf(veiculos.values()); }
 
     public boolean possuiVeiculo(UUID veiculoId) {
         return veiculos.containsKey(veiculoId);
     }
 
+    public boolean possuiVeiculos() { return !veiculos.isEmpty(); }
+
     public void atualizarNome(String nome) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("Nome é obrigatório");
+        if (nome == null || nome.isBlank() || nome.length() > 255) {
+            throw new IllegalArgumentException("Nome deve ter entre 1 e 255 caracteres");
         }
         this.nome = nome;
     }

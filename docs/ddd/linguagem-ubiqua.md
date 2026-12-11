@@ -73,6 +73,7 @@ O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregado
 ## Regras expressas pelo vocabulário
 
 - **CPF/CNPJ** e **placa** são buscados nas respectivas bases antes da validação. Se não forem encontrados, CPF/CNPJ passa pela validação de Módulo 11 e placa pela validação de formato; valores inválidos impedem o cadastro.
+- **Contato do cliente:** e-mail é obrigatório e telefone é opcional. Quando informado, o telefone deve conter exatamente 11 dígitos, sem pontuação.
 - Um cliente pode ter vários veículos; cada veículo pertence a um único cliente. Cada OS possui exatamente um cliente e um veículo vinculado a ele; o **número da OS** é único em formato UUID e gerado no recebimento.
 - Peças e insumos previstos na OS só podem ser reservados após a aprovação do orçamento e depois utilizados.
 - A rejeição do orçamento finaliza a OS e cancela seus itens previstos, sem reserva de estoque nesse fluxo.

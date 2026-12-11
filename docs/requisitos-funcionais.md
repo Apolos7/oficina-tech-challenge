@@ -24,6 +24,10 @@ O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; 
 - **RF-03 — Manter clientes:** o sistema deve permitir cadastrar, consultar, atualizar e excluir clientes. A exclusão deve ser recusada quando o cliente participar de uma OS ou possuir outro vínculo que precise ser preservado; não há desativação do cadastro.
 - **RF-04 — Tratar cliente não localizado:** quando não houver cliente para o CPF/CNPJ pesquisado, o sistema deve permitir seu cadastro; também deve permitir a atualização de um cadastro existente quando necessária.
 
+No cadastro de clientes, e-mail é obrigatório e telefone é opcional. Quando informado, o telefone deve conter exatamente 11 dígitos, sem pontuação.
+
+O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com parte local de até 64 caracteres e domínio com pelo menos dois rótulos. A validação rejeita pontos consecutivos e não confirma a existência da caixa postal.
+
 ### 3.2 Gestão de veículos
 
 - **RF-05 — Identificar veículo por placa:** o sistema deve permitir ao atendente localizar um veículo pela placa durante a abertura da OS.
