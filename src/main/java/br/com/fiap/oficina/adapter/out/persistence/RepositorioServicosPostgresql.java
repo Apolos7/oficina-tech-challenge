@@ -2,6 +2,7 @@ package br.com.fiap.oficina.adapter.out.persistence;
 
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
 import br.com.fiap.oficina.domain.Servico;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
@@ -32,9 +33,12 @@ public final class RepositorioServicosPostgresql implements RepositorioServicos 
 
     @Override
     public boolean inserir(Servico servico) {
-        return jdbc.update("INSERT INTO servico (id, descricao, preco) VALUES (?, ?, ?) "
-                        + "ON CONFLICT (id) DO NOTHING",
-                servico.id(), servico.descricao(), servico.preco()) == 1;
+        try {
+            return jdbc.update("INSERT INTO servico (id, descricao, preco) VALUES (?, ?, ?)",
+                    servico.id(), servico.descricao(), servico.preco()) == 1;
+        } catch (DuplicateKeyException exception) {
+            return false;
+        }
     }
 
     @Override

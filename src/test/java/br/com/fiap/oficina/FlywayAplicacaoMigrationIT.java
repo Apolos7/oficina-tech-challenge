@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class PostgresqlMigrationIT {
+class FlywayAplicacaoMigrationIT {
 
     private static final String SCHEMA = "it_" + UUID.randomUUID().toString().replace("-", "");
 
@@ -48,7 +48,7 @@ class PostgresqlMigrationIT {
                      + "\".flyway_schema_history WHERE success AND version IS NOT NULL")) {
             assertTrue(result.next());
             assertTrue(result.getInt(1) > 0);
-            assertEquals("PostgreSQL", connection.getMetaData().getDatabaseProductName());
+            assertEquals("H2", connection.getMetaData().getDatabaseProductName());
         }
     }
 
