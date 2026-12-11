@@ -113,7 +113,7 @@ Se não houver saldo suficiente, o item da OS permanece previsto e registra-se a
 
 O catálogo reúne os serviços oferecidos pela oficina para cadastro, consulta, alteração e exclusão. Ao incluir um serviço na OS, registra-se um `ServicoDaOS` com os dados e o preço aplicados ao atendimento. Alterações ou exclusão posteriores no catálogo não modificam os serviços e orçamentos já registrados na OS.
 
-Serviço é um conceito do domínio e não foi definido como agregado. O `ServicoDaOS` é parte da Ordem de Serviço e suas alterações passam pela raiz da OS.
+Serviço é um conceito do domínio e não foi definido como agregado. Cada registro possui identidade própria em UUID; descrição e preço não têm regra de unicidade, então descrições repetidas podem coexistir. O `ServicoDaOS` é parte da Ordem de Serviço e suas alterações passam pela raiz da OS.
 
 ## Relações entre agregados
 
