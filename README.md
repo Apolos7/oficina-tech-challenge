@@ -18,6 +18,8 @@ O time adotou arquitetura hexagonal em um back-end monolítico. A proposta separ
 
 A decisão está descrita na [ADR de arquitetura](docs/adr/ADR-002-adocao-arquitetura-hexagonal.md) e na [RFC-001](docs/rfc/RFC-001-arquitetura-hexagonal.md).
 
+Os [diagramas C4 da Gestão da Oficina](docs/arquitetura/c4/README.md) mostram a arquitetura da solução, seus usuários, contêineres e componentes.
+
 ## Tecnologias utilizadas
 
 - **Java 27**.
