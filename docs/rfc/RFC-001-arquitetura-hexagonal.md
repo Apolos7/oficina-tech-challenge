@@ -225,7 +225,7 @@ A proposta será considerada adequada se:
 ## Pendências de implementação
 
 - Validação completa da matriz de transições e relação de **em análise** com os seis status exigidos;
-- Tratamento dos serviços adicionais, incluindo sua aprovação e efeito sobre o orçamento;
+- Tratamento dos reparos adicionais, incluindo sua autorização e efeitos sobre o status da OS e as peças necessárias; o valor proposto pertence ao reparo e não altera o orçamento original;
 - Estratégia de autorização dos diferentes perfis de usuário;
 - Definição de canal e integração externa para as notificações ao cliente previstas no fluxo;
 - Detalhamento dos fatos disponíveis e da consulta ao histórico da OS a partir dos dados transacionais e logs da aplicação.

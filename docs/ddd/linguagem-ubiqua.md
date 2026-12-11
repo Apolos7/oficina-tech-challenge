@@ -22,7 +22,6 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Serviço da OS** | Serviço incluído em uma ordem, com os dados e preço aplicados ao atendimento; pertence ao agregado Ordem de Serviço. | Cadastro do serviço. |
 | **Item do serviço** | Peça ou insumo necessário a um serviço da OS, identificado pelo item de estoque, quantidade e estado no atendimento. | Item de estoque. |
 | **Item do serviço cancelado** | Item previsto que permanece na OS para registrar que não será utilizado após a rejeição do orçamento. A exclusão por erro só é permitida para item previsto antes da aprovação do orçamento. | Item excluído por erro de cadastro. |
-| **Serviço adicional (ou extra)** | Serviço identificado após as solicitações iniciais e registrado na OS quando surge a necessidade. | Serviço solicitado. |
 | **Peça** | Item físico de estoque que pode compor e ser consumido na execução de uma OS. | Serviço. |
 | **Insumo** | Material consumível necessário para executar um serviço. Segue as mesmas regras de disponibilidade e reserva de uma peça. | Serviço. |
 | **Estoque** | Controle das quantidades disponíveis, reservadas, pendentes e utilizadas de peças e insumos. | Catálogo. |
@@ -33,7 +32,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Orçamento** | Composição de serviços, peças e insumos de uma OS em um momento específico, com o respectivo valor. | Cobrança, pagamento. |
 | **Aprovação do orçamento** | Decisão explícita do cliente que permite a execução da OS conforme o orçamento aprovado. | Priorização. |
 | **Rejeição do orçamento** | Decisão do cliente que impede a execução do orçamento rejeitado. | Cancelamento da OS. |
-| **Reparo adicional** | Necessidade de reparo identificada após a abertura da OS e que requer autorização do cliente antes de ser executada e cobrada. | Serviço extra aprovado. |
+| **Reparo adicional** | Necessidade identificada após a abertura da OS, vinculada a um Serviço do catálogo e registrada na OS com descrição, valor proposto e decisão do cliente. O valor pertence ao reparo e não altera o orçamento original. | Serviço da OS, serviço extra aprovado. |
 | **Diagnóstico** | Etapa em que o mecânico avalia a OS para identificar serviços, peças, insumos e reparos necessários. | Execução. |
 | **Execução** | Etapa em que o mecânico realiza os serviços autorizados e registra o uso efetivo dos itens reservados. | Diagnóstico. |
 | **Entrega** | Ato de devolver o veículo ao cliente identificado, após a finalização da OS. | Finalização. |
@@ -55,7 +54,7 @@ Os nomes abaixo representam os seis status exigidos para o fluxo principal. As t
 
 Fluxo mínimo: `Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue`.
 
-O fluxo associa a execução à aprovação do orçamento e a entrega à finalização, ao número da OS e à identificação do cliente. A rejeição do orçamento finaliza a OS e cancela seus itens previstos, preservando-os para rastreio. O Event Storming também registra **em análise** quando surgem serviços adicionais; sua relação com os seis status exigidos e as transições de retorno aguardam definição.
+O fluxo associa a execução à aprovação do orçamento e a entrega à finalização, ao número da OS e à identificação do cliente. A rejeição do orçamento finaliza a OS e cancela seus itens previstos, preservando-os para rastreio. O Event Storming também registra **em análise** quando surgem reparos adicionais; sua relação com os seis status exigidos e as transições de retorno aguardam definição.
 
 ## Atores e responsabilidades
 
@@ -78,7 +77,7 @@ O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregado
 - A rejeição do orçamento finaliza a OS e cancela seus itens previstos, sem reserva de estoque nesse fluxo.
 - Um item indisponível é uma **pendência de estoque**, nunca uma reserva.
 - O **orçamento** espelha os serviços, peças e insumos existentes quando ele é gerado.
-- Um **reparo adicional** é registrado com descrição, valor proposto e decisão pendente; somente após autorização pode ser executado e cobrado. O efeito da decisão sobre o orçamento e os status da OS precisa ser detalhado.
+- Um **reparo adicional** referencia um Serviço do catálogo e mantém descrição, valor proposto e decisão próprios. Seu valor não compõe nem altera o orçamento original da OS. Somente após autorização pode ser executado e cobrado; os efeitos sobre os status da OS e as peças necessárias precisam ser detalhados.
 - O **histórico da OS** é consultado a partir de dados transacionais e logs da aplicação e não substitui o status atual; seus detalhes ainda precisam ser definidos.
 
 ### Pendências de validação
@@ -113,7 +112,7 @@ Eventos devem ser nomeados no passado, pois representam fatos já ocorridos. Os 
 - Use os termos deste documento em nomes de classes, métodos, rotas, mensagens e testes. Exemplo: `OrdemDeServico`, e não `Chamado` ou `Pedido`.
 - Preserve os nomes de status definidos aqui em enumerações e contratos de API. Caso a API use valores técnicos, documente o mapeamento explicitamente.
 - Prefira comandos no imperativo, como `RegistrarRecebimentoDaOs`, `GerarOrcamento` e `AprovarOrcamento`.
-- Diferencie um **serviço solicitado**, um **serviço adicional** e um **serviço executado**: eles representam momentos distintos do fluxo.
+- Diferencie um **Serviço** do catálogo, um **ServicoDaOS**, um serviço solicitado e um serviço executado. Um reparo adicional referencia um Serviço do catálogo, mas não se torna automaticamente um `ServicoDaOS`.
 - Trate **peça** e **insumo** como categorias de item de estoque, mas não os chame genericamente de serviço.
 - Ao introduzir um novo termo, registre sua definição neste documento antes de adotá-lo em mais de um contexto.
 

@@ -22,6 +22,6 @@ O recebimento formaliza a OS e aciona a geração de seu número único em forma
 ## Pendências de validação
 
 - Confirmar se a priorização pelo atendente é obrigatória antes do início da execução de toda OS aprovada.
-- Definir o fluxo de serviços adicionais, incluindo autorização e efeito sobre o orçamento.
+- Definir o fluxo de reparos adicionais, incluindo autorização e efeitos sobre o status da OS e as peças necessárias. O valor proposto fica no reparo e não altera o orçamento original.
 - Definir a relação da situação **em análise**, registrada no Event Storming, com os seis status exigidos e as transições de retorno.
 - Validar a matriz completa com o time, incluindo transições não descritas no fluxo principal e eventuais condições relacionadas ao estoque.

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.math.BigDecimal;
 
 public final class OrdemDeServico {
     public enum Status { RECEBIDA, EM_DIAGNOSTICO, AGUARDANDO_APROVACAO, EM_EXECUCAO, FINALIZADA }
@@ -12,6 +13,7 @@ public final class OrdemDeServico {
     private final UUID clienteId;
     private final UUID veiculoId;
     private final List<ServicoDaOS> servicos = new ArrayList<>();
+    private final List<ReparoAdicional> reparosAdicionais = new ArrayList<>();
     private Status status = Status.RECEBIDA;
     private Orcamento orcamento;
 
@@ -36,6 +38,7 @@ public final class OrdemDeServico {
     public Status status() { return status; }
     public Orcamento orcamento() { return orcamento; }
     public List<ServicoDaOS> servicos() { return List.copyOf(servicos); }
+    public List<ReparoAdicional> reparosAdicionais() { return List.copyOf(reparosAdicionais); }
 
     public ServicoDaOS adicionarServico(UUID servicoId, String descricao, java.math.BigDecimal precoAplicado) {
         validarAntesDoOrcamento();
@@ -118,6 +121,28 @@ public final class OrdemDeServico {
         status = Status.EM_EXECUCAO;
     }
 
+    public ReparoAdicional proporReparoAdicional(UUID servicoId, String descricao, BigDecimal valorProposto) {
+        validarNaoFinalizada();
+        ReparoAdicional reparo = new ReparoAdicional(servicoId, descricao, valorProposto);
+        reparosAdicionais.add(reparo);
+        return reparo;
+    }
+
+    public void autorizarReparoAdicional(UUID reparoId) {
+        validarNaoFinalizada();
+        buscarReparoAdicional(reparoId).autorizar();
+    }
+
+    public void recusarReparoAdicional(UUID reparoId) {
+        validarNaoFinalizada();
+        buscarReparoAdicional(reparoId).recusar();
+    }
+
+    public void registrarExecucaoReparoAdicional(UUID reparoId) {
+        validarNaoFinalizada();
+        buscarReparoAdicional(reparoId).executar();
+    }
+
     private ServicoDaOS buscarServico(UUID id) {
         Objects.requireNonNull(id, "Serviço da OS é obrigatório");
         return servicos.stream()
@@ -128,6 +153,20 @@ public final class OrdemDeServico {
 
     private ItemDoServico buscarItem(UUID servicoDaOsId, UUID itemDoServicoId) {
         return buscarServico(servicoDaOsId).item(itemDoServicoId);
+    }
+
+    private ReparoAdicional buscarReparoAdicional(UUID id) {
+        Objects.requireNonNull(id, "Reparo adicional é obrigatório");
+        return reparosAdicionais.stream()
+                .filter(reparo -> reparo.id().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Reparo adicional não pertence à OS"));
+    }
+
+    private void validarNaoFinalizada() {
+        if (status == Status.FINALIZADA) {
+            throw new IllegalStateException("OS finalizada não permite alterações");
+        }
     }
 
     private void validarAntesDoOrcamento() {
