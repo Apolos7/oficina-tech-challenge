@@ -45,7 +45,7 @@
     },
     {
       "type": "domainStory:activity",
-      "name": "registra na OS e no estoque",
+      "name": "marca pendente na OS e associa ao ItemEstoque",
       "id": "connection_10001",
       "source": "shape_10000",
       "target": "shape_10002",
@@ -229,13 +229,13 @@
     },
     {
       "type": "domainStory:workObjectDocument",
-      "name": "Ordens de serviço pendentes",
+      "name": "OS com itens pendentes",
       "id": "shape_10007",
       "x": 417,
       "y": -33
     },
     {
-      "info": "Uma peça ou insumo necessário foi incluído na OS e não há quantidade disponível."
+      "info": "Uma peça ou insumo necessário foi incluído na OS sem saldo para a quantidade total. O Item do Serviço inteiro fica PENDENTE, sem reserva parcial, e o ItemEstoque mantém uma pendência que o referencia por UUID. Só após a aprovação do orçamento o estoquista pode gerar um Pedido de Compra integral para esse item; o pedido representa a compra efetiva. O recebimento integral atualiza o estoque e a reserva na mesma transação. A rejeição do orçamento ocorre antes da geração de Pedidos de Compra."
     },
     {
       "version": "3.2.1"

@@ -203,7 +203,7 @@
     {
       "type": "domainStory:textAnnotation",
       "name": "",
-      "text": "A quantidade reservada deixa de estar disponível para outras ordens. O uso e a baixa são registrados durante a execução.",
+      "text": "Na inclusão do item na OS, a reserva ocorre imediatamente se houver saldo para toda a quantidade necessária; se faltar qualquer quantidade, o Item do Serviço inteiro fica pendente, sem reserva parcial. A quantidade reservada deixa de estar disponível para outras ordens. O uso e a baixa são registrados durante a execução.",
       "id": "shape_10007",
       "x": 321,
       "y": 573,
@@ -212,7 +212,7 @@
       "number": 66.76136363636363
     },
     {
-      "info": "Durante o diagnóstico, o mecânico identifica peças e insumos disponíveis para a OS."
+      "info": "Durante o diagnóstico, o mecânico identifica as peças e os insumos necessários. Ao incluí-los na OS, o sistema reserva imediatamente toda a quantidade se houver saldo suficiente; caso contrário, o Item do Serviço inteiro fica pendente. Antes da OS entrar em Aguardando aprovação, itens reservados ou pendentes podem ser cancelados."
     },
     {
       "version": "3.2.1"

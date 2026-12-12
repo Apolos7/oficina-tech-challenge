@@ -20,15 +20,15 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Serviço solicitado** | Serviço inicialmente relatado pelo cliente ou incluído antes do diagnóstico. | Serviço executado. |
 | **Serviço** | Atividade oferecida pela oficina e cadastrada no catálogo para compor o orçamento. Não é definido como agregado. | Peça, insumo. |
 | **Serviço da OS** | Serviço incluído em uma ordem, com os dados e preço aplicados ao atendimento; pertence ao agregado Ordem de Serviço. | Cadastro do serviço. |
-| **Item do serviço** | Peça ou insumo necessário a um serviço da OS, identificado pelo item de estoque, quantidade e estado no atendimento. | Item de estoque. |
-| **Item do serviço cancelado** | Item previsto que permanece na OS para registrar que não será utilizado após a rejeição do orçamento. A exclusão por erro só é permitida para item previsto antes da aprovação do orçamento. | Item excluído por erro de cadastro. |
+| **Item do serviço** | Peça ou insumo necessário a um serviço da OS, com identificador UUID próprio, referência ao item de estoque, quantidade e estado no atendimento. Na inclusão fica reservado se houver saldo para a quantidade total ou pendente se não houver; nunca há reserva parcial. | Item de estoque. |
+| **Item do serviço cancelado** | Item reservado ou pendente que permanece na OS para rastreio. Pode ser cancelado pelo usuário antes de a OS entrar em Aguardando aprovação, ou pelo sistema quando o orçamento é rejeitado. Uma reserva cancelada retorna ao saldo livre; uma pendência cancelada deixa de ser atendida pela OS. | Item excluído por erro de cadastro. |
 | **Peça** | Item físico de estoque que pode compor e ser consumido na execução de uma OS. | Serviço. |
 | **Insumo** | Material consumível necessário para executar um serviço. Segue as mesmas regras de disponibilidade e reserva de uma peça. | Serviço. |
-| **Estoque** | Controle das quantidades disponíveis, reservadas, pendentes e utilizadas de peças e insumos. | Catálogo. |
-| **Reserva de estoque** | Bloqueio de uma quantidade disponível para uma OS específica; ela deixa de estar disponível para outras OS. | Baixa, consumo. |
-| **Pendência de estoque** | Registro de item necessário para uma OS que não possui quantidade disponível. | Reserva. |
-| **Pedido de compra** | Solicitação de reposição gerada pelo estoquista para atender itens pendentes. | Recebimento. |
-| **Recebimento de itens** | Entrada de peças ou insumos no estoque, que pode atualizar pendências de OS. | Reserva, uso. |
+| **Estoque** | Controle das quantidades disponíveis, reservadas, pendentes e utilizadas de peças e insumos. Cada Item de Estoque permite consultar suas pendências. | Catálogo. |
+| **Reserva de estoque** | Destinação imediata de uma quantidade disponível para um Item do Serviço; ela deixa de estar disponível para outras OS. | Baixa, consumo. |
+| **Pendência de estoque** | Registro persistente de um Item do Serviço que não pôde ser reservado na inclusão por falta de saldo. É associado ao Item de Estoque e identificado pelo UUID do Item do Serviço. | Reserva. |
+| **Pedido de compra** | Entidade com UUID próprio, gerada pelo estoquista somente após a aprovação do orçamento da OS de origem. Formaliza a compra efetiva para atender integralmente um único Item do Serviço pendente. Não passa por aprovação própria, não é rejeitado ou expirado e não tem recebimento parcial. | Solicitação de compra, aprovação. |
+| **Recebimento de itens** | Registro pelo estoquista do recebimento integral de um Pedido de Compra. Atualiza o saldo e reserva a quantidade para o Item do Serviço de origem na mesma transação. | Aprovação de compra, reserva parcial. |
 | **Orçamento** | Composição de serviços, peças e insumos de uma OS em um momento específico, com o respectivo valor. | Cobrança, pagamento. |
 | **Aprovação do orçamento** | Decisão explícita do cliente que permite a execução da OS conforme o orçamento aprovado. | Priorização. |
 | **Rejeição do orçamento** | Decisão do cliente que impede a execução do orçamento rejeitado. | Cancelamento da OS. |
@@ -54,7 +54,7 @@ Os nomes abaixo representam os seis status exigidos para o fluxo principal. As t
 
 Fluxo mínimo: `Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue`.
 
-O fluxo associa a execução à aprovação do orçamento e a entrega à finalização, ao número da OS e à identificação do cliente. A rejeição do orçamento finaliza a OS e cancela seus itens previstos, preservando-os para rastreio. O Event Storming também registra **em análise** quando surgem reparos adicionais; sua relação com os seis status exigidos e as transições de retorno aguardam definição.
+O fluxo associa a execução à aprovação do orçamento e a entrega à finalização, ao número da OS e à identificação do cliente. A OS pode iniciar execução mesmo com itens pendentes, mas cada Serviço da OS que dependa deles fica impedido de executar até que os itens sejam reservados. A rejeição do orçamento finaliza a OS e cancela seus itens reservados ou pendentes, preservando-os para rastreio; as reservas voltam ao estoque livre. O Event Storming também registra **em análise** quando surgem reparos adicionais; sua relação com os seis status exigidos e as transições de retorno aguardam definição.
 
 ## Atores e responsabilidades
 
@@ -74,9 +74,11 @@ O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregado
 - **CPF/CNPJ** e **placa** são buscados nas respectivas bases antes da validação. Se não forem encontrados, CPF/CNPJ passa pela validação de Módulo 11 e placa pela validação de formato; valores inválidos impedem o cadastro.
 - **Contato do cliente:** e-mail é obrigatório e telefone é opcional. Quando informado, o telefone deve conter exatamente 11 dígitos, sem pontuação.
 - Um cliente pode ter vários veículos; cada veículo pertence a um único cliente. Cada OS possui exatamente um cliente e um veículo vinculado a ele; o **número da OS** é único em formato UUID e gerado no recebimento.
-- Peças e insumos previstos na OS só podem ser reservados após a aprovação do orçamento e depois utilizados.
-- A rejeição do orçamento finaliza a OS e cancela seus itens previstos, sem reserva de estoque nesse fluxo.
-- Um item indisponível é uma **pendência de estoque**, nunca uma reserva.
+- A inclusão de uma peça ou insumo na OS tenta reservar imediatamente toda a quantidade necessária; se o saldo não cobrir a quantidade total, nada é reservado e o Item do Serviço fica **pendente**.
+- Antes de a OS entrar em **Aguardando aprovação**, o usuário pode cancelar um Item do Serviço reservado ou pendente. O cancelamento libera a quantidade reservada ou remove a referência da pendência no Item de Estoque. A composição comercial do orçamento fica congelada ao entrar nesse status: o usuário não pode incluir, alterar nem cancelar individualmente seus itens durante a avaliação ou após a aprovação. A rejeição cancela os itens ativos como parte do encerramento da OS; o recebimento de um Pedido de Compra aprovado ainda pode mudar `PENDENTE` para `RESERVADO`.
+- Depois da aprovação do orçamento, o estoquista pode gerar um Pedido de Compra para cada Item do Serviço pendente. O recebimento integral destina a quantidade à OS de origem na mesma transação.
+- Um item indisponível é uma **pendência de estoque**, nunca uma reserva. A OS pode iniciar execução com pendências, mas o Serviço da OS que depende de um item pendente não pode ser executado.
+- A rejeição do orçamento finaliza a OS e cancela seus itens reservados ou pendentes. Quantidades já reservadas voltam ao saldo livre. Não há Pedido de Compra associado a uma OS rejeitada, pois pedidos só podem ser gerados após a aprovação do orçamento.
 - O **orçamento** espelha os serviços, peças e insumos existentes quando ele é gerado.
 - Um **reparo adicional** referencia um Serviço do catálogo e mantém descrição, valor proposto e decisão próprios. Seu valor não compõe nem altera o orçamento original da OS. Somente após autorização pode ser executado e cobrado; os efeitos sobre os status da OS e as peças necessárias precisam ser detalhados.
 - O **histórico da OS** é consultado a partir de dados transacionais e logs da aplicação e não substitui o status atual; seus detalhes ainda precisam ser definidos.
@@ -85,7 +87,6 @@ O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregado
 
 Consulte [Pontos em aberto](../pontos-abertos.md) para a lista consolidada e os documentos relacionados.
 
-- Definir o tratamento do item e da OS se o orçamento for aprovado sem estoque suficiente para reserva e como atender pendências após reposição.
 - Detalhar os fatos disponíveis no histórico e sua consulta a partir dos dados transacionais e logs.
 
 ## Eventos de domínio
@@ -98,6 +99,8 @@ Eventos devem ser nomeados no passado, pois representam fatos já ocorridos. Os 
 - `OrdemDeServicoRegistradaEmDiagnostico`
 - `PecasEInsumosReservados`
 - `PendenciaDeEstoqueRegistrada`
+- `PedidoDeCompraGerado`
+- `PedidoDeCompraRecebido`
 - `OrcamentoGerado`
 - `OrcamentoAprovado`
 - `OrcamentoRejeitado`
