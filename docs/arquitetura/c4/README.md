@@ -28,7 +28,7 @@ As setas **Invoca**, **Aciona** e **Lê e grava** indicam interações. **Implem
 
 [Editar fonte Mermaid](componentes.mmd)
 
-O agregado Cliente controla seus veículos. A Ordem de Serviço referencia cliente, veículo e itens de estoque por identificadores. Item de Estoque controla seu saldo e suas reservas. A estratégia de coordenação e consistência entre OS e estoque está em discussão no documento de pontos em aberto.
+O agregado Cliente controla seus veículos. A Ordem de Serviço referencia cliente, veículo e itens de estoque por identificadores. Item de Estoque controla seu saldo, reservas, pendências e Pedidos de Compra, que só podem ser gerados após a aprovação do orçamento de origem. A aplicação coordena as alterações de OS e estoque na mesma transação; cada agregado protege seu próprio estado. Os critérios de implementação para concorrência e prevenção de pedidos duplicados estão no [mapeamento de refatoração do fluxo de estoque](../../implementacao/mapeamento-refatoracao-estoque.md).
 
 ## Fontes e atualização
 

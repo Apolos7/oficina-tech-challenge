@@ -151,7 +151,7 @@
     {
       "type": "domainStory:textAnnotation",
       "name": "",
-      "text": "O orçamento rejeitado não autoriza a execução.",
+      "text": "O orçamento rejeitado não autoriza a execução. A OS é finalizada; itens reservados ou pendentes são cancelados, reservas retornam ao saldo livre e pendências são removidas. Como Pedidos de Compra só podem ser gerados após a aprovação, a OS rejeitada não tem pedido de compra.",
       "id": "shape_10005",
       "x": 245,
       "y": -31,

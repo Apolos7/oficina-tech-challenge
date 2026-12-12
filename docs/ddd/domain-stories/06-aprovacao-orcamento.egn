@@ -235,7 +235,7 @@
       "y": 447
     },
     {
-      "info": ""
+      "info": "Ao entrar em Aguardando aprovação, a composição comercial do orçamento fica congelada: o usuário não pode incluir, alterar nem cancelar individualmente seus itens. A rejeição encerra a OS e cancela os itens ativos; após aprovação, o recebimento de um Pedido de Compra pode mudar um item PENDENTE para RESERVADO."
     },
     {
       "version": "3.2.1"
