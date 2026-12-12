@@ -1,0 +1,27 @@
+---
+config:
+  c4:
+    diagramMarginX: 20
+    diagramMarginY: 10
+    c4ShapeMargin: 46
+    width: 146
+---
+C4Context
+    title Gestão da Oficina · contexto do sistema
+
+    Person(atendente, "Atendente", "Identifica clientes e veículos.")
+    System(oficina, "Gestão da Oficina", "Acompanha o atendimento do veículo do recebimento à entrega.")
+    Person_Ext(cliente, "Cliente", "Decide sobre orçamentos e reparos adicionais.")
+    Person(mecanico, "Mecânico", "Executa os serviços autorizados.")
+    Person(estoquista, "Estoquista", "Controla peças e insumos.")
+
+    Rel(atendente, oficina, "Abre a OS")
+    Rel(cliente, oficina, "Consulta e decide")
+    Rel(mecanico, oficina, "Registra diagnóstico")
+    Rel(estoquista, oficina, "Registra reposições")
+
+    UpdateRelStyle(atendente, oficina, $offsetX="-29", $offsetY="-20")
+    UpdateRelStyle(cliente, oficina, $offsetX="-54", $offsetY="-22")
+    UpdateRelStyle(mecanico, oficina, $offsetX="-100", $offsetY="-36")
+    UpdateRelStyle(estoquista, oficina, $offsetX="7", $offsetY="-12")
+    UpdateLayoutConfig($c4ShapeInRow="3")
