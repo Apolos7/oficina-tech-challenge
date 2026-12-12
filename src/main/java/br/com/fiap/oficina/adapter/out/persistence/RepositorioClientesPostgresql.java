@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 public final class RepositorioClientesPostgresql implements RepositorioClientes {
     private final JdbcTemplate jdbc;
@@ -21,6 +22,22 @@ public final class RepositorioClientesPostgresql implements RepositorioClientes 
                 (rs, numero) -> new DadosCliente(rs.getObject("id", UUID.class), rs.getString("nome"),
                         rs.getString("documento"), rs.getString("email"), rs.getString("telefone")), documento)
                 .stream().findFirst();
+    }
+
+    @Override
+    public Optional<Cliente> buscarPorId(UUID id) {
+        return jdbc.query("SELECT id, nome, documento, email, telefone FROM cliente WHERE id = ?",
+                (rs, numero) -> new DadosCliente(rs.getObject("id", UUID.class), rs.getString("nome"),
+                        rs.getString("documento"), rs.getString("email"), rs.getString("telefone")), id)
+                .stream().findFirst().map(dados -> {
+                    List<Cliente.DadosVeiculo> veiculos = jdbc.query(
+                            "SELECT id, placa, marca, modelo, ano FROM veiculo WHERE cliente_id = ?",
+                            (rs, numero) -> new Cliente.DadosVeiculo(rs.getObject("id", UUID.class),
+                                    rs.getString("placa"), rs.getString("marca"), rs.getString("modelo"),
+                                    rs.getInt("ano")), id);
+                    return Cliente.reconstituir(dados.id(), dados.nome(), dados.documento(), dados.email(),
+                            dados.telefone(), veiculos);
+                });
     }
 
     @Override

@@ -81,7 +81,7 @@ class ReparoAdicionalTest {
     }
 
     private OrdemDeServico criarOrdem() {
-        Cliente cliente = new Cliente("Ana", "52998224725");
+        Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", null);
         Veiculo veiculo = cliente.incluirVeiculo("ABC1234", "Marca", "Modelo", 2020);
         return OrdemDeServico.receber(cliente, veiculo.id());
     }

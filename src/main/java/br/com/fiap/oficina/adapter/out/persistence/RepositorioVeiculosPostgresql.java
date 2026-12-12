@@ -1,0 +1,41 @@
+package br.com.fiap.oficina.adapter.out.persistence;
+
+import br.com.fiap.oficina.application.port.out.RepositorioVeiculos;
+import br.com.fiap.oficina.application.veiculo.ClienteNaoEncontradoException;
+import br.com.fiap.oficina.application.veiculo.DadosVeiculo;
+import br.com.fiap.oficina.domain.Veiculo;
+import br.com.fiap.oficina.domain.Cliente;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import java.sql.SQLException;
+import java.util.Optional;
+import java.util.UUID;
+
+public final class RepositorioVeiculosPostgresql implements RepositorioVeiculos {
+    private final JdbcTemplate jdbc;
+
+    public RepositorioVeiculosPostgresql(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public Optional<DadosVeiculo> buscarPorPlaca(String placa) {
+        return jdbc.query("SELECT id, cliente_id, placa, marca, modelo, ano FROM veiculo WHERE placa = ?",
+                (rs, numero) -> new DadosVeiculo(rs.getObject("id", UUID.class),
+                        rs.getObject("cliente_id", UUID.class), rs.getString("placa"), rs.getString("marca"),
+                        rs.getString("modelo"), rs.getInt("ano")), placa).stream().findFirst();
+    }
+
+    public boolean inserir(Cliente.InclusaoVeiculo inclusao) {
+        Veiculo veiculo = inclusao.veiculo();
+        try {
+            return jdbc.update("INSERT INTO veiculo (id, cliente_id, placa, marca, modelo, ano) VALUES (?, ?, ?, ?, ?, ?) "
+                            + "ON CONFLICT (placa) DO NOTHING", veiculo.id(), inclusao.clienteId(), veiculo.placa(),
+                    veiculo.marca(), veiculo.modelo(), veiculo.ano()) == 1;
+        } catch (DataIntegrityViolationException exception) {
+            if (exception.getMostSpecificCause() instanceof SQLException sql && "23503".equals(sql.getSQLState())) {
+                throw new ClienteNaoEncontradoException();
+            }
+            throw exception;
+        }
+    }
+}
