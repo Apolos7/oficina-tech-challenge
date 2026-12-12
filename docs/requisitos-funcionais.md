@@ -38,6 +38,8 @@ O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com
 ### 3.3 Gestão de catálogo e estoque
 
 - **RF-09 — Manter serviços:** o sistema deve permitir cadastrar, consultar, atualizar e excluir serviços do catálogo, incluindo as informações necessárias para compor o orçamento. Alterações ou exclusões no catálogo não devem modificar serviços e orçamentos já registrados em uma OS.
+
+Cada serviço é identificado por UUID. Não há regra de unicidade para descrição ou preço; descrições repetidas podem coexistir no catálogo.
 - **RF-10 — Manter peças e insumos:** o sistema deve permitir cadastrar, consultar, atualizar e excluir peças e insumos, mantendo sua identificação, descrição, tipo e saldo disponível. A exclusão deve ser recusada quando houver vínculos a preservar, como reserva ou uso em uma OS; não há desativação desses itens.
 - **RF-11 — Consultar disponibilidade:** o mecânico deve poder consultar a lista de peças e insumos disponíveis ao incluí-los em uma OS.
 - **RF-12 — Reservar estoque:** somente após a aprovação do orçamento, o sistema deve tentar reservar as quantidades necessárias de peças e insumos para cada serviço da OS. Uma reserva não pode exceder o saldo disponível; quando realizada, reduz esse saldo e registra o item do serviço como reservado.

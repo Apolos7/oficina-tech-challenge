@@ -10,8 +10,16 @@ public final class Servico {
     private BigDecimal preco;
 
     public Servico(String descricao, BigDecimal preco) {
-        this.id = UUID.randomUUID();
+        this(UUID.randomUUID(), descricao, preco);
+    }
+
+    private Servico(UUID id, String descricao, BigDecimal preco) {
+        this.id = Objects.requireNonNull(id, "Identificador é obrigatório");
         atualizar(descricao, preco);
+    }
+
+    public static Servico restaurar(UUID id, String descricao, BigDecimal preco) {
+        return new Servico(id, descricao, preco);
     }
 
     public UUID id() { return id; }
