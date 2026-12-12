@@ -123,13 +123,13 @@ Na raiz do projeto, execute:
 ./mvnw test
 ```
 
-Para testar a conexão e as migrations contra o PostgreSQL local, com o Compose iniciado e as variáveis de `infra/local/.local` carregadas no terminal:
+Para executar também os testes de integração:
 
 ```bash
 ./mvnw verify -Pintegration
 ```
 
-Os testes criam e removem esquemas temporários no banco configurado por `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD`; o usuário precisa ter permissão para criar e remover esquemas. Use um banco de testes, não um ambiente de produção. A execução falha se o banco não estiver disponível. Além da inicialização, os testes verificam migrations fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
+Os testes usam H2 em memória, incluindo os testes de integração e de migrations. Não é necessário iniciar o PostgreSQL nem carregar `DATABASE_URL`, `DATABASE_USERNAME` ou `DATABASE_PASSWORD` para executá-los. O PostgreSQL continua sendo o banco da aplicação; H2 é usado apenas no escopo de testes. Os testes de migrations verificam execução fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
 ## Documentação da API
 

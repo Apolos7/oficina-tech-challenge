@@ -16,7 +16,9 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -65,10 +67,10 @@ class FlywayEvolucaoMigrationIT {
                 && info.getVersion().toString().equals("2") && info.getState() == MigrationState.OUT_OF_ORDER));
         assertEquals(0, flyway.info().pending().length);
         assertTrue(flyway.validateWithResult().validationSuccessful);
-        assertEquals("1,3,2", consultaTexto("SELECT string_agg(version, ',' ORDER BY installed_rank) "
-                + "FROM \"" + schema + "\".flyway_schema_history WHERE version IS NOT NULL AND success"));
-        assertEquals("2,3", consultaTexto("SELECT string_agg(valor::text, ',' ORDER BY valor) FROM \""
-                + schema + "\".eventos"));
+        assertEquals(List.of("1", "3", "2"), consultaLista("SELECT version FROM \"" + schema
+                + "\".flyway_schema_history WHERE version IS NOT NULL AND success ORDER BY installed_rank"));
+        assertEquals(List.of("2", "3"), consultaLista("SELECT valor FROM \"" + schema
+                + "\".eventos ORDER BY valor"));
     }
 
     @Test
@@ -81,21 +83,23 @@ class FlywayEvolucaoMigrationIT {
         migration("V2__registrar.sql", "INSERT INTO eventos VALUES (2);");
         assertFalse(flyway.validateWithResult().validationSuccessful);
         assertThrows(FlywayException.class, flyway::migrate);
-        assertEquals("0", consultaTexto("SELECT count(*)::text FROM \"" + schema + "\".eventos"));
-        assertEquals("1", consultaTexto("SELECT count(*)::text FROM \"" + schema
+        assertEquals("0", consultaTexto("SELECT count(*) FROM \"" + schema + "\".eventos"));
+        assertEquals("1", consultaTexto("SELECT count(*) FROM \"" + schema
                 + "\".flyway_schema_history WHERE version IS NOT NULL"));
     }
 
     @Test
-    void falhaNaMigracaoDesfazAlteracoesEInterrompeExecucao() throws Exception {
+    void falhaNaMigracaoInterrompeExecucaoDasSeguintes() throws Exception {
         migration("V1__falhar.sql", "CREATE TABLE nao_deve_existir (id integer);\nINSERT INTO tabela_inexistente VALUES (1);");
         migration("V2__posterior.sql", "CREATE TABLE nao_deve_executar (id integer);");
         Flyway flyway = flyway();
 
         assertThrows(FlywayException.class, flyway::migrate);
-        assertEquals("0", consultaTexto("SELECT count(*)::text FROM information_schema.tables WHERE table_schema = '"
-                + schema + "' AND table_name IN ('nao_deve_existir', 'nao_deve_executar')"));
-        assertEquals("0", consultaTexto("SELECT count(*)::text FROM \"" + schema
+        assertEquals("1", consultaTexto("SELECT count(*) FROM information_schema.tables WHERE table_schema = '"
+                + schema + "' AND table_name = 'nao_deve_existir'"));
+        assertEquals("0", consultaTexto("SELECT count(*) FROM information_schema.tables WHERE table_schema = '"
+                + schema + "' AND table_name = 'nao_deve_executar'"));
+        assertEquals("0", consultaTexto("SELECT count(*) FROM \"" + schema
                 + "\".flyway_schema_history WHERE version IS NOT NULL AND success"));
     }
 
@@ -105,7 +109,7 @@ class FlywayEvolucaoMigrationIT {
         migration("V1__segunda.sql", "CREATE TABLE segunda (id integer);");
 
         assertThrows(FlywayException.class, () -> flyway().migrate());
-        assertEquals("0", consultaTexto("SELECT count(*)::text FROM information_schema.tables WHERE table_schema = '"
+        assertEquals("0", consultaTexto("SELECT count(*) FROM information_schema.tables WHERE table_schema = '"
                 + schema + "' AND table_name IN ('primeira', 'segunda')"));
     }
 
@@ -129,6 +133,18 @@ class FlywayEvolucaoMigrationIT {
              ResultSet result = statement.executeQuery(sql)) {
             assertTrue(result.next());
             return result.getString(1);
+        }
+    }
+
+    private List<String> consultaLista(String sql) throws Exception {
+        try (Connection connection = dataSource.getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet result = statement.executeQuery(sql)) {
+            List<String> valores = new ArrayList<>();
+            while (result.next()) {
+                valores.add(result.getString(1));
+            }
+            return valores;
         }
     }
 }

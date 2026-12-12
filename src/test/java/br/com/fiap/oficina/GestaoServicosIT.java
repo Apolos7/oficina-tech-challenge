@@ -3,7 +3,6 @@ package br.com.fiap.oficina;
 import br.com.fiap.oficina.application.port.in.GestaoServicos;
 import br.com.fiap.oficina.application.servico.DadosServico;
 import br.com.fiap.oficina.application.servico.ServicoNaoEncontradoException;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -11,8 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -22,36 +19,25 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class GestaoServicosIT {
-    private static final String SCHEMA = "it_" + UUID.randomUUID().toString().replace("-", "");
-
     @Autowired
     private GestaoServicos gestao;
 
     @Autowired
     private JdbcTemplate jdbc;
 
-    @DynamicPropertySource
-    static void configuraEsquema(DynamicPropertyRegistry properties) {
-        properties.add("spring.flyway.schemas", () -> SCHEMA);
-        properties.add("spring.flyway.default-schema", () -> SCHEMA);
-        properties.add("spring.datasource.hikari.schema", () -> SCHEMA);
-    }
-
     @BeforeEach
     void limpaServicos() {
         jdbc.update("DELETE FROM servico");
-    }
-
-    @AfterAll
-    void removeEsquema() {
-        jdbc.execute("DROP SCHEMA IF EXISTS \"" + SCHEMA + "\" CASCADE");
     }
 
     @Test
     void executaCrudPersistindoIdDescricaoEPreco() {
         DadosServico criado = gestao.cadastrar("Alinhamento", new BigDecimal("120.00"));
 
-        assertEquals(criado, gestao.consultar(criado.id()).orElseThrow());
+        DadosServico consultado = gestao.consultar(criado.id()).orElseThrow();
+        assertEquals(criado.id(), consultado.id());
+        assertEquals(criado.descricao(), consultado.descricao());
+        assertEquals(0, criado.preco().compareTo(consultado.preco()));
         assertEquals(1, gestao.listar().size());
 
         DadosServico atualizado = gestao.atualizar(criado.id(), "Alinhamento 3D", new BigDecimal("180.50"));
@@ -59,7 +45,10 @@ class GestaoServicosIT {
         assertEquals(criado.id(), atualizado.id());
         assertEquals("Alinhamento 3D", atualizado.descricao());
         assertEquals(new BigDecimal("180.50"), atualizado.preco());
-        assertEquals(atualizado, gestao.consultar(criado.id()).orElseThrow());
+        DadosServico consultadoAtualizado = gestao.consultar(criado.id()).orElseThrow();
+        assertEquals(atualizado.id(), consultadoAtualizado.id());
+        assertEquals(atualizado.descricao(), consultadoAtualizado.descricao());
+        assertEquals(0, atualizado.preco().compareTo(consultadoAtualizado.preco()));
 
         gestao.excluir(criado.id());
 
@@ -75,8 +64,14 @@ class GestaoServicosIT {
 
         assertNotEquals(primeiro.id(), segundo.id());
         assertEquals(2, gestao.listar().size());
-        assertEquals(primeiro, gestao.consultar(primeiro.id()).orElseThrow());
-        assertEquals(segundo, gestao.consultar(segundo.id()).orElseThrow());
+        DadosServico primeiroConsultado = gestao.consultar(primeiro.id()).orElseThrow();
+        assertEquals(primeiro.id(), primeiroConsultado.id());
+        assertEquals(primeiro.descricao(), primeiroConsultado.descricao());
+        assertEquals(0, primeiro.preco().compareTo(primeiroConsultado.preco()));
+        DadosServico segundoConsultado = gestao.consultar(segundo.id()).orElseThrow();
+        assertEquals(segundo.id(), segundoConsultado.id());
+        assertEquals(segundo.descricao(), segundoConsultado.descricao());
+        assertEquals(0, segundo.preco().compareTo(segundoConsultado.preco()));
     }
 
     @Test
