@@ -119,19 +119,21 @@ docker run --rm --network host -e DATABASE_URL -e DATABASE_USERNAME -e DATABASE_
 
 ## Instruções para execução dos testes
 
-Na raiz do projeto, execute:
+Os testes unitários usam o sufixo `Test`; os testes de integração usam `IT`. Eles podem permanecer nos pacotes atuais em `src/test/java`.
+
+Execute somente os testes unitários com:
 
 ```bash
 ./mvnw test
 ```
 
-Para testar a conexão e as migrations contra o PostgreSQL local, com o Compose iniciado e as variáveis de `infra/local/.local` carregadas no terminal:
+Para executar os testes unitários e de integração:
 
 ```bash
-./mvnw verify -Pintegration
+./mvnw verify
 ```
 
-Os testes criam e removem esquemas temporários no banco configurado por `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD`; o usuário precisa ter permissão para criar e remover esquemas. Use um banco de testes, não um ambiente de produção. A execução falha se o banco não estiver disponível. Além da inicialização, os testes verificam migrations fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
+O Surefire executa classes `*Test.java` durante a fase `test`. O Failsafe executa classes `*IT.java` durante `integration-test` e verifica os resultados em `verify`. Os testes de integração precisam de PostgreSQL disponível e usam `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD`; carregue os valores de `infra/local/.local` após iniciar o Compose. Use um banco de testes, com permissão para criar e remover esquemas. A execução falha se o banco não estiver disponível. Além da conexão e das migrations, os testes verificam migrations fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
 ## Documentação da API
 
