@@ -72,8 +72,8 @@ O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com
 - **RF-30 — Priorizar OS aprovada:** o atendente deve poder priorizar ordens de serviço com orçamento aprovado, consultando a lista de OS aprovadas e os critérios de priorização definidos pela oficina.
 - **RF-31 — Iniciar execução:** o sistema deve permitir iniciar a execução de uma OS aprovada e atribuir o status **Em execução**.
 - **RF-32 — Registrar execução:** o mecânico deve poder registrar a execução dos serviços previstos na OS.
-- **RF-33 — Propor reparos adicionais:** o mecânico deve poder registrar na OS uma necessidade de reparo adicional, com descrição, valor proposto e decisão inicialmente pendente.
-- **RF-34 — Registrar decisão sobre reparos adicionais:** o sistema deve registrar a autorização ou recusa do cliente para cada reparo adicional. Reparos pendentes ou recusados não podem ser executados nem cobrados. Os efeitos da decisão sobre o orçamento, o status da OS e as peças necessárias permanecem em aberto.
+- **RF-33 — Propor reparos adicionais:** o mecânico deve poder registrar na OS uma necessidade de reparo adicional vinculada a um Serviço do catálogo, com descrição, valor proposto e decisão inicialmente pendente. O valor proposto pertence ao reparo e não compõe nem altera o orçamento original da OS.
+- **RF-34 — Registrar decisão sobre reparos adicionais:** o sistema deve registrar a autorização ou recusa do cliente para cada reparo adicional. Reparos pendentes ou recusados não podem ser executados nem cobrados. Os efeitos da decisão sobre o status da OS e as peças necessárias permanecem em aberto.
 
 ### 3.7 Finalização, entrega e acompanhamento
 
@@ -105,7 +105,7 @@ O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com
 - **RN-05:** peças e insumos só podem ser reservados após a aprovação do orçamento; itens sem saldo suficiente geram pendência persistente e a quantidade reservada deixa de estar disponível para outra OS.
 - **RN-06:** o orçamento deve refletir os serviços, peças e insumos registrados na OS no momento de sua geração.
 - **RN-07:** a execução depende de orçamento aprovado; a rejeição finaliza a OS e cancela os itens previstos, sem autorizar a execução.
-- **RN-08:** reparos adicionais pendentes ou recusados não podem ser executados nem cobrados; os efeitos da decisão sobre o orçamento, o status da OS e as peças necessárias ainda precisam ser definidos.
+- **RN-08:** reparos adicionais referenciam um Serviço do catálogo e mantêm valor proposto próprio, separado do orçamento original da OS. Reparos pendentes ou recusados não podem ser executados nem cobrados; os efeitos da decisão sobre o status da OS e as peças necessárias ainda precisam ser definidos.
 - **RN-09:** o consumo efetivo é registrado sem novo desconto no saldo disponível, já reduzido na reserva.
 - **RN-10:** a entrega do veículo somente pode ser registrada após a finalização da OS e mediante identificação do cliente e número da OS.
 - **RN-11:** o cadastro deve verificar duplicidade de CPF/CNPJ e placa nos dados existentes.
@@ -115,7 +115,7 @@ O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com
 
 - Detalhar os fatos disponíveis no histórico e sua consulta a partir dos dados transacionais e logs.
 - Confirmar se a priorização é obrigatória antes da execução de toda OS aprovada.
-- Definir os efeitos da autorização ou recusa de reparos adicionais sobre o orçamento, os status da OS e as peças necessárias, bem como a relação de **em análise** com os seis status.
+- Definir os efeitos da autorização ou recusa de reparos adicionais sobre os status da OS e as peças necessárias, bem como a relação de **em análise** com os seis status.
 - Identificar os demais vínculos que impedem a exclusão de clientes, veículos e itens de estoque.
 - Definir a política de atendimento das pendências de estoque após reposição e a estratégia de consistência das reservas concorrentes.
 - Validar a matriz completa de transições e as condições para avanço quando houver pendências de estoque.

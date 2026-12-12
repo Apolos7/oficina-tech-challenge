@@ -47,6 +47,7 @@ Ele controla:
 - identificação do cliente e do veículo atendido;
 - serviços solicitados ou executados, que existem somente dentro da OS;
 - itens de estoque demandados por cada serviço;
+- reparos adicionais propostos, suas decisões e seus estados de execução;
 - orçamento, aprovação ou rejeição;
 - status e histórico do atendimento.
 
@@ -70,19 +71,19 @@ ordem.adicionarItemAoServico(servicoDaOs, itemEstoqueId, quantidade)
 ordem.gerarOrcamento()
 ordem.registrarAprovacaoDoOrcamento()
 
-reparo = ordem.proporReparoAdicional(descricao, valorProposto)
+reparo = ordem.proporReparoAdicional(servicoId, descricao, valorProposto)
 ordem.executarReparo(reparo)  // rejeitado: decisão pendente
 ordem.autorizarReparo(reparo)
 ordem.executarReparo(reparo)  // permitido quanto à autorização
 ```
 
-Uma recusa também impede execução e cobrança. O exemplo não define o efeito da decisão sobre o orçamento ou o status da OS, nem dispensa outras condições necessárias para executar o reparo.
+Uma recusa também impede execução e cobrança. O reparo referencia um `Servico` do catálogo e mantém sua própria descrição, decisão e valor proposto; não é um `ServicoDaOS`. Seu valor não compõe nem altera o orçamento original da OS. O exemplo não define o efeito da decisão sobre o status da OS ou o tratamento das peças necessárias, nem dispensa outras condições para executar o reparo.
 
 #### Reparos adicionais
 
-Quando uma nova necessidade é identificada, a OS registra o reparo adicional com descrição, valor proposto e decisão pendente. A decisão do cliente é registrada como autorização ou recusa. Somente um reparo autorizado pode ser executado e cobrado.
+Quando uma nova necessidade é identificada, a OS registra um reparo adicional referenciando o `Servico` correspondente do catálogo, com descrição, valor proposto e decisão pendente. O valor proposto pertence ao reparo e permanece separado do orçamento originalmente gerado para a OS; autorizar o reparo não altera esse orçamento. A decisão do cliente é registrada como autorização ou recusa. Somente um reparo autorizado pode ser executado e cobrado.
 
-O efeito da autorização ou recusa sobre o orçamento, as transições de status da OS e o tratamento das peças necessárias ainda precisam ser detalhados.
+As transições de status da OS relacionadas à autorização ou recusa e o tratamento das peças necessárias ainda precisam ser detalhados.
 
 ### Item de Estoque
 
@@ -133,6 +134,11 @@ Ordem de Serviço
 │       ├── itemEstoqueId
 │       ├── quantidade
 │       └── status
+├── ReparoAdicional [0..N]
+│   ├── servicoId (catálogo)
+│   ├── descrição
+│   ├── valor proposto
+│   └── decisão e estado de execução
 ├── orçamento
 └── status e histórico
 

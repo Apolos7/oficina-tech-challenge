@@ -13,7 +13,7 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ### Reparos adicionais e status da OS
 
-- Definir como a autorização ou recusa de reparos adicionais afeta orçamento, peças e status; relacionar **em análise** aos seis status e às transições de retorno. Reparos não autorizados não podem ser executados nem cobrados.
+- Definir como a autorização ou recusa de reparos adicionais afeta as peças e os status da OS; relacionar **em análise** aos seis status e às transições de retorno. O valor proposto pertence ao reparo e não altera o orçamento original. Reparos não autorizados não podem ser executados nem cobrados.
 - Validar a matriz completa e suas condições de estoque; confirmar se a priorização é obrigatória antes de iniciar toda OS aprovada. A rejeição do orçamento já finaliza a OS e cancela os itens previstos.
 - Documentos: [modelo de domínio](ddd/modelo-de-dominio.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [requisitos funcionais — RF-30 a RF-34](requisitos-funcionais.md), [matriz de transições](matriz-transicoes-os.md), [RFC-001](rfc/RFC-001-arquitetura-hexagonal.md).
 
