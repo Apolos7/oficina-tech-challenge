@@ -121,7 +121,9 @@ docker run --rm --network host -e DATABASE_URL -e DATABASE_USERNAME -e DATABASE_
 
 ## Instruções para execução dos testes
 
-Na raiz do projeto, execute:
+Os testes unitários usam o sufixo `Test`; os testes de integração usam `IT`. Eles podem permanecer nos pacotes atuais em `src/test/java`.
+
+Execute somente os testes unitários com:
 
 ```bash
 ./mvnw test
@@ -130,8 +132,10 @@ Na raiz do projeto, execute:
 Para executar também os testes de integração:
 
 ```bash
-./mvnw verify -Pintegration
+./mvnw verify
 ```
+
+O Surefire executa classes `*Test.java` durante a fase `test`. O Failsafe executa classes `*IT.java` durante `integration-test` e verifica os resultados em `verify`.
 
 Os testes usam H2 em memória, incluindo os testes de integração e de migrations. Não é necessário iniciar o PostgreSQL nem carregar `DATABASE_URL`, `DATABASE_USERNAME` ou `DATABASE_PASSWORD` para executá-los. O PostgreSQL continua sendo o banco da aplicação; H2 é usado apenas no escopo de testes. Os testes de migrations verificam execução fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
