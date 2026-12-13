@@ -235,7 +235,7 @@
       "y": -33
     },
     {
-      "info": "Uma peça ou insumo necessário foi incluído na OS sem saldo para a quantidade total. O Item do Serviço inteiro fica PENDENTE, sem reserva parcial, e o ItemEstoque mantém uma pendência que o referencia por UUID. Só após a aprovação do orçamento o estoquista pode gerar um Pedido de Compra integral para esse item; o pedido representa a compra efetiva. O recebimento integral atualiza o estoque e a reserva na mesma transação. A rejeição do orçamento ocorre antes da geração de Pedidos de Compra."
+      "info": "Uma peça ou insumo necessário foi incluído na OS sem saldo para a quantidade total. O Item do Serviço inteiro fica PENDENTE, sem reserva parcial, e o ItemEstoque mantém uma pendência que o referencia por UUID. O estoquista só pode gerar um Pedido de Compra integral para esse item quando o Serviço da OS de origem estiver aprovado; o pedido representa a compra efetiva. Uma aprovação anterior da OS não autoriza comprar itens ligados a um adicional ainda pendente. O recebimento integral atualiza o estoque e a reserva na mesma transação. A rejeição do orçamento inicial finaliza a OS antes da geração de pedidos; a recusa de um adicional cancela somente esse serviço e seus itens."
     },
     {
       "version": "3.2.1"

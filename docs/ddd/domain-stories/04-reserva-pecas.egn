@@ -212,7 +212,7 @@
       "number": 66.76136363636363
     },
     {
-      "info": "Durante o diagnóstico, o mecânico identifica as peças e os insumos necessários. Ao incluí-los na OS, o sistema reserva imediatamente toda a quantidade se houver saldo suficiente; caso contrário, o Item do Serviço inteiro fica pendente. Antes da OS entrar em Aguardando aprovação, itens reservados ou pendentes podem ser cancelados."
+      "info": "Durante cada diagnóstico, o mecânico identifica peças e insumos necessários aos serviços solicitados ou adicionais. Ao incluí-los na OS, o sistema reserva imediatamente toda a quantidade se houver saldo suficiente; caso contrário, o Item do Serviço inteiro fica pendente. Antes de enviar o orçamento da rodada atual, o usuário pode cancelar itens ligados a serviços ainda não aprovados. Durante a avaliação, a composição enviada fica congelada."
     },
     {
       "version": "3.2.1"
