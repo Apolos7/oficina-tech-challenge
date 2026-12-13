@@ -71,7 +71,7 @@ Cada serviço é identificado por UUID. Não há regra de unicidade para descri�
 
 ### 3.6 Priorização e execução dos serviços
 
-- **RF-30 — Priorizar OS aprovada:** o atendente deve poder priorizar ordens de serviço com orçamento aprovado, consultando a lista de OS aprovadas e os critérios de priorização definidos pela oficina.
+- **RF-30 — Priorizar OS aprovada:** o sistema deve permitir que o atendente ordene manualmente e de forma opcional as OS aprovadas para execução, conforme decisões externas ao sistema. O sistema não calcula critérios nem pontuações de prioridade, e a ausência de priorização não impede o início da execução.
 - **RF-31 — Iniciar execução:** o sistema deve permitir iniciar a execução de uma OS aprovada e atribuir o status **Em execução**.
 - **RF-32 — Registrar execução:** o mecânico deve poder registrar a execução dos serviços autorizados na OS. Um Serviço da OS não pode ser executado enquanto houver Item do Serviço pendente entre seus componentes; os demais serviços da OS podem prosseguir.
 - **RF-33 — Registrar reparos adicionais:** durante o diagnóstico, depois que os serviços solicitados pelo cliente já foram registrados na OS recebida, o mecânico deve poder incluir cada necessidade descoberta como um `ServicoDaOS` adicional, vinculado a um Serviço do catálogo, com descrição e preço aplicado próprios. O serviço adicional começa com situação orçamentária `PENDENTE` e pode conter Itens do Serviço.
@@ -112,11 +112,11 @@ Cada serviço é identificado por UUID. Não há regra de unicidade para descri�
 - **RN-10:** a entrega do veículo somente pode ser registrada após a finalização da OS e mediante identificação do cliente e número da OS.
 - **RN-11:** o cadastro deve verificar duplicidade de CPF/CNPJ e placa nos dados existentes.
 - **RN-12:** na inclusão, o Item do Serviço fica `RESERVADO` se houver saldo para sua quantidade total ou `PENDENTE` se não houver; após o recebimento integral do Pedido de Compra, `PENDENTE → RESERVADO`; durante execução, `RESERVADO → UTILIZADO`. Durante cada diagnóstico, antes de enviar o orçamento daquela rodada, um item ligado a um serviço ainda não aprovado pode passar a `CANCELADO`; a reserva volta ao saldo livre ou a pendência é removida. Enquanto a composição enviada aguarda decisão, ela fica congelada. A recusa do orçamento inicial cancela os itens ainda ativos e finaliza a OS; a recusa de um adicional cancela somente esse serviço e seus itens.
+- **RN-13:** a priorização de OS aprovadas é manual e opcional. O atendente define a ordem conforme decisões externas ao sistema; o sistema não aplica critérios nem pontuação automática. A OS pode iniciar execução sem ter sido priorizada.
 
 ## 5. Pendências para validação
 
 - Detalhar os fatos disponíveis no histórico e sua consulta a partir dos dados transacionais e logs.
-- Confirmar se a priorização é obrigatória antes da execução de toda OS aprovada.
 - Identificar os demais vínculos que impedem a exclusão de clientes, veículos e itens de estoque.
 
 Os detalhes e documentos relacionados estão em [Pontos em aberto](pontos-abertos.md).

@@ -224,7 +224,7 @@ A proposta será considerada adequada se:
 
 ## Pendências de implementação
 
-- Validação completa da matriz de transições com o time e confirmação de que a priorização é obrigatória antes da execução;
+- Validação completa da matriz de transições com o time;
 - Estratégia de autorização dos diferentes perfis de usuário;
 - Definição de canal e integração externa para as notificações ao cliente previstas no fluxo;
 - Detalhamento dos fatos disponíveis e da consulta ao histórico da OS a partir dos dados transacionais e logs da aplicação.
