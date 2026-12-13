@@ -4,11 +4,6 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ## Domínio e fluxos
 
-### Validação da matriz de transições da OS
-
-- Validar com o time se a matriz cobre todas as transições permitidas e as condições que impedem transições incompatíveis.
-- Documentos: [requisitos funcionais — RF-42 a RF-44](requisitos-funcionais.md), [matriz de transições](matriz-transicoes-os.md).
-
 ### Identificação e vínculos
 
 - Identificar outros vínculos que devem impedir a exclusão de cliente, veículo, peça ou insumo, além daqueles já descritos no modelo.

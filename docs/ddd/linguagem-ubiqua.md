@@ -43,7 +43,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 
 ## Ciclo de vida da Ordem de Serviço
 
-Os nomes abaixo representam os seis status exigidos para o fluxo principal. As transições devem ocorrer por ações de negócio; a matriz completa ainda precisa ser validada.
+Os nomes abaixo representam os seis status exigidos para o fluxo principal. As transições devem ocorrer por ações de negócio, conforme as condições descritas na matriz de transições.
 
 | Status | Significado | Ação que o estabelece |
 | --- | --- | --- |

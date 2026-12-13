@@ -102,7 +102,7 @@ O domínio deve concentrar as regras relacionadas a:
 - Controle de estoque;
 - Validação de CPF, CNPJ e placa de veículo.
 
-O [modelo de domínio](../ddd/modelo-de-dominio.md) detalha os agregados Cliente, Ordem de Serviço e Item de Estoque. A [matriz de transições](../matriz-transicoes-os.md) documenta o fluxo principal e ainda requer validação completa.
+O [modelo de domínio](../ddd/modelo-de-dominio.md) detalha os agregados Cliente, Ordem de Serviço e Item de Estoque. A [matriz de transições](../matriz-transicoes-os.md) documenta o fluxo principal, o ciclo de reparos adicionais e as condições das transições.
 
 ### Camada de aplicação
 
@@ -224,7 +224,6 @@ A proposta será considerada adequada se:
 
 ## Pendências de implementação
 
-- Validação completa da matriz de transições com o time;
 - Estratégia de autorização dos diferentes perfis de usuário;
 - Definição de canal e integração externa para as notificações ao cliente previstas no fluxo;
 - Detalhamento dos fatos disponíveis e da consulta ao histórico da OS a partir dos dados transacionais e logs da aplicação.
