@@ -15,11 +15,6 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 - Definir a estratégia de persistência que preserve a integridade dos vínculos impeditivos de exclusão, inclusive diante de operações concorrentes.
 - Documentos: [requisitos funcionais — RF-01 a RF-10](requisitos-funcionais.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [modelo de domínio](ddd/modelo-de-dominio.md).
 
-### Histórico e auditoria
-
-- Detalhar quais fatos estarão disponíveis e como será feita sua consulta. Está definido que o histórico usará dados transacionais armazenados e logs da aplicação; alterações de status, decisões de orçamento e movimentações de estoque são possíveis conteúdos a detalhar.
-- Documentos: [modelo de domínio](ddd/modelo-de-dominio.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [requisitos funcionais — RF-41 e RF-45](requisitos-funcionais.md), [RFC-001](rfc/RFC-001-arquitetura-hexagonal.md).
-
 ## Integração e infraestrutura
 
 ### Autorização e notificações
