@@ -235,7 +235,7 @@
       "y": 447
     },
     {
-      "info": ""
+      "info": "Ao enviar o orçamento da rodada atual, a OS passa a Aguardando aprovação e sua composição fica congelada durante a decisão. Na aprovação inicial, todos os Serviços da OS ativos enviados passam a APROVADO. Depois de uma aprovação, o mecânico pode iniciar novo diagnóstico para incluir serviços adicionais; em ciclos posteriores, o cliente decide cada adicional individualmente. Recusar um adicional cancela somente esse serviço e seus itens e não finaliza a OS; resolvidas as decisões, a OS retorna a Em execução. A rejeição do orçamento inicial finaliza a OS e cancela os itens ativos. Pedido de Compra para item pendente só pode ser gerado quando o Serviço da OS de origem estiver aprovado; o recebimento integral pode mudar o item para RESERVADO."
     },
     {
       "version": "3.2.1"

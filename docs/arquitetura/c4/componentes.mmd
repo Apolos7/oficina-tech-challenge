@@ -1,0 +1,42 @@
+---
+config:
+  c4:
+    diagramMarginX: 12
+    diagramMarginY: 8
+    c4ShapeMargin: 40
+    width: 152
+---
+C4Component
+    title Back-end · componentes de negócio
+
+    ContainerDb(banco, "Banco da oficina", "PostgreSQL 19", "Dados da oficina")
+    Container_Boundary(backend, "Back-end da oficina") {
+        Component(persistencia, "Persistência", "Adaptador", "Converte operações de repositório em SQL.")
+        Component(portaSaida, "Portas de saída", "Java", "Definem contratos de repositório.")
+        Component(dominio, "Domínio da oficina", "Java", "Cliente, Ordem de Serviço e Item de Estoque.")
+        Component(rest, "Adaptador REST", "HTTP", "Traduz requisições e respostas.")
+        Component(portaEntrada, "Portas de entrada", "Java", "Definem operações da aplicação.")
+        Component(casos, "Casos de uso", "Java", "Coordenam as operações.")
+    }
+
+    Rel(rest, portaEntrada, "Invoca")
+    Rel(casos, portaEntrada, "Implementa")
+    Rel(casos, dominio, "Aciona os agregados")
+    Rel(casos, portaSaida, "Usa o contrato")
+    Rel(persistencia, portaSaida, "Implementa")
+    Rel(persistencia, banco, "Lê e grava dados")
+
+    UpdateElementStyle(dominio, $bgColor="#13567a", $fontColor="#ffffff", $borderColor="#124865")
+    UpdateElementStyle(banco, $bgColor="#13567a", $fontColor="#ffffff", $borderColor="#124865")
+    UpdateElementStyle(rest, $bgColor="#e1edf2", $fontColor="#183944", $borderColor="#557986")
+    UpdateElementStyle(casos, $bgColor="#e1edf2", $fontColor="#183944", $borderColor="#557986")
+    UpdateElementStyle(portaEntrada, $bgColor="#e1edf2", $fontColor="#183944", $borderColor="#557986")
+    UpdateElementStyle(portaSaida, $bgColor="#e1edf2", $fontColor="#183944", $borderColor="#557986")
+    UpdateElementStyle(persistencia, $bgColor="#e1edf2", $fontColor="#183944", $borderColor="#557986")
+    UpdateRelStyle(persistencia, portaSaida, $offsetX="-28", $offsetY="-25")
+    UpdateRelStyle(casos, dominio, $offsetX="-14", $offsetY="14")
+    UpdateRelStyle(casos, portaSaida, $offsetX="-89", $offsetY="-10")
+    UpdateRelStyle(persistencia, banco, $offsetX="10", $offsetY="-15")
+    UpdateRelStyle(rest, portaEntrada, $offsetX="-16", $offsetY="-23")
+    UpdateRelStyle(casos, portaEntrada, $offsetX="-35", $offsetY="-23")
+    UpdateLayoutConfig($c4ShapeInRow="3")

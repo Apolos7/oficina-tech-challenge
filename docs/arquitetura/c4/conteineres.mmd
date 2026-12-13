@@ -1,0 +1,24 @@
+---
+config:
+  c4:
+    diagramMarginX: 15
+    diagramMarginY: 10
+    c4ShapeMargin: 65
+    width: 165
+---
+C4Container
+    title Gestão da Oficina · contêineres
+
+    Person(usuarios, "Usuários da oficina", "Atendente, mecânico, estoquista e cliente.")
+
+    System_Boundary(oficina, "Gestão da Oficina") {
+        Container(backend, "Back-end da oficina", "Java 27 · Spring Boot 4.2", "Executa o monólito hexagonal.")
+        ContainerDb(banco, "Banco da oficina", "PostgreSQL 19", "Guarda os dados necessários para gerir a oficina.")
+    }
+
+    Rel(backend, banco, "Consulta e Salva<br/>os Dados", "JDBC")
+    Rel(usuarios, backend, "Utilizam a API", "HTTP")
+    UpdateRelStyle(usuarios, backend, $offsetX="20", $offsetY="-40")
+    UpdateElementStyle(backend, $bgColor="#13567a", $fontColor="#ffffff", $borderColor="#124865")
+    UpdateElementStyle(banco, $bgColor="#13567a", $fontColor="#ffffff", $borderColor="#124865")
+    UpdateRelStyle(backend, banco, $offsetX="-45", $offsetY="-34")

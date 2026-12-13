@@ -1,0 +1,59 @@
+# Mapeamento de refatoração — Ordem de Serviço e estoque
+
+## Propósito e base da análise
+
+Este documento mapeia o código que precisa acompanhar as definições atuais de Serviços da OS adicionais, orçamento por serviço, reserva imediata, pendências e Pedido de Compra. Não substitui o [modelo de domínio](../ddd/modelo-de-dominio.md), os [requisitos funcionais](../requisitos-funcionais.md), a [matriz de transições](../matriz-transicoes-os.md) nem o [registro de pontos em aberto](../pontos-abertos.md), e não fixa assinaturas de métodos ou estruturas de persistência.
+
+Análise de 12/12/2026 sobre `main`, commit `dfac99a`, e sobre as PRs de código abertas: [#63 — H2 em memória](https://github.com/Apolos7/oficina-tech-challenge/pull/63), [#62 — persistência do catálogo de Serviços](https://github.com/Apolos7/oficina-tech-challenge/pull/62) e [#59 — separação de testes](https://github.com/Apolos7/oficina-tech-challenge/pull/59). A [#65 — cadastro de veículos](https://github.com/Apolos7/oficina-tech-challenge/pull/65) foi incorporada à `main` nesse commit. A [#66](https://github.com/Apolos7/oficina-tech-challenge/pull/66) é a PR documental que contém este mapeamento; ela não altera código.
+
+## Fluxo que o código deve refletir
+
+1. Enquanto a OS está **Recebida**, o atendente registra os serviços solicitados pelo cliente. Eles não são adicionais. Quando o mecânico inicia o diagnóstico, os serviços descobertos a partir daí são incluídos como `ServicoDaOS` com indicador de adicional, referência ao Serviço do catálogo, descrição e preço aplicado próprios. Cada serviço pode possuir Itens do Serviço.
+2. Os Serviços da OS da composição inicial começam com situação orçamentária `PENDENTE`; os Itens do Serviço seguem seu ciclo de estoque próprio. Durante o diagnóstico, a inclusão de cada Item do Serviço coordena a OS e o Item de Estoque: reserva integral quando houver saldo para a quantidade total ou registra o item inteiro como pendente sem reduzir o saldo. Antes de enviar o orçamento daquela rodada, o usuário pode cancelar itens de serviços ainda não aprovados; a reserva é devolvida ou a pendência é removida.
+3. O mecânico envia o orçamento; a OS passa a **Aguardando aprovação** e a composição enviada fica congelada durante a decisão. A aprovação inicial marca todos os Serviços da OS ativos enviados como `APROVADO`. A rejeição inicial finaliza a OS e cancela seus serviços e itens ainda ativos, liberando reservas e removendo pendências.
+4. Se surgir nova necessidade durante **Em execução**, uma ação do mecânico retorna a OS para **Em diagnóstico**. Cada necessidade descoberta é outro `ServicoDaOS` adicional, inicialmente `PENDENTE`, com seus itens de estoque. Antes de enviar a composição atualizada, itens de serviços adicionais ainda não aprovados podem ser corrigidos; serviços e itens previamente aprovados permanecem imutáveis.
+5. Ao reenviar o orçamento, a OS volta a **Aguardando aprovação**. Em ciclos posteriores, o cliente decide cada Serviço da OS adicional individualmente. A aprovação muda sua situação para `APROVADO` e inclui seu valor no total aprovado atual. A recusa muda para `RECUSADO`, cancela somente esse serviço e seus itens e não finaliza a OS. Resolvidas as decisões dos adicionais, a OS retorna a **Em execução**.
+6. O total aprovado é calculado pela soma do valor total de cada Serviço da OS ativo em `APROVADO`, incluindo seus itens. O total pendente soma os serviços ativos em `PENDENTE`; `RECUSADO` é excluído. O domínio não mantém um total histórico inicial separado do total atual; a estratégia de auditoria da aplicação registra o histórico. Pagamento está fora do escopo.
+7. O estoquista só pode gerar um Pedido de Compra integral para um Item do Serviço pendente se o `ServicoDaOS` de origem estiver aprovado. Uma aprovação anterior da OS não autoriza a compra de itens ligados a um adicional ainda pendente. A recusa de um adicional cancela os itens filhos e devolve as reservas ou remove as pendências. O recebimento integral atualiza o estoque e reserva a quantidade para o Item do Serviço de origem na mesma transação.
+
+A situação orçamentária do `ServicoDaOS` é distinta do estado de estoque do `ItemDoServico`: `PENDENTE`, `APROVADO` e `RECUSADO` descrevem decisão comercial; `RESERVADO`, `PENDENTE`, `UTILIZADO` e `CANCELADO` descrevem o ciclo do item de estoque.
+
+## Código da `main` afetado
+
+| Arquivo | Situação atual | Refatoração necessária |
+| --- | --- | --- |
+| `src/main/java/br/com/fiap/oficina/domain/OrdemDeServico.java` | Mantém uma lista de `ServicoDaOS` e outra de `ReparoAdicional`; gera um único orçamento; permite iniciar diagnóstico apenas a partir de `RECEBIDA`; não expressa decisões por serviço. | Manter serviços solicitados e reparos adicionais na lista de `ServicoDaOS`, diferenciados pelo indicador de adicionalidade; proteger pela raiz a entrada e o retorno a diagnóstico, envio do orçamento, decisões inicial e adicionais, cálculo dos valores e retorno à execução. A rejeição inicial finaliza a OS; a recusa de adicional cancela somente aquele serviço e coordena a liberação de seus itens. |
+| `src/main/java/br/com/fiap/oficina/domain/ReparoAdicional.java` | Entidade interna separada com `PENDENTE`, `AUTORIZADO`, `RECUSADO` e `EXECUTADO`. | Remover a representação separada. Reparo adicional passa a ser `ServicoDaOS` com indicador de adicional e situação orçamentária `PENDENTE`, `APROVADO` ou `RECUSADO`. A situação orçamentária não deve misturar a decisão com a execução do serviço. |
+| `src/main/java/br/com/fiap/oficina/domain/ServicoDaOS.java` | Mantém Serviço do catálogo, descrição, preço e Itens do Serviço; não tem classificação adicional nem situação de aprovação. | Passar a expressar adicionalidade, preço aplicado e situação orçamentária. A raiz da OS controla aprovação, recusa e cancelamento do serviço; a recusa impede execução e exclui o valor dos cálculos aprovados e pendentes. |
+| `src/main/java/br/com/fiap/oficina/domain/Orcamento.java` | Guarda um único `valorTotal` calculado sobre todos os serviços e um status global de aprovação/reprovação. | Remover o status global de decisão, que passa a pertencer a cada `ServicoDaOS`; calcular total aprovado e total pendente a partir dos serviços ativos e seus itens. Permitir novas rodadas de envio sem apagar decisões anteriores. Não manter dois totais persistentes para o orçamento inicial e acumulado; preservar no modelo apenas os fatos atuais necessários às regras. |
+| `src/main/java/br/com/fiap/oficina/domain/ItemDoServico.java` | Usa `PREVISTO`; reserva e cancelamento são restritos a esse estado. | Remover `PREVISTO`; manter os estados de estoque acordados. Permitir correção dos itens de serviços ainda não aprovados antes do envio da rodada atual; a recusa do Serviço da OS cancela seus itens, devolvendo reservas ou removendo pendências. |
+| `src/main/java/br/com/fiap/oficina/domain/ItemEstoque.java` | Controla entrada, saldo disponível e reserva, sem pendências ou compras. | Proteger reserva integral, pendências por UUID do Item do Serviço, remoção de pendências, pedidos integrais e recebimento. A aplicação coordena a consulta da situação aprovada do Serviço da OS de origem antes de solicitar um Pedido de Compra. |
+| `src/test/java/br/com/fiap/oficina/domain/OrdemDeServicoTest.java` | Cobre transições atuais da OS. | Cobrir o ciclo inicial, retorno a diagnóstico por ação do mecânico, reenvio de orçamento, cálculo dos totais aprovado e pendente, decisão de adicionais e rejeição inicial distinta da recusa de um adicional. |
+| `src/test/java/br/com/fiap/oficina/domain/OrdemDeServicoItensTest.java` | Testa `PREVISTO`, reserva após aprovação, exclusão de previsto e rejeição que cancela previstos. | Cobrir inclusão e reserva imediatas, situação orçamentária independente do estado de estoque, cancelamento antes do envio da rodada, congelamento durante avaliação, recusas e liberação de estoque. |
+| `src/test/java/br/com/fiap/oficina/domain/ReparoAdicionalTest.java` | Testa a entidade `ReparoAdicional` e seu ciclo próprio de autorização, recusa e execução. | Substituir os testes para exercitar `ServicoDaOS` adicional por meio da raiz `OrdemDeServico`, incluindo cálculo aprovado/pendente, recusa e bloqueio de execução. |
+| `src/test/java/br/com/fiap/oficina/domain/ItemEstoqueTest.java` | Testa entradas e reservas de saldo, sem o fluxo completo de pendências e compras. | Cobrir liberação na recusa de serviço adicional, impedimento de Pedido de Compra antes da aprovação do serviço de origem e recebimento integral. |
+
+A `main` ainda não possui caso de uso, portas ou persistência da OS para coordenar esses fluxos. Será necessário criar essa camada para transicionar a OS, sincronizar a aprovação do serviço com o Item de Estoque e executar as alterações nas duas raízes na mesma transação. Não se deve colocar a consulta ao estoque dentro de `ServicoDaOS` nem deixar o Item de Estoque navegar pela OS.
+
+## PRs abertas na data da análise
+
+| PR | Conteúdo | Efeito neste refactor |
+| --- | --- | --- |
+| [#63 — H2 em memória](https://github.com/Apolos7/oficina-tech-challenge/pull/63) | Configura H2 para testes, adapta testes de integração e está empilhada sobre #62. | Não muda regras de domínio. Quando a persistência da OS for criada, os testes de integração devem usar H2 e as migrations devem funcionar sem PostgreSQL local. |
+| [#62 — persistência do catálogo de Serviços](https://github.com/Apolos7/oficina-tech-challenge/pull/62) | Implementa persistência PostgreSQL e CRUD de Serviço, além de atualizar modelo e requisitos. | O Serviço persistido é a referência de catálogo usada por `ServicoDaOS`, inclusive os adicionais. Manter essa dependência por UUID; ao integrar, preservar as atualizações em `modelo-de-dominio.md` e `requisitos-funcionais.md`. |
+| [#59 — separar testes unitários e de integração](https://github.com/Apolos7/oficina-tech-challenge/pull/59) | Configura Surefire/Failsafe e convenções `*Test` e `*IT`. | Não muda o domínio. Testes de comportamento permanecem `*Test`; novos testes de persistência e coordenação permanecem `*IT`, executados em `verify`. |
+| [#66 — alinhamento documental de estoque](https://github.com/Apolos7/oficina-tech-challenge/pull/66) | Atualiza o modelo de reserva e reposição de estoque. | Esta revisão amplia o mesmo conjunto documental para o fluxo de reparos adicionais; a PR não altera código. |
+
+A PR #65 já está incorporada à `main`; sua alteração de veículos não muda o fluxo de OS e estoque mapeado aqui. A fixture dos testes de OS na `main` já usa o construtor atualizado de Cliente.
+
+## Sequência sugerida para implementar a refatoração
+
+1. Refatorar `OrdemDeServico`, `ServicoDaOS`, `Orcamento` e `ItemDoServico` e substituir os testes unitários da entidade separada `ReparoAdicional`.
+2. Implementar os casos de uso de diagnóstico, envio e decisão do orçamento, recusa de adicional e coordenação entre as raízes OS e Item de Estoque, incluindo rollback atômico.
+3. Persistir a classificação adicional e situação orçamentária do Serviço da OS, a ligação dos itens e pedidos pelo UUID e as decisões; não duplicar no banco um total inicial e outro acumulado.
+4. Integrar as consultas e contratos para apresentar o total aprovado e o pendente, excluindo serviços recusados. Pagamentos e valores efetivamente pagos permanecem fora do escopo.
+5. Criar testes de integração com H2 quando a persistência da OS for implementada; cobrir orçamento inicial, rodadas adicionais, estoque insuficiente, recusa, compras e recebimento integral.
+
+## Fora do escopo deste mapa
+
+A estratégia técnica de auditoria e a consulta detalhada do histórico continuam registradas em [Pontos em aberto](../pontos-abertos.md). Este mapa não reabre as decisões sobre identidade UUID, limites dos agregados, catálogo de Serviços, ausência de FIFO ou exclusão de pagamentos deste escopo.

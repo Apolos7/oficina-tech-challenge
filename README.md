@@ -10,13 +10,15 @@ O sistema pretende apoiar o cadastro de clientes, veículos, serviços, peças e
 
 O fluxo principal previsto para a OS é: **Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue**. A matriz completa de transições e os casos em aberto ainda precisam de validação pelo time.
 
-O projeto está em fase inicial: há uma aplicação Spring Boot básica e um teste de inicialização. Os fluxos de negócio e as APIs ainda serão implementados.
+O projeto está em fase inicial. O cadastro e a consulta de clientes e veículos estão disponíveis por portas de aplicação; as APIs e os demais fluxos de negócio ainda serão implementados.
 
 ## Arquitetura utilizada
 
 O time adotou arquitetura hexagonal em um back-end monolítico. A proposta separa o domínio e os casos de uso dos adaptadores de entrada e saída, mantendo as regras de negócio independentes de frameworks e infraestrutura. Os pacotes iniciais estão definidos e testes de arquitetura verificam a direção das dependências. Os componentes de negócio e os adaptadores serão implementados nos próximos incrementos.
 
 A decisão está descrita na [ADR de arquitetura](docs/adr/ADR-002-adocao-arquitetura-hexagonal.md) e na [RFC-001](docs/rfc/RFC-001-arquitetura-hexagonal.md).
+
+Os [diagramas C4 da Gestão da Oficina](docs/arquitetura/c4/README.md) mostram a arquitetura da solução, seus usuários, contêineres e componentes.
 
 ## Tecnologias utilizadas
 
@@ -104,7 +106,11 @@ Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inic
 ./mvnw spring-boot:run
 ```
 
-A aplicação atual é a estrutura inicial do projeto e ainda não expõe os fluxos de negócio.
+A aplicação ainda não expõe os fluxos de negócio por HTTP. A porta de aplicação `GestaoClientes` permite cadastrar e consultar por CPF ou CNPJ. O cadastro exige nome e e-mail; o telefone é opcional e, quando informado, deve conter exatamente 11 dígitos, sem pontuação. CPF e CNPJ são armazenados sem pontuação; o domínio normaliza os formatos aceitos para busca antes de validar os dígitos no novo cadastro.
+
+A porta `GestaoVeiculos` cadastra veículos para um cliente existente e consulta por placa. A placa segue os formatos tradicional ou Mercosul, com letras maiúsculas e sem separadores; sua unicidade é garantida no PostgreSQL. A atualização e a exclusão de veículos serão implementadas posteriormente.
+
+A validação aceita e-mail não citado com caracteres ASCII e domínio com pelo menos dois rótulos; ela não confirma a existência da caixa postal. A inserção de um novo cliente recusa agregados que já contenham veículos; os veículos são cadastrados posteriormente para um cliente existente.
 
 Para criar e executar a imagem definida no `Dockerfile`:
 
@@ -123,13 +129,15 @@ Execute somente os testes unitários com:
 ./mvnw test
 ```
 
-Para executar os testes unitários e de integração:
+Para executar também os testes de integração:
 
 ```bash
 ./mvnw verify
 ```
 
-O Surefire executa classes `*Test.java` durante a fase `test`. O Failsafe executa classes `*IT.java` durante `integration-test` e verifica os resultados em `verify`. Os testes de integração precisam de PostgreSQL disponível e usam `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD`; carregue os valores de `infra/local/.local` após iniciar o Compose. Use um banco de testes, com permissão para criar e remover esquemas. A execução falha se o banco não estiver disponível. Além da conexão e das migrations, os testes verificam migrations fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
+O Surefire executa classes `*Test.java` durante a fase `test`. O Failsafe executa classes `*IT.java` durante `integration-test` e verifica os resultados em `verify`.
+
+Os testes usam H2 em memória, incluindo os testes de integração e de migrations. Não é necessário iniciar o PostgreSQL nem carregar `DATABASE_URL`, `DATABASE_USERNAME` ou `DATABASE_PASSWORD` para executá-los. O PostgreSQL continua sendo o banco da aplicação; H2 é usado apenas no escopo de testes. Os testes de migrations verificam execução fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
 ## Documentação da API
 
