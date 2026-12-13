@@ -10,7 +10,7 @@ O sistema pretende apoiar o cadastro de clientes, veículos, serviços, peças e
 
 O fluxo principal previsto para a OS é: **Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue**. A matriz completa de transições e os casos em aberto ainda precisam de validação pelo time.
 
-O projeto está em fase inicial. O cadastro e a consulta de clientes estão disponíveis por uma porta de aplicação; as APIs e os demais fluxos de negócio ainda serão implementados.
+O projeto está em fase inicial. O cadastro e a consulta de clientes e veículos estão disponíveis por portas de aplicação; as APIs e os demais fluxos de negócio ainda serão implementados.
 
 ## Arquitetura utilizada
 
@@ -108,7 +108,9 @@ Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inic
 
 A aplicação ainda não expõe os fluxos de negócio por HTTP. A porta de aplicação `GestaoClientes` permite cadastrar e consultar por CPF ou CNPJ. O cadastro exige nome e e-mail; o telefone é opcional e, quando informado, deve conter exatamente 11 dígitos, sem pontuação. CPF e CNPJ são armazenados sem pontuação; o domínio normaliza os formatos aceitos para busca antes de validar os dígitos no novo cadastro.
 
-A validação aceita e-mail não citado com caracteres ASCII e domínio com pelo menos dois rótulos; ela não confirma a existência da caixa postal. A inserção atual de cliente recusa agregados que já contenham veículos, pois a persistência desses vínculos ainda não foi implementada.
+A porta `GestaoVeiculos` cadastra veículos para um cliente existente e consulta por placa. A placa segue os formatos tradicional ou Mercosul, com letras maiúsculas e sem separadores; sua unicidade é garantida no PostgreSQL. A atualização e a exclusão de veículos serão implementadas posteriormente.
+
+A validação aceita e-mail não citado com caracteres ASCII e domínio com pelo menos dois rótulos; ela não confirma a existência da caixa postal. A inserção de um novo cliente recusa agregados que já contenham veículos; os veículos são cadastrados posteriormente para um cliente existente.
 
 Para criar e executar a imagem definida no `Dockerfile`:
 

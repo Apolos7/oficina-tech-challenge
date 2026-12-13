@@ -24,7 +24,9 @@ O sistema possui um único **Bounded Context**: **Gestão da Oficina**. Nele, at
 
 O cadastro exige e-mail e aceita telefone opcional. Quando informado, o telefone deve conter exatamente 11 dígitos, sem pontuação. Um Cliente criado pelo domínio segue essas mesmas regras. A busca normaliza CPF ou CNPJ nos formatos aceitos antes da consulta, sem validar os dígitos; a validação é feita ao criar um novo cliente.
 
-O e-mail aceita a forma não citada com caracteres ASCII, parte local de até 64 caracteres e domínio com pelo menos dois rótulos; pontos consecutivos ou nas extremidades de componentes não são aceitos. A validação de formato não verifica a existência da caixa postal. A porta de inserção atual aceita somente clientes sem veículos e recusa os demais sem gravá-los; a persistência de veículos vinculados será implementada posteriormente.
+O e-mail aceita a forma não citada com caracteres ASCII, parte local de até 64 caracteres e domínio com pelo menos dois rótulos; pontos consecutivos ou nas extremidades de componentes não são aceitos. A validação de formato não verifica a existência da caixa postal. A inserção de um novo cliente aceita clientes sem veículos. Veículos são cadastrados posteriormente por meio da raiz Cliente, com placa única no banco e vínculo obrigatório ao cliente.
+
+No cadastro de veículo, Cliente prepara uma inclusão individual a partir de uma cópia do agregado. A porta de persistência recebe essa inclusão, que contém o vínculo e os dados de um único veículo gerados pela raiz. Ela grava somente essa inclusão. Se a gravação falhar, a instância carregada permanece sem alterações; o resultado persistido pode ser consultado pela placa.
 
 Cliente ou veículo pode ser excluído para corrigir, por exemplo, um cadastro indevido, desde que não participe de uma OS nem possua outros vínculos que precisem ser preservados. Caso contrário, a exclusão é recusada e o cadastro permanece válido para atendimentos futuros. Não há desativação desses cadastros. Os demais vínculos impeditivos ainda precisam ser identificados.
 

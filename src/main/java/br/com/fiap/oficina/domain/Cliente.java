@@ -15,7 +15,11 @@ public final class Cliente {
     private final Map<UUID, Veiculo> veiculos = new LinkedHashMap<>();
 
     public Cliente(String nome, String documento, String email, String telefone) {
-        this.id = UUID.randomUUID();
+        this(UUID.randomUUID(), nome, documento, email, telefone);
+    }
+
+    private Cliente(UUID id, String nome, String documento, String email, String telefone) {
+        this.id = java.util.Objects.requireNonNull(id, "ID é obrigatório");
         if (!ValidacaoCpfCnpj.cpfValido(documento) && !ValidacaoCpfCnpj.cnpjValido(documento)) {
             throw new IllegalArgumentException("CPF ou CNPJ inválido");
         }
@@ -23,6 +27,21 @@ public final class Cliente {
         atualizarNome(nome);
         atualizarContato(email, telefone);
     }
+
+    public static Cliente reconstituir(UUID id, String nome, String documento, String email, String telefone,
+                                      List<DadosVeiculo> veiculos) {
+        Cliente cliente = new Cliente(id, nome, documento, email, telefone);
+        for (DadosVeiculo dados : veiculos) {
+            Veiculo veiculo = new Veiculo(dados.id(), dados.placa(), dados.marca(), dados.modelo(), dados.ano());
+            cliente.verificarPlacaDisponivel(veiculo.placa(), null);
+            if (cliente.veiculos.putIfAbsent(veiculo.id(), veiculo) != null) {
+                throw new IllegalArgumentException("ID de veículo duplicado");
+            }
+        }
+        return cliente;
+    }
+
+    public record DadosVeiculo(UUID id, String placa, String marca, String modelo, int ano) { }
 
     public String nome() { return nome; }
 
@@ -62,6 +81,35 @@ public final class Cliente {
     }
 
     public boolean possuiVeiculos() { return !veiculos.isEmpty(); }
+
+    public boolean possuiPlaca(String placa) {
+        return veiculos.values().stream().anyMatch(veiculo -> veiculo.placa().equals(placa));
+    }
+
+    public InclusaoVeiculo prepararInclusaoVeiculo(String placa, String marca, String modelo, int ano) {
+        Cliente copia = copiar();
+        Veiculo veiculo = copia.incluirVeiculo(placa, marca, modelo, ano);
+        return new InclusaoVeiculo(id, veiculo);
+    }
+
+    public static final class InclusaoVeiculo {
+        private final UUID clienteId;
+        private final Veiculo veiculo;
+
+        private InclusaoVeiculo(UUID clienteId, Veiculo veiculo) {
+            this.clienteId = clienteId;
+            this.veiculo = veiculo;
+        }
+
+        public UUID clienteId() { return clienteId; }
+        public Veiculo veiculo() { return veiculo; }
+    }
+
+    private Cliente copiar() {
+        Cliente copia = new Cliente(id, nome, documento, email, telefone);
+        copia.veiculos.putAll(veiculos);
+        return copia;
+    }
 
     public void atualizarNome(String nome) {
         if (nome == null || nome.isBlank() || nome.length() > 255) {
