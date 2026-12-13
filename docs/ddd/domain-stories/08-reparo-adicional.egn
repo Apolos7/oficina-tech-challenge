@@ -45,7 +45,7 @@
     },
     {
       "type": "domainStory:activity",
-      "name": "registra",
+      "name": "registra a OS em diagnóstico",
       "id": "connection_10001",
       "source": "shape_10000",
       "target": "shape_10003",
@@ -72,7 +72,7 @@
     },
     {
       "type": "domainStory:activity",
-      "name": "avalia",
+      "name": "decide o orçamento do adicional",
       "id": "connection_10002",
       "source": "shape_10004",
       "target": "shape_10005",
@@ -99,7 +99,7 @@
     },
     {
       "type": "domainStory:activity",
-      "name": "autoriza",
+      "name": "recusa o adicional",
       "id": "connection_10003",
       "source": "shape_10004",
       "target": "shape_10006",
@@ -142,7 +142,7 @@
     },
     {
       "type": "domainStory:activity",
-      "name": "executa após autorização",
+      "name": "executa após aprovação e reserva dos itens",
       "id": "connection_10004",
       "source": "shape_10001",
       "target": "shape_10007",
@@ -199,14 +199,14 @@
     },
     {
       "type": "domainStory:workObjectDocument",
-      "name": "Necessidade de reparo adicional",
+      "name": "ServicoDaOS adicional PENDENTE",
       "id": "shape_10002",
       "x": 375,
       "y": 80
     },
     {
       "type": "domainStory:workObjectDocument",
-      "name": "Ordem de serviço em análise",
+      "name": "Ordem de serviço em diagnóstico",
       "id": "shape_10003",
       "x": 375,
       "y": 280
@@ -220,21 +220,21 @@
     },
     {
       "type": "domainStory:workObjectDocument",
-      "name": "Reparo adicional",
+      "name": "ServicoDaOS adicional PENDENTE",
       "id": "shape_10005",
       "x": 375,
       "y": 480
     },
     {
       "type": "domainStory:workObjectDocument",
-      "name": "Reparo adicional",
+      "name": "ServicoDaOS adicional RECUSADO",
       "id": "shape_10006",
       "x": 595,
       "y": 480
     },
     {
       "type": "domainStory:workObjectDocument",
-      "name": "Reparo adicional autorizado",
+      "name": "ServicoDaOS adicional APROVADO",
       "id": "shape_10007",
       "x": 595,
       "y": 80
@@ -242,7 +242,7 @@
     {
       "type": "domainStory:textAnnotation",
       "name": "",
-      "text": "A autorização do cliente é necessária antes da execução e da cobrança.",
+      "text": "Um Serviço da OS adicional só pode ser executado quando sua situação orçamentária for APROVADO.",
       "id": "shape_10008",
       "x": 43,
       "y": -89,
@@ -253,7 +253,7 @@
     {
       "type": "domainStory:textAnnotation",
       "name": "",
-      "text": "Se o cliente recusar o reparo, ele não deve ser executado nem cobrado.",
+      "text": "A recusa marca o adicional como RECUSADO e cancela somente o serviço e seus itens de estoque.",
       "id": "shape_10009",
       "x": 483,
       "y": -82,
@@ -262,7 +262,7 @@
       "number": 30
     },
     {
-      "info": "Durante o atendimento, o mecânico identifica a necessidade de um reparo adicional."
+      "info": "Os serviços solicitados pelo cliente são registrados na OS recebida. Durante o diagnóstico, o mecânico inclui Serviços da OS adicionais com situação PENDENTE e seus itens de estoque. Ao fim das inclusões, envia o orçamento e a OS passa a Aguardando aprovação. A aprovação inicial marca os serviços ativos enviados como APROVADO; em ciclos posteriores, o cliente decide cada adicional individualmente. Um adicional aprovado integra o valor aprovado atual; um adicional recusado passa a RECUSADO, cancela somente esse serviço e seus itens, e não finaliza a OS. Se uma necessidade surgir durante a execução, o mecânico inicia novo diagnóstico; resolvidas as decisões, a OS retorna à execução. Pedido de Compra para item pendente exige aprovação do Serviço da OS de origem."
     },
     {
       "version": "3.2.1"

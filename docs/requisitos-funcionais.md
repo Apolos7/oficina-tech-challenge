@@ -40,10 +40,10 @@ O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com
 - **RF-09 — Manter serviços:** o sistema deve permitir cadastrar, consultar, atualizar e excluir serviços do catálogo, incluindo as informações necessárias para compor o orçamento. Alterações ou exclusões no catálogo não devem modificar serviços e orçamentos já registrados em uma OS.
 - **RF-10 — Manter peças e insumos:** o sistema deve permitir cadastrar, consultar, atualizar e excluir peças e insumos, mantendo sua identificação, descrição, tipo e saldo disponível. A exclusão deve ser recusada quando houver vínculos a preservar, como reserva ou uso em uma OS; não há desativação desses itens.
 - **RF-11 — Consultar disponibilidade:** o mecânico deve poder consultar a lista de peças e insumos disponíveis ao incluí-los em uma OS.
-- **RF-12 — Reservar estoque:** somente após a aprovação do orçamento, o sistema deve tentar reservar as quantidades necessárias de peças e insumos para cada serviço da OS. Uma reserva não pode exceder o saldo disponível; quando realizada, reduz esse saldo e registra o item do serviço como reservado.
-- **RF-13 — Registrar pendência de estoque:** se não houver saldo suficiente para reservar a quantidade necessária, o sistema deve manter o item do serviço como previsto e registrar uma pendência persistente, identificável no acompanhamento da OS e no controle de estoque. A tentativa não deve reduzir o saldo nem registrar uma reserva.
-- **RF-14 — Gerir reposição:** o estoquista deve poder gerar pedido de compra para peças e insumos pendentes e registrar o recebimento deles.
-- **RF-15 — Tratar pendências após recebimento:** após registrar a entrada dos itens recebidos, o sistema deve permitir identificar as pendências para atendimento. A política de atendimento, incluindo priorização e efeitos sobre as OS, permanece em aberto.
+- **RF-12 — Reservar estoque na inclusão:** ao incluir uma peça ou insumo em um serviço da OS, o sistema deve reservar imediatamente toda a quantidade necessária quando houver saldo suficiente. Se o saldo não cobrir a quantidade total, não deve haver reserva parcial nem redução do saldo.
+- **RF-13 — Registrar pendência de estoque:** quando não houver saldo para toda a quantidade necessária na inclusão, o sistema deve registrar o Item do Serviço inteiro como pendente na OS e manter a pendência associada ao Item de Estoque, referenciada pelo UUID do Item do Serviço.
+- **RF-14 — Gerar pedido de compra:** o estoquista deve poder consultar as pendências de cada Item de Estoque e gerar um Pedido de Compra para cada Item do Serviço pendente cujo `ServicoDaOS` de origem esteja `APROVADO`. A aprovação de outro serviço ou de uma rodada anterior não autoriza a compra para um serviço ainda pendente. O pedido representa a compra efetiva e atende integralmente à quantidade necessária daquele item; não passa por aprovação própria nem tem recebimento parcial.
+- **RF-15 — Registrar recebimento integral:** o estoquista deve poder registrar o recebimento integral de um Pedido de Compra. Na mesma transação, o sistema deve atualizar o saldo do Item de Estoque e reservar a quantidade para o Item do Serviço que originou o pedido.
 - **RF-16 — Registrar itens utilizados:** ao registrar o uso de peças e insumos reservados, o sistema deve registrar o consumo sem descontar novamente o saldo disponível, já reduzido na reserva.
 - **RF-48 — Consultar uso de item de estoque:** o sistema deve permitir identificar as OS e os itens de serviço associados a uma peça ou insumo.
 
@@ -51,29 +51,29 @@ O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com
 
 - **RF-17 — Criar OS:** o atendente deve poder criar uma ordem de serviço associando exatamente um cliente identificado e um veículo vinculado a esse cliente.
 - **RF-18 — Registrar serviços solicitados:** a OS deve permitir a inclusão dos serviços solicitados pelo cliente, como troca de óleo e alinhamento.
-- **RF-19 — Incluir peças e insumos na OS:** a OS deve permitir incluir, em cada serviço, os itens de estoque necessários e suas quantidades. Cada item inicia como previsto, sem impactar o estoque, e mantém o vínculo com o item de estoque e o preço aplicado no orçamento.
+- **RF-19 — Incluir peças e insumos na OS:** a OS deve permitir incluir, em cada serviço, os itens de estoque necessários e suas quantidades. Cada Item do Serviço possui UUID próprio e mantém o vínculo com o Item de Estoque e o preço aplicado no orçamento. Na inclusão, fica reservado se houver saldo para toda a quantidade ou pendente se não houver; não há reserva parcial.
 - **RF-20 — Gerar número da OS:** ao registrar o recebimento da OS, o sistema deve gerar seu identificador único em formato UUID.
 - **RF-21 — Registrar OS recebida:** o atendente deve poder registrar a OS como recebida. O sistema deve atribuir o status **Recebida**.
 - **RF-22 — Notificar criação/recebimento:** após a OS ser recebida e numerada, o sistema deve disponibilizar ou enviar ao cliente uma notificação contendo o número da OS.
-- **RF-23 — Incluir solicitação adicional inicial:** antes do diagnóstico, o cliente deve poder solicitar a inclusão de novos serviços na OS, sujeitos às regras de orçamento e aprovação aplicáveis.
-- **RF-47 — Corrigir item incluído indevidamente:** o sistema deve permitir excluir um item do serviço somente enquanto estiver previsto e o orçamento ainda não tiver sido aprovado. Após a aprovação, o item não pode ser excluído como correção de engano.
+- **RF-23 — Registrar serviços solicitados no recebimento:** enquanto a OS está **Recebida**, o atendente deve registrar os serviços inicialmente solicitados pelo cliente. Eles formam o escopo de entrada e não são reparos adicionais.
+- **RF-47 — Corrigir item incluído indevidamente:** durante o diagnóstico, antes de enviar o orçamento da rodada atual, o usuário pode cancelar um Item do Serviço `RESERVADO` ou `PENDENTE` que pertence a um serviço ainda não aprovado. O cancelamento mantém o item na OS para rastreio; se estava reservado, devolve a quantidade ao saldo livre; se estava pendente, remove a referência da pendência no Item de Estoque. Enquanto o orçamento enviado aguarda decisão, sua composição fica congelada. Após aprovação, serviços e itens aprovados não podem ser alterados; uma nova necessidade exige que o mecânico inicie outro diagnóstico e inclua um Serviço da OS adicional. A recusa desse adicional cancela seus itens como consequência da decisão do cliente.
 
 ### 3.5 Diagnóstico, orçamento e aprovação
 
 - **RF-24 — Registrar diagnóstico:** o mecânico deve poder registrar o início do diagnóstico de uma OS; o sistema deve atribuir o status **Em diagnóstico**.
 - **RF-25 — Notificar diagnóstico:** ao entrar em diagnóstico, o sistema deve disponibilizar ou enviar ao cliente uma notificação com a situação e o número da OS.
 - **RF-26 — Gerar orçamento automático:** o sistema deve gerar o orçamento da OS a partir dos serviços, peças e insumos incluídos, registrando os valores aplicados para preservação comercial e histórica.
-- **RF-27 — Aguardar aprovação:** após a geração do orçamento, o sistema deve registrar a OS como **Aguardando aprovação** e disponibilizar ou enviar o orçamento ao cliente.
-- **RF-28 — Registrar decisão do orçamento:** o cliente deve poder aprovar ou rejeitar o orçamento. O sistema deve registrar a decisão; em caso de rejeição, finalizar a OS e cancelar seus itens previstos, preservando-os para rastreio.
-- **RF-29 — Impedir execução sem aprovação:** uma OS somente poderá seguir para execução quando houver orçamento aprovado.
+- **RF-27 — Aguardar aprovação:** após gerar e enviar o orçamento, o sistema deve registrar a OS como **Aguardando aprovação**. A composição enviada fica congelada durante a decisão. Depois de uma aprovação, serviços e itens aprovados permanecem imutáveis. Se o mecânico identificar outra necessidade durante a execução, pode iniciar novo diagnóstico e incluir Serviços da OS adicionais; antes de enviar esse orçamento atualizado, pode corrigir itens dos serviços adicionais ainda não aprovados. Ao enviar, a OS volta a **Aguardando aprovação** e a nova composição fica congelada. Serviços já aprovados permanecem aprovados; os novos adicionais começam pendentes.
+- **RF-28 — Registrar decisões do orçamento:** o cliente pode aprovar ou rejeitar o orçamento inicial; a rejeição finaliza a OS e cancela os serviços e itens ainda ativos, devolvendo reservas ao saldo livre e removendo pendências. Em ciclos posteriores, o cliente decide cada Serviço da OS adicional: aprovar inclui seu valor no total aprovado e permite sua execução; recusar marca o serviço como `RECUSADO`, cancela somente esse serviço e seus itens e retorna a OS à execução após as decisões. A recusa de um adicional não rejeita o orçamento inicial nem finaliza a OS.
+- **RF-29 — Impedir execução sem aprovação:** uma OS somente poderá iniciar execução quando houver orçamento aprovado. A existência de itens pendentes não impede o início da OS.
 
 ### 3.6 Priorização e execução dos serviços
 
 - **RF-30 — Priorizar OS aprovada:** o atendente deve poder priorizar ordens de serviço com orçamento aprovado, consultando a lista de OS aprovadas e os critérios de priorização definidos pela oficina.
 - **RF-31 — Iniciar execução:** o sistema deve permitir iniciar a execução de uma OS aprovada e atribuir o status **Em execução**.
-- **RF-32 — Registrar execução:** o mecânico deve poder registrar a execução dos serviços previstos na OS.
-- **RF-33 — Propor reparos adicionais:** o mecânico deve poder registrar na OS uma necessidade de reparo adicional vinculada a um Serviço do catálogo, com descrição, valor proposto e decisão inicialmente pendente. O valor proposto pertence ao reparo e não compõe nem altera o orçamento original da OS.
-- **RF-34 — Registrar decisão sobre reparos adicionais:** o sistema deve registrar a autorização ou recusa do cliente para cada reparo adicional. Reparos pendentes ou recusados não podem ser executados nem cobrados. Os efeitos da decisão sobre o status da OS e as peças necessárias permanecem em aberto.
+- **RF-32 — Registrar execução:** o mecânico deve poder registrar a execução dos serviços autorizados na OS. Um Serviço da OS não pode ser executado enquanto houver Item do Serviço pendente entre seus componentes; os demais serviços da OS podem prosseguir.
+- **RF-33 — Registrar reparos adicionais:** durante o diagnóstico, depois que os serviços solicitados pelo cliente já foram registrados na OS recebida, o mecânico deve poder incluir cada necessidade descoberta como um `ServicoDaOS` adicional, vinculado a um Serviço do catálogo, com descrição e preço aplicado próprios. O serviço adicional começa com situação orçamentária `PENDENTE` e pode conter Itens do Serviço.
+- **RF-34 — Registrar decisão sobre reparos adicionais:** após enviar o orçamento atualizado, o sistema deve registrar a decisão do cliente para cada `ServicoDaOS` adicional pendente. A aprovação altera sua situação para `APROVADO` e inclui seu valor no total aprovado; a recusa altera para `RECUSADO`, cancela o serviço e seus itens de estoque e não finaliza a OS. Serviços pendentes ou recusados não podem ser executados nem integrar o valor aprovado.
 
 ### 3.7 Finalização, entrega e acompanhamento
 
@@ -89,7 +89,7 @@ O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com
 
 - **RF-42 — Manter status previstos:** a OS deve possuir os status **Recebida**, **Em diagnóstico**, **Aguardando aprovação**, **Em execução**, **Finalizada** e **Entregue**.
 - **RF-43 — Controlar transições de status:** o sistema deve alterar o status a partir das ações autorizadas e impedir transições incompatíveis com o fluxo de negócio.
-- **RF-44 — Aplicar fluxo principal de status:** a sequência principal deve ser: `Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue`.
+- **RF-44 — Aplicar fluxo principal e ciclo adicional de status:** a sequência principal deve ser `Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue`. Durante a execução, o mecânico pode iniciar novo diagnóstico; após registrar serviços adicionais e enviar orçamento atualizado, a OS passa a **Aguardando aprovação**. Decididos os serviços adicionais, a OS retorna a **Em execução**; a recusa de um adicional não finaliza a OS.
 - **RF-45 — Consultar histórico:** o histórico da OS deve ser consultado a partir dos dados transacionais armazenados e dos logs da aplicação. Os detalhes dos fatos disponíveis e da consulta ainda devem ser definidos.
 
 ### 3.9 Indicadores operacionais
@@ -102,23 +102,20 @@ O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com
 - **RN-02:** buscar a placa na base antes de validar; se não for encontrada, validar o formato e impedir o cadastro quando inválido.
 - **RN-03:** um cliente pode ter vários veículos; cada veículo pertence a um único cliente. Cada OS deve estar vinculada a exatamente um cliente e um veículo pertencente a esse cliente.
 - **RN-04:** o recebimento aciona a geração do identificador único da OS em formato UUID.
-- **RN-05:** peças e insumos só podem ser reservados após a aprovação do orçamento; itens sem saldo suficiente geram pendência persistente e a quantidade reservada deixa de estar disponível para outra OS.
+- **RN-05:** peças e insumos são reservados integralmente quando incluídos na OS, se houver saldo para toda a quantidade; caso contrário, o Item do Serviço inteiro fica pendente, sem reserva parcial. Uma quantidade reservada deixa de estar disponível para outras OS.
 - **RN-06:** o orçamento deve refletir os serviços, peças e insumos registrados na OS no momento de sua geração.
-- **RN-07:** a execução depende de orçamento aprovado; a rejeição finaliza a OS e cancela os itens previstos, sem autorizar a execução.
-- **RN-08:** reparos adicionais referenciam um Serviço do catálogo e mantêm valor proposto próprio, separado do orçamento original da OS. Reparos pendentes ou recusados não podem ser executados nem cobrados; os efeitos da decisão sobre o status da OS e as peças necessárias ainda precisam ser definidos.
+- **RN-07:** iniciar a execução depende de orçamento aprovado; uma OS pode conter itens pendentes, mas serviços que dependam deles não podem ser executados. A rejeição finaliza a OS, cancela os itens reservados ou pendentes e devolve ao saldo as quantidades reservadas.
+- **RN-08:** um reparo adicional é um `ServicoDaOS` com indicador de adicional, criado durante o diagnóstico após o registro dos serviços solicitados pelo cliente. Cada serviço da OS possui situação orçamentária `PENDENTE`, `APROVADO` ou `RECUSADO`. O valor aprovado é calculado pela soma do valor total dos Serviços da OS ativos em `APROVADO`, incluindo seus itens; o valor pendente, pela soma do valor total dos Serviços da OS ativos em `PENDENTE`; `RECUSADO` é excluído. Aprovar o orçamento inicial aprova todos os serviços ativos nele incluídos. Nas rodadas posteriores, a decisão de cada adicional é individual. A recusa cancela somente o adicional e seus itens, libera reservas ou remove pendências e devolve a OS à execução. Pedido de Compra para item pendente só pode ser gerado se o `ServicoDaOS` correspondente estiver aprovado. Pagamento permanece fora do escopo.
 - **RN-09:** o consumo efetivo é registrado sem novo desconto no saldo disponível, já reduzido na reserva.
 - **RN-10:** a entrega do veículo somente pode ser registrada após a finalização da OS e mediante identificação do cliente e número da OS.
 - **RN-11:** o cadastro deve verificar duplicidade de CPF/CNPJ e placa nos dados existentes.
-- **RN-12:** os itens do serviço seguem os estados `PREVISTO → RESERVADO → UTILIZADO` ou, na rejeição do orçamento, `PREVISTO → CANCELADO`. Itens cancelados permanecem na OS.
+- **RN-12:** na inclusão, o Item do Serviço fica `RESERVADO` se houver saldo para sua quantidade total ou `PENDENTE` se não houver; após o recebimento integral do Pedido de Compra, `PENDENTE → RESERVADO`; durante execução, `RESERVADO → UTILIZADO`. Durante cada diagnóstico, antes de enviar o orçamento daquela rodada, um item ligado a um serviço ainda não aprovado pode passar a `CANCELADO`; a reserva volta ao saldo livre ou a pendência é removida. Enquanto a composição enviada aguarda decisão, ela fica congelada. A recusa do orçamento inicial cancela os itens ainda ativos e finaliza a OS; a recusa de um adicional cancela somente esse serviço e seus itens.
 
 ## 5. Pendências para validação
 
 - Detalhar os fatos disponíveis no histórico e sua consulta a partir dos dados transacionais e logs.
 - Confirmar se a priorização é obrigatória antes da execução de toda OS aprovada.
-- Definir os efeitos da autorização ou recusa de reparos adicionais sobre os status da OS e as peças necessárias, bem como a relação de **em análise** com os seis status.
 - Identificar os demais vínculos que impedem a exclusão de clientes, veículos e itens de estoque.
-- Definir a política de atendimento das pendências de estoque após reposição e a estratégia de consistência das reservas concorrentes.
-- Validar a matriz completa de transições e as condições para avanço quando houver pendências de estoque.
 
 Os detalhes e documentos relacionados estão em [Pontos em aberto](pontos-abertos.md).
 
@@ -127,10 +124,10 @@ Os detalhes e documentos relacionados estão em [Pontos em aberto](pontos-aberto
 O fluxo principal estará atendido quando for possível demonstrar, por API, que:
 
 1. Um atendente localiza ou cadastra cliente e veículo válidos e cria uma OS com serviços solicitados.
-2. Peças e insumos são incluídos em serviços como previstos; após aprovação, são reservados quando há saldo suficiente ou permanecem previstos com pendência, sem redução do saldo. O consumo de itens reservados não desconta o saldo novamente.
+2. Peças e insumos são reservados integralmente no momento da inclusão quando há saldo suficiente; se faltar qualquer quantidade, o Item do Serviço inteiro fica pendente, sem redução do saldo. Antes de enviar cada orçamento, o cancelamento devolve reservas ou remove pendências. Um Pedido de Compra integral só pode ser gerado para item pendente cujo Serviço da OS de origem esteja aprovado; seu recebimento reserva a quantidade para o Item do Serviço de origem. O consumo não desconta o saldo novamente.
 3. O sistema gera o orçamento, o disponibiliza ao cliente e registra sua aprovação ou rejeição.
-4. Uma OS aprovada percorre os status previstos até ser finalizada e entregue, sem permitir execução antes da aprovação.
+4. Uma OS aprovada percorre os status previstos até ser finalizada e entregue, sem permitir início da execução antes da aprovação. A OS pode iniciar execução com pendências, mas serviços que dependam dos itens pendentes permanecem bloqueados.
 5. O cliente consulta o progresso da sua OS por API.
 6. A administração lista e detalha OS, recupera atendimentos anteriores por cliente e veículo, mantém os cadastros e consulta o indicador de tempo médio de execução.
-7. Um reparo adicional pendente ou recusado não pode ser executado nem cobrado; a autorização e a recusa ficam registradas.
-8. A rejeição do orçamento finaliza a OS e cancela seus itens previstos, que permanecem registrados. Alterações no catálogo não modificam serviços e orçamentos já registrados.
+7. Um Serviço da OS adicional `PENDENTE` ou `RECUSADO` não pode ser executado nem integrar o valor aprovado; a decisão do cliente fica registrada.
+8. A rejeição do orçamento inicial finaliza a OS e cancela seus itens reservados ou pendentes, que permanecem registrados; reservas voltam ao saldo livre. Nenhum Pedido de Compra pode ser gerado para esses itens, pois seus Serviços da OS não foram aprovados. Alterações no catálogo não modificam serviços e orçamentos já registrados.

@@ -49,43 +49,29 @@ Ele controla:
 - identificação do cliente e do veículo atendido;
 - serviços solicitados ou executados, que existem somente dentro da OS;
 - itens de estoque demandados por cada serviço;
-- reparos adicionais propostos, suas decisões e seus estados de execução;
+- situação orçamentária e execução de cada serviço incluído, inclusive os reparos adicionais;
 - orçamento, aprovação ou rejeição;
 - status e histórico do atendimento.
 
-Cada `ServicoDaOS` pode possuir zero ou mais `ItemDoServico`. Um Item do Serviço referencia um `ItemEstoque`, informa a quantidade necessária e registra seu estado no atendimento. Ele existe somente dentro da OS e mantém o vínculo rastreável entre serviço, peça ou insumo e quantidade.
+Cada `ServicoDaOS` pode possuir zero ou mais `ItemDoServico`. Um Item do Serviço possui identificador UUID próprio, referencia um `ItemEstoque`, informa a quantidade necessária e registra seu estado no atendimento. Ele existe somente dentro da OS e mantém o vínculo rastreável entre serviço, peça ou insumo e quantidade. O próprio `ServicoDaOS` indica se é adicional e sua situação orçamentária: `PENDENTE`, `APROVADO` ou `RECUSADO`.
 
-O vínculo com o estoque é feito pelo `itemEstoqueId` no Item do Serviço. A partir dessa relação, uma consulta pode identificar as OS e os itens de serviço associados a um item de estoque; o Item de Estoque não precisa armazenar referências à OS nem aos itens de serviço.
+O Item do Serviço mantém `itemEstoqueId`. Para que o Item de Estoque apresente suas pendências e associe um Pedido de Compra à demanda que o originou, sua pendência e o pedido referenciam o UUID do Item do Serviço. A referência é por identificador; nenhum agregado contém ou altera diretamente a entidade interna de outro agregado. A raiz da OS não mantém referência ao Pedido de Compra.
 
 A OS preserva o preço aplicado no orçamento para fins comerciais e históricos. Isso não substitui o vínculo com o Item de Estoque, que continua sendo usado para reserva e consumo físico.
 
-**Operações e regras da raiz:** incluir serviços e os itens necessários a cada serviço; gerar orçamento; registrar aprovação ou rejeição; propor reparos adicionais e registrar a decisão do cliente. A raiz controla seus componentes internos e as mudanças de status. Serviços autorizados podem ser executados conforme as regras da OS; um reparo adicional pendente ou recusado não pode ser executado nem cobrado.
+**Operações e regras da raiz:** registrar os serviços solicitados pelo cliente enquanto a OS está `RECEBIDA`; iniciar diagnóstico; incluir serviços adicionais descobertos durante o diagnóstico; incluir os itens necessários a cada serviço; enviar o orçamento; registrar aprovações e recusas; iniciar ou retomar execução; finalizar a OS. A raiz controla seus componentes e as mudanças de status. Ao incluir um item, o caso de uso coordena a raiz da OS e a raiz do Item de Estoque: o item é incluído como `RESERVADO` se houver saldo para toda a quantidade necessária ou como `PENDENTE` se não houver. Não há reserva parcial: quando o saldo não cobre a quantidade total, o item inteiro fica pendente e o saldo disponível não é reduzido. Antes de enviar o orçamento, itens reservados ou pendentes podem ser cancelados conforme as regras da OS. Durante a avaliação, a composição enviada fica congelada. Ao recusar um serviço adicional, a OS marca o serviço como `RECUSADO` e o caso de uso coordena o cancelamento dos seus itens com o Item de Estoque: reservas retornam ao saldo e pendências são removidas. Um serviço com situação `PENDENTE` ou `RECUSADO` não pode ser executado nem integrar o valor aprovado. A aprovação inicial marca como `APROVADO` todos os serviços ativos enviados; em ciclos posteriores, a decisão se aplica individualmente a cada serviço adicional. O total aprovado e o total pendente são calculados a partir das situações dos serviços ativos; serviços recusados não integram nenhum dos dois totais. Não se mantém no domínio um total acumulado separado do estado dos serviços; a auditoria da aplicação trata o histórico das decisões e dos valores. Pagamentos estão fora do escopo.
 
 **Casos de uso e consultas:** criar, listar, consultar e detalhar OS. O cliente pode consultar o andamento e acessar o orçamento; os atendimentos anteriores devem ser recuperáveis como histórico de cliente e veículo. Listagens e consultas podem usar modelos de leitura e não precisam ser operações da raiz.
 
-O número da OS é um identificador único em formato UUID, gerado no recebimento. O histórico é consultado a partir dos dados transacionais armazenados e dos logs da aplicação; os fatos disponíveis e os detalhes da consulta serão definidos na modelagem.
-
-Exemplo de fluxo:
-
-```text
-ordem.adicionarServico(dadosDoCatalogo, precoAplicado)
-ordem.adicionarItemAoServico(servicoDaOs, itemEstoqueId, quantidade)
-ordem.gerarOrcamento()
-ordem.registrarAprovacaoDoOrcamento()
-
-reparo = ordem.proporReparoAdicional(servicoId, descricao, valorProposto)
-ordem.executarReparo(reparo)  // rejeitado: decisão pendente
-ordem.autorizarReparo(reparo)
-ordem.executarReparo(reparo)  // permitido quanto à autorização
-```
-
-Uma recusa também impede execução e cobrança. O reparo referencia um `Servico` do catálogo e mantém sua própria descrição, decisão e valor proposto; não é um `ServicoDaOS`. Seu valor não compõe nem altera o orçamento original da OS. O exemplo não define o efeito da decisão sobre o status da OS ou o tratamento das peças necessárias, nem dispensa outras condições para executar o reparo.
+O número da OS é um identificador único em formato UUID, gerado no recebimento. O histórico usa os dados transacionais armazenados e os logs da aplicação; quais fatos estarão disponíveis e os detalhes de consulta ainda serão definidos.
 
 #### Reparos adicionais
 
-Quando uma nova necessidade é identificada, a OS registra um reparo adicional referenciando o `Servico` correspondente do catálogo, com descrição, valor proposto e decisão pendente. O valor proposto pertence ao reparo e permanece separado do orçamento originalmente gerado para a OS; autorizar o reparo não altera esse orçamento. A decisão do cliente é registrada como autorização ou recusa. Somente um reparo autorizado pode ser executado e cobrado.
+Os serviços solicitados pelo cliente são registrados enquanto a OS está `RECEBIDA`. Depois que o mecânico inicia o diagnóstico, cada serviço descoberto nessa etapa é incluído como `ServicoDaOS` com `adicional = verdadeiro`, referência ao `Servico` do catálogo, descrição e preço aplicado próprios, e situação orçamentária `PENDENTE`. O adicional pode possuir seus próprios Itens do Serviço.
 
-As transições de status da OS relacionadas à autorização ou recusa e o tratamento das peças necessárias ainda precisam ser detalhados.
+Ao enviar o orçamento, a OS passa a **Aguardando aprovação** e a composição enviada fica congelada. Na aprovação inicial, todos os serviços ativos incluídos são marcados como `APROVADO`. Se uma nova necessidade for identificada durante a execução, uma ação do mecânico retorna a OS a **Em diagnóstico**; após incluir os novos serviços adicionais, ele envia novamente o orçamento e a OS volta a **Aguardando aprovação**. O cliente decide cada adicional pendente. A aprovação muda somente esse serviço para `APROVADO` e seu valor passa a integrar o total aprovado atual. A recusa muda sua situação para `RECUSADO`, cancela o serviço e seus itens de estoque e não finaliza a OS. Resolvidas as decisões dos adicionais, a OS retorna a **Em execução**. A recusa do orçamento inicial permanece distinta: finaliza a OS e cancela seus itens ainda ativos.
+
+O total aprovado é calculado somando os serviços ativos com situação `APROVADO`; o orçamento pendente é calculado somando os serviços ativos com situação `PENDENTE`. Serviços `RECUSADO` são excluídos. Esses valores são cálculos do estado atual da OS, sem guardar um total histórico inicial ou acumulado separado. O registro histórico das alterações cabe à estratégia de auditoria da aplicação; pagamentos não fazem parte deste escopo.
 
 ### Item de Estoque
 
@@ -97,24 +83,34 @@ Cada Item de Estoque controla:
 - tipo: peça ou insumo;
 - saldo disponível;
 - baixa e reposição;
-- pendências por indisponibilidade.
+- pendências de OS relacionadas ao item, referenciadas pelo identificador UUID do Item do Serviço;
+- pedidos de compra gerados a partir dessas pendências e seus recebimentos.
+
+`PedidoDeCompra` é uma entidade interna do agregado Item de Estoque, não uma raiz de agregado independente. Cada pedido possui UUID próprio e referencia o Item do Serviço de origem; a raiz Item de Estoque protege sua geração e seu recebimento integral.
 
 O saldo disponível é a quantidade livre para novas reservas. Ao reservar um item para um serviço, a quantidade correspondente é descontada desse saldo; o consumo posterior não volta a descontá-la.
 
-**Operações e regras da raiz:** atualizar os dados do item, registrar entrada ou reposição e reservar uma quantidade para um serviço. Uma reserva não pode exceder o saldo disponível; uma tentativa sem saldo suficiente não deve reduzir o estoque nem ser registrada como reserva. Cadastro, consultas e exclusão são coordenados por casos de uso.
+**Operações e regras da raiz:** atualizar os dados do item, registrar entrada ou reposição, reservar uma quantidade para um serviço, registrar ou remover pendências relacionadas e gerar ou receber pedidos de compra. Uma reserva não pode exceder o saldo disponível; se o saldo não cobrir toda a quantidade necessária, o estoque não é reduzido parcialmente e o Item do Serviço fica pendente. O cancelamento de um item reservado devolve sua quantidade ao saldo; o cancelamento de um item pendente remove a referência de pendência. Cada Pedido de Compra possui UUID próprio, atende integralmente a necessidade de um único Item do Serviço, referencia esse item por UUID e representa a compra efetiva. O caso de uso só pode solicitar o pedido quando o `ServicoDaOS` de origem estiver `APROVADO`; uma aprovação anterior de outro orçamento da OS não autoriza compra para um serviço adicional ainda pendente. O pedido não passa por aprovação própria, não é rejeitado ou expirado e não tem recebimento parcial. A geração dos pedidos não segue prioridade FIFO.
 
 A exclusão de peça ou insumo é recusada quando houver vínculos que precisem ser preservados, como reserva ou uso em uma OS. Não há desativação desses itens. Os demais vínculos impeditivos ainda precisam ser identificados.
 
-Exemplo de fluxo coordenado por um caso de uso após a aprovação do orçamento:
+Exemplo de inclusão e reserva coordenadas por um caso de uso:
 
 ```text
-item = consultarItemEstoque(itemEstoqueId)
-item.reservar(quantidade)           // valida e reduz o saldo disponível
-ordem.registrarItemReservado(servicoDaOs, itemEstoqueId, quantidade)
-persistirAlteracoesConformeEstrategiaDefinida()
+ordem = carregarOrdemDeServico(ordemId)
+item = carregarItemEstoque(itemEstoqueId)
+itemDoServico = ordem.incluirItem(servicoDaOsId, itemEstoqueId, quantidade)
+
+se item.reservarSeHouverQuantidadeTotal(quantidade):
+    ordem.registrarItemReservado(itemDoServico.id())
+senao:
+    item.registrarPendencia(itemDoServico.id(), quantidade)
+    ordem.registrarItemPendente(itemDoServico.id())
+
+confirmarNaMesmaTransacao(ordem, item)
 ```
 
-Se não houver saldo suficiente, o item da OS permanece previsto e registra-se a pendência. O exemplo ilustra responsabilidades, não uma ordem técnica de persistência ou uma estratégia transacional já escolhida.
+O exemplo ilustra responsabilidades, não nomes ou assinaturas obrigatórios. O caso de uso coordena as raízes; nenhuma raiz altera diretamente o estado interno da outra. As operações de inclusão, reserva ou registro da pendência são confirmadas juntas na mesma transação.
 
 ## Catálogo de serviços
 
@@ -131,21 +127,18 @@ Cliente
 Ordem de Serviço
 ├── clienteId
 ├── veiculoId
-├── ServicoDaOS
+├── ServicoDaOS [0..N] (solicitado ou adicional)
 │   └── ItemDoServico [0..N]
 │       ├── itemEstoqueId
 │       ├── quantidade
 │       └── status
-├── ReparoAdicional [0..N]
-│   ├── servicoId (catálogo)
-│   ├── descrição
-│   ├── valor proposto
-│   └── decisão e estado de execução
 ├── orçamento
 └── status e histórico
 
 Item de Estoque
-└── tipo, saldo disponível, baixa, reposição e pendência
+├── tipo, saldo disponível, baixa e reposição
+├── pendências [0..N] → itemDoServicoId
+└── PedidoDeCompra [0..N] → itemDoServicoId, quantidade integral e recebimento
 ```
 
 Uma Ordem de Serviço não incorpora objetos Cliente, Veículo ou Item de Estoque. Ela armazena seus identificadores e os dados necessários para preservar o histórico do atendimento.
@@ -155,19 +148,23 @@ Uma Ordem de Serviço não incorpora objetos Cliente, Veículo ou Item de Estoqu
 O `ItemDoServico` tem os seguintes estados:
 
 ```text
-PREVISTO → RESERVADO → UTILIZADO
+RESERVADO → UTILIZADO
+    │
+    └──→ CANCELADO
+
+PENDENTE → RESERVADO
     │
     └──→ CANCELADO
 ```
 
-- **Previsto:** item incluído no serviço e considerado no orçamento, sem impactar o estoque.
-- **Reservado:** quantidade descontada do saldo disponível do Item de Estoque e destinada ao serviço.
+- **Reservado:** quantidade descontada do saldo disponível do Item de Estoque e destinada ao serviço desde a inclusão do item na OS.
+- **Pendente:** item incluído sem saldo suficiente. A pendência fica registrada no Item de Estoque e referencia o Item do Serviço por UUID; não reduz o saldo.
 - **Utilizado:** item efetivamente aplicado no serviço; não há novo desconto, pois ele já ocorreu na reserva.
-- **Cancelado:** item previsto que não será utilizado e permanece na OS para registrar o ocorrido após a rejeição do orçamento.
+- **Cancelado:** item que não será utilizado e permanece na OS para registrar o ocorrido. O cancelamento de item reservado devolve sua quantidade ao saldo disponível; o cancelamento de item pendente remove sua pendência.
 
-Não existe o estado `LIBERADO`. Se o orçamento for rejeitado, a OS é finalizada e seus itens previstos passam a `CANCELADO`, permanecendo registrados. Como a reserva ocorre somente após a aprovação, não há reserva a devolver nesse fluxo; a transição de `RESERVADO` para `CANCELADO` não faz parte dele. A exclusão para corrigir uma inclusão indevida só é permitida enquanto o item estiver `PREVISTO` e o orçamento ainda não tiver sido aprovado. Após a aprovação, o item não é excluído como correção de engano.
+Não existe o estado `PREVISTO` para Item do Serviço. Na inclusão, o item fica `RESERVADO` quando há saldo para toda a quantidade ou `PENDENTE` quando não há; nunca se reserva parcialmente um Item do Serviço. Durante o diagnóstico, antes de enviar o orçamento da rodada atual, um item ligado a um serviço ainda não aprovado pode ser cancelado pelo usuário e permanece na OS para rastreio: a reserva retorna ao saldo livre ou a pendência é removida do Item de Estoque. Enquanto o orçamento enviado aguarda decisão, sua composição fica congelada. Após aprovação, os serviços e itens aprovados não podem ser alterados; uma nova necessidade é incluída em um novo diagnóstico como serviço adicional. A recusa de um adicional cancela somente o serviço e seus itens, liberando reservas e removendo pendências. O recebimento integral de um Pedido de Compra ainda pode mudar o estado operacional de um Item do Serviço de `PENDENTE` para `RESERVADO`. A rejeição do orçamento inicial finaliza a OS e cancela seus itens ainda ativos. Pedidos de Compra só podem existir para itens de serviços aprovados.
 
-A reserva ocorre somente após a aprovação do orçamento. Permanece em aberto como tratar o item e a OS quando não há estoque suficiente para a reserva, incluindo os efeitos no andamento da OS e o atendimento da pendência após reposição. A presença de um item previsto não garante disponibilidade.
+Depois da aprovação do `ServicoDaOS` de origem, o estoquista consulta as pendências de cada Item de Estoque e pode gerar, para cada Item do Serviço pendente, um Pedido de Compra integral. O recebimento integral atualiza o Item de Estoque e reserva a quantidade para o Item do Serviço de origem na mesma transação. Itens pendentes de um serviço adicional ainda não aprovado não podem gerar Pedido de Compra. Quando esse serviço for recusado, o caso de uso cancela seus itens na OS e coordena a liberação das reservas ou a remoção das pendências no Item de Estoque.
 
 ## Limites transacionais
 
@@ -177,9 +174,9 @@ A reserva ocorre somente após a aprovação do orçamento. Permanece em aberto 
 - Um caso de uso pode coordenar agregados distintos, mas um agregado não altera diretamente o estado interno de outro.
 - Antes de excluir um cadastro, o caso de uso verifica vínculos que impeçam a exclusão. A persistência deve preservar a integridade desses vínculos inclusive diante de operações concorrentes; a estratégia técnica ainda será definida.
 
-Quando a reserva for realizada, o caso de uso coordena a OS e os itens de estoque: cada Item de Estoque valida a disponibilidade e reduz seu saldo, enquanto os respectivos Itens do Serviço passam para `RESERVADO`. Se não houver saldo suficiente, o item permanece `PREVISTO` e a pendência é registrada. A política de atendimento da pendência após a reposição ainda deve ser definida.
+Na inclusão ou cancelamento de um Item do Serviço, na recusa de um serviço adicional e no recebimento integral de um Pedido de Compra, o caso de uso coordena a Ordem de Serviço e o Item de Estoque na mesma transação. Cada raiz aplica e protege a mudança de seu próprio estado. Para gerar um Pedido de Compra, o caso de uso verifica que o `ServicoDaOS` de origem está aprovado antes de solicitar a geração ao agregado Item de Estoque. A rejeição do orçamento inicial finaliza a OS e cancela seus itens ativos; a recusa de um adicional cancela somente aquele serviço e seus itens. O caso de uso libera as quantidades reservadas ou remove as pendências correspondentes, sem gerar pedidos para serviços não aprovados.
 
-Conforme as aulas, a regra geral é alterar um agregado por transação. A estratégia para coordenar OS e estoque e garantir consistência em reservas concorrentes ainda deve ser definida; uma transação envolvendo múltiplos agregados é uma possibilidade técnica, não uma decisão assumida neste modelo.
+Esta coordenação transacional entre agregados é uma decisão explícita para garantir consistência imediata nesses fluxos. O caso de uso executa as operações de cada raiz na mesma transação sem permitir que uma raiz altere o estado interno da outra. Os critérios de implementação e testes para concorrência e geração duplicada de pedidos estão no [mapeamento de refatoração](../implementacao/mapeamento-refatoracao-estoque.md).
 
 ## Relação com os demais artefatos
 
@@ -187,5 +184,6 @@ Conforme as aulas, a regra geral é alterar um agregado por transação. A estra
 - A [Linguagem Ubíqua](linguagem-ubiqua.md) define os termos obrigatórios para código, APIs, testes e documentação.
 - Os [requisitos funcionais](../requisitos-funcionais.md) e a [matriz de transições](../matriz-transicoes-os.md) detalham os fluxos; [Pontos em aberto](../pontos-abertos.md) reúne as decisões pendentes.
 - A implementação deve refletir estes agregados, seus limites de consistência e as referências por identificador.
+- O [mapeamento de refatoração do fluxo de estoque](../implementacao/mapeamento-refatoracao-estoque.md) identifica os pontos do código e das PRs abertas que precisam acompanhar este modelo.
 
 Qualquer mudança em agregados, regras de transição ou limites transacionais deve atualizar este documento, a Linguagem Ubíqua e o Event Storming correspondente.

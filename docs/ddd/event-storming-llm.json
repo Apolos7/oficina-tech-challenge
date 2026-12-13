@@ -96,7 +96,7 @@
         "Executar ordem de serviço",
         "Notificação enviada informando o início da execução da ordem de serviço",
         "Registrar execução de serviços da ordem de serviço",
-        "Registrar ordem de serviço como em análise em caso de identificação de necessidade de serviços adicionais",
+        "Registrar ordem de serviço como em diagnóstico em caso de identificação de necessidade de serviços adicionais",
         "Registrar ordem de serviço como finalizada",
         "Notificar cliente da finalização da ordem de serviço",
         "Registrar ordem de serviço como entregue pelo número e mediante identificação do cliente",
@@ -122,7 +122,7 @@
         "Ordem de serviço registrada como em execução",
         "Notificação informando o início da execução enviada ao cliente",
         "Serviços da ordem de serviço são registrados como executados",
-        "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais",
+        "Ordem de serviço é registrada como em diagnóstico por necessidade de serviços adicionais",
         "Ordem de serviço é registrada como finalizada",
         "Cliente notificado sobre a finalização da ordem de serviço",
         "Ordem de serviço do número é registrada como entregue mediante identificação do cliente",
@@ -542,7 +542,7 @@
       "to": "Número da ordem de serviço gerado"
     },
     {
-      "from": "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais",
+      "from": "Ordem de serviço é registrada como em diagnóstico por necessidade de serviços adicionais",
       "to": "Registrar serviços adicionais na ordem de serviço casa identificada a necessidade"
     },
     {
@@ -566,12 +566,12 @@
       "to": "Notificação da situação entregue enviada ao cliente com número da ordem de serviço"
     },
     {
-      "from": "Registrar ordem de serviço como em análise em caso de identificação de necessidade de serviços adicionais",
-      "to": "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais"
+      "from": "Registrar ordem de serviço como em diagnóstico em caso de identificação de necessidade de serviços adicionais",
+      "to": "Ordem de serviço é registrada como em diagnóstico por necessidade de serviços adicionais"
     },
     {
       "from": "Estoque atualizado após uso de peças e insumos na ordem de serviço",
-      "to": "Registrar ordem de serviço como em análise em caso de identificação de necessidade de serviços adicionais"
+      "to": "Registrar ordem de serviço como em diagnóstico em caso de identificação de necessidade de serviços adicionais"
     },
     {
       "from": "Orçamento da ordem de serviço rejeitado",
@@ -862,8 +862,8 @@
       "to": "Notificação da situação entregue enviada ao cliente com número da ordem de serviço"
     },
     {
-      "from": "Registrar ordem de serviço como em análise em caso de identificação de necessidade de serviços adicionais",
-      "to": "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais"
+      "from": "Registrar ordem de serviço como em diagnóstico em caso de identificação de necessidade de serviços adicionais",
+      "to": "Ordem de serviço é registrada como em diagnóstico por necessidade de serviços adicionais"
     },
     {
       "from": "Validação CPF/CNPJ",
@@ -922,7 +922,7 @@
       "to": "Registrar ordem serviço como finalizada"
     },
     {
-      "from": "Ordem de serviço é registrada como em análise por necessidade de serviços adicionais",
+      "from": "Ordem de serviço é registrada como em diagnóstico por necessidade de serviços adicionais",
       "to": "Mecânico"
     },
     {
