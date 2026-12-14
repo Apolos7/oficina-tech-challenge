@@ -81,7 +81,7 @@ public final class OrdemDeServico {
 
     public void registrarItemReservado(UUID servicoDaOsId, UUID itemDoServicoId) {
         if ((status != Status.AGUARDANDO_APROVACAO && status != Status.EM_EXECUCAO)
-                || buscarServico(servicoDaOsId).situacaoOrcamentaria() != ServicoDaOS.SituacaoOrcamentaria.APROVADO) {
+                || !buscarServico(servicoDaOsId).estaAprovado()) {
             throw new IllegalStateException("Reserva exige serviço da OS aprovado");
         }
         buscarServico(servicoDaOsId).reservarItem(itemDoServicoId);
@@ -127,7 +127,7 @@ public final class OrdemDeServico {
     public void reprovarOrcamento() {
         validarDecisaoInicialDisponivel();
         servicos.stream()
-                .filter(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE)
+                .filter(ServicoDaOS::estaPendente)
                 .forEach(servico -> {
                     servico.recusarOrcamento();
                     servico.cancelarItensPrevistos();
@@ -140,7 +140,7 @@ public final class OrdemDeServico {
     public void aprovarOrcamento() {
         validarDecisaoInicialDisponivel();
         servicos.stream()
-                .filter(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE)
+                .filter(ServicoDaOS::estaPendente)
                 .forEach(ServicoDaOS::aprovarOrcamento);
         decisaoInicialRegistrada = true;
     }
@@ -160,8 +160,8 @@ public final class OrdemDeServico {
 
     public void iniciarExecucao() {
         if (status != Status.AGUARDANDO_APROVACAO || !decisaoInicialRegistrada
-                || servicos.stream().anyMatch(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE)
-                || servicos.stream().noneMatch(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.APROVADO)) {
+                || servicos.stream().anyMatch(ServicoDaOS::estaPendente)
+                || servicos.stream().noneMatch(ServicoDaOS::estaAprovado)) {
             throw new IllegalStateException("Execução exige decisão aprovada do orçamento");
         }
         status = Status.EM_EXECUCAO;

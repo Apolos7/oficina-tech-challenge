@@ -39,6 +39,8 @@ public final class ServicoDaOS {
     public BigDecimal precoAplicado() { return precoAplicado; }
     public boolean adicional() { return adicional; }
     public SituacaoOrcamentaria situacaoOrcamentaria() { return situacaoOrcamentaria; }
+    public boolean estaAprovado() { return situacaoOrcamentaria == SituacaoOrcamentaria.APROVADO; }
+    public boolean estaPendente() { return situacaoOrcamentaria == SituacaoOrcamentaria.PENDENTE; }
     public SituacaoExecucao situacaoExecucao() { return situacaoExecucao; }
     public List<ItemDoServico> itens() { return List.copyOf(itens); }
 
@@ -60,16 +62,14 @@ public final class ServicoDaOS {
     }
 
     void iniciarExecucao() {
-        if (situacaoOrcamentaria != SituacaoOrcamentaria.APROVADO
-                || situacaoExecucao != SituacaoExecucao.NAO_INICIADO) {
+        if (!estaAprovado() || situacaoExecucao != SituacaoExecucao.NAO_INICIADO) {
             throw new IllegalStateException("Somente serviço aprovado pode iniciar execução");
         }
         situacaoExecucao = SituacaoExecucao.EM_EXECUCAO;
     }
 
     void concluirExecucao() {
-        if (situacaoOrcamentaria != SituacaoOrcamentaria.APROVADO
-                || situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
+        if (!estaAprovado() || situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
             throw new IllegalStateException("Somente serviço aprovado em execução pode ser concluído");
         }
         if (itens.stream().anyMatch(item -> item.status() == ItemDoServico.Status.PREVISTO)) {
