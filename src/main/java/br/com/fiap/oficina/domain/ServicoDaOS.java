@@ -72,14 +72,14 @@ public final class ServicoDaOS {
                 || situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
             throw new IllegalStateException("Somente serviço aprovado em execução pode ser concluído");
         }
-        if (itens.stream().anyMatch(item -> item.status() == ItemDoServico.Status.PREVISTO)) {
+        if (itens.stream().anyMatch(item -> item.status() == ItemDoServico.Status.PENDENTE)) {
             throw new IllegalStateException("Serviço depende de item de estoque ainda não reservado");
         }
         situacaoExecucao = SituacaoExecucao.CONCLUIDO;
     }
 
     void reservarItem(UUID itemId) {
-        item(itemId).reservar();
+        item(itemId).registrarReserva();
     }
 
     void utilizarItem(UUID itemId) {
@@ -95,16 +95,15 @@ public final class ServicoDaOS {
         return item;
     }
 
-    void excluirItemPrevisto(UUID itemId) {
+    void cancelarItem(UUID itemId) {
         ItemDoServico item = item(itemId);
-        if (!item.estaPrevisto()) {
-            throw new IllegalStateException("Somente item previsto pode ser excluído");
-        }
-        itens.remove(item);
+        item.cancelar();
     }
 
-    void cancelarItensPrevistos() {
-        itens.stream().filter(ItemDoServico::estaPrevisto).forEach(ItemDoServico::cancelar);
+    void cancelarItensAtivos() {
+        itens.stream()
+                .filter(item -> item.status() == ItemDoServico.Status.PENDENTE || item.status() == ItemDoServico.Status.RESERVADO)
+                .forEach(ItemDoServico::cancelar);
     }
 
     ItemDoServico item(UUID itemId) {
