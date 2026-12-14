@@ -16,17 +16,21 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.UUID;
 import java.util.concurrent.Executors;
+import br.com.fiap.oficina.application.auditoria.IdentificadorUsuarioAutenticado;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 class EnversPersistenciaIT {
+    private record UsuarioTeste(String idUsuario) implements IdentificadorUsuarioAutenticado { }
     @Autowired EntityManager entityManager;
     @Autowired JdbcTemplate jdbc;
     @Autowired PlatformTransactionManager transactionManager;
 
     @BeforeEach
     void limpar() {
+        jdbc.update("DELETE FROM servico_AUD");
+        jdbc.update("DELETE FROM veiculo_AUD");
         jdbc.update("DELETE FROM cliente_AUD");
         jdbc.update("DELETE FROM REVINFO");
         jdbc.update("DELETE FROM cliente");
@@ -80,7 +84,7 @@ class EnversPersistenciaIT {
     void associaUsuarioAutenticadoARevisaoEDeixaSemAutorOperacaoSemContexto() {
         UUID comUsuario = UUID.randomUUID();
         SecurityContextHolder.getContext().setAuthentication(
-                UsernamePasswordAuthenticationToken.authenticated("usuario-123", "", java.util.List.of()));
+                UsernamePasswordAuthenticationToken.authenticated(new UsuarioTeste("usuario-123"), "", java.util.List.of()));
         try {
             transacao(() -> entityManager.persist(new ClienteJpa(comUsuario, "Ana", "52998224725", "ana@example.com", null)));
         } finally {
@@ -119,7 +123,7 @@ class EnversPersistenciaIT {
 
     private void gravarComo(String usuario, UUID id, String nome) {
         var contexto = SecurityContextHolder.createEmptyContext();
-        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(usuario, "", java.util.List.of()));
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(new UsuarioTeste(usuario), "", java.util.List.of()));
         SecurityContextHolder.setContext(contexto);
         try {
             transacao(() -> entityManager.persist(new ClienteJpa(id, nome,

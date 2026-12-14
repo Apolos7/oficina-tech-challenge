@@ -4,6 +4,7 @@ import org.hibernate.envers.RevisionListener;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import br.com.fiap.oficina.application.auditoria.IdentificadorUsuarioAutenticado;
 
 class RevisaoAuditoriaListener implements RevisionListener {
     @Override
@@ -11,8 +12,9 @@ class RevisaoAuditoriaListener implements RevisionListener {
         Authentication autenticacao = SecurityContextHolder.getContext().getAuthentication();
         if (autenticacao != null && autenticacao.isAuthenticated()
                 && !(autenticacao instanceof AnonymousAuthenticationToken)
-                && autenticacao.getName() != null && !autenticacao.getName().isBlank()) {
-            ((RevisaoAuditoria) revisionEntity).actorId = autenticacao.getName();
+                && autenticacao.getPrincipal() instanceof IdentificadorUsuarioAutenticado principal
+                && principal.idUsuario() != null && !principal.idUsuario().isBlank()) {
+            ((RevisaoAuditoria) revisionEntity).actorId = principal.idUsuario();
         }
     }
 }
