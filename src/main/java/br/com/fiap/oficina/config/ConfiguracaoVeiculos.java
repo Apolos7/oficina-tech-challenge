@@ -4,15 +4,16 @@ import br.com.fiap.oficina.adapter.out.persistence.RepositorioVeiculosPostgresql
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioVeiculos;
 import br.com.fiap.oficina.application.veiculo.CadastroVeiculos;
+import jakarta.persistence.EntityManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 class ConfiguracaoVeiculos {
     @Bean
-    RepositorioVeiculos repositorioVeiculos(JdbcTemplate jdbc) {
-        return new RepositorioVeiculosPostgresql(jdbc);
+    RepositorioVeiculos repositorioVeiculos(EntityManager entityManager, PlatformTransactionManager transactionManager) {
+        return new RepositorioVeiculosPostgresql(entityManager, transactionManager);
     }
 
     @Bean

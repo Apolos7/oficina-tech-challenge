@@ -3,41 +3,49 @@ package br.com.fiap.oficina.adapter.out.persistence;
 import br.com.fiap.oficina.application.cliente.DadosCliente;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.domain.Cliente;
-import org.springframework.jdbc.core.JdbcTemplate;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceException;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.List;
 
-public final class RepositorioClientesPostgresql implements RepositorioClientes {
-    private final JdbcTemplate jdbc;
+public class RepositorioClientesPostgresql implements RepositorioClientes {
+    private final EntityManager entityManager;
+    private final TransactionTemplate transacaoIndependente;
 
-    public RepositorioClientesPostgresql(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
+    public RepositorioClientesPostgresql(EntityManager entityManager, PlatformTransactionManager transactionManager) {
+        this.entityManager = entityManager;
+        this.transacaoIndependente = new TransactionTemplate(transactionManager);
+        this.transacaoIndependente.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<DadosCliente> buscarPorDocumento(String documento) {
-        return jdbc.query("SELECT id, nome, documento, email, telefone FROM cliente WHERE documento = ?",
-                (rs, numero) -> new DadosCliente(rs.getObject("id", UUID.class), rs.getString("nome"),
-                        rs.getString("documento"), rs.getString("email"), rs.getString("telefone")), documento)
-                .stream().findFirst();
+        return entityManager.createQuery("select c from ClienteJpa c where c.documento = :documento", ClienteJpa.class)
+                .setParameter("documento", documento).getResultList().stream().findFirst()
+                .map(RepositorioClientesPostgresql::dados);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Cliente> buscarPorId(UUID id) {
-        return jdbc.query("SELECT id, nome, documento, email, telefone FROM cliente WHERE id = ?",
-                (rs, numero) -> new DadosCliente(rs.getObject("id", UUID.class), rs.getString("nome"),
-                        rs.getString("documento"), rs.getString("email"), rs.getString("telefone")), id)
-                .stream().findFirst().map(dados -> {
-                    List<Cliente.DadosVeiculo> veiculos = jdbc.query(
-                            "SELECT id, placa, marca, modelo, ano FROM veiculo WHERE cliente_id = ?",
-                            (rs, numero) -> new Cliente.DadosVeiculo(rs.getObject("id", UUID.class),
-                                    rs.getString("placa"), rs.getString("marca"), rs.getString("modelo"),
-                                    rs.getInt("ano")), id);
-                    return Cliente.reconstituir(dados.id(), dados.nome(), dados.documento(), dados.email(),
-                            dados.telefone(), veiculos);
-                });
+        return Optional.ofNullable(entityManager.find(ClienteJpa.class, id)).map(cliente -> {
+            List<Cliente.DadosVeiculo> veiculos = entityManager
+                    .createQuery("select v from VeiculoJpa v where v.clienteId = :clienteId order by v.id", VeiculoJpa.class)
+                    .setParameter("clienteId", id).getResultList().stream()
+                    .map(veiculo -> new Cliente.DadosVeiculo(veiculo.id, veiculo.placa, veiculo.marca,
+                            veiculo.modelo, veiculo.ano)).toList();
+            return Cliente.reconstituir(cliente.id, cliente.nome, cliente.documento, cliente.email,
+                    cliente.telefone, veiculos);
+        });
     }
 
     @Override
@@ -45,8 +53,31 @@ public final class RepositorioClientesPostgresql implements RepositorioClientes 
         if (cliente.possuiVeiculos()) {
             throw new IllegalArgumentException("Cadastro de cliente com veículos ainda não é suportado");
         }
-        return jdbc.update("INSERT INTO cliente (id, nome, documento, email, telefone) VALUES (?, ?, ?, ?, ?) "
-                        + "ON CONFLICT (documento) DO NOTHING", cliente.id(), cliente.nome(), cliente.documento(),
-                cliente.email(), cliente.telefone()) == 1;
+        try {
+            return Boolean.TRUE.equals(transacaoIndependente.execute(status -> {
+                entityManager.persist(new ClienteJpa(cliente.id(), cliente.nome(), cliente.documento(),
+                        cliente.email(), cliente.telefone()));
+                entityManager.flush();
+                return true;
+            }));
+        } catch (RuntimeException exception) {
+            if (violacaoDeRestricao(exception)) return false;
+            throw exception;
+        }
+    }
+
+    private static DadosCliente dados(ClienteJpa cliente) {
+        return new DadosCliente(cliente.id, cliente.nome, cliente.documento, cliente.email, cliente.telefone);
+    }
+
+    private static boolean violacaoDeRestricao(Throwable erro) {
+        while (erro != null) {
+            if (erro instanceof ConstraintViolationException) return true;
+            if (erro instanceof SQLException sql && ("23505".equals(sql.getSQLState()) || "23000".equals(sql.getSQLState()))) {
+                return true;
+            }
+            erro = erro.getCause();
+        }
+        return false;
     }
 }
