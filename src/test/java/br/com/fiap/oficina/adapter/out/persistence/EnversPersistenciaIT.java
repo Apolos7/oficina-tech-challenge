@@ -29,8 +29,6 @@ class EnversPersistenciaIT {
 
     @BeforeEach
     void limpar() {
-        jdbc.update("DELETE FROM servico_AUD");
-        jdbc.update("DELETE FROM veiculo_AUD");
         jdbc.update("DELETE FROM cliente_AUD");
         jdbc.update("DELETE FROM REVINFO");
         jdbc.update("DELETE FROM cliente");
@@ -100,6 +98,36 @@ class EnversPersistenciaIT {
         assertNull(jdbc.queryForObject(
                 "SELECT ACTOR_ID FROM REVINFO r JOIN cliente_AUD a ON a.REV = r.REV WHERE a.id = ?",
                 String.class, semUsuario));
+    }
+
+    @Test
+    void compartilhaRevisaoEAutorEntreAlteracoesDaMesmaTransacao() {
+        UUID primeiro = UUID.randomUUID();
+        UUID segundo = UUID.randomUUID();
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                new UsuarioTeste("usuario-transacao"), "", java.util.List.of()));
+        SecurityContextHolder.setContext(contexto);
+        try {
+            transacao(() -> {
+                entityManager.persist(new ClienteJpa(primeiro, "Ana", "52998224725", "ana@example.com", null));
+                entityManager.persist(new ClienteJpa(segundo, "Bia", "11144477735", "bia@example.com", null));
+            });
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+
+        var revisoes = jdbc.query("""
+                SELECT a.id, a.REV, r.ACTOR_ID
+                FROM cliente_AUD a JOIN REVINFO r ON r.REV = a.REV
+                WHERE a.id IN (?, ?)
+                """, (rs, row) -> new Object[]{rs.getObject("id", UUID.class), rs.getInt("REV"), rs.getString("ACTOR_ID")},
+                primeiro, segundo);
+
+        assertEquals(2, revisoes.size());
+        assertEquals(revisoes.get(0)[1], revisoes.get(1)[1]);
+        assertEquals("usuario-transacao", revisoes.get(0)[2]);
+        assertEquals("usuario-transacao", revisoes.get(1)[2]);
     }
 
     @Test
