@@ -139,6 +139,8 @@ O Surefire executa classes `*Test.java` durante a fase `test`. O Failsafe execut
 
 Os testes usam H2 em memória, incluindo os testes de integração e de migrations. Não é necessário iniciar o PostgreSQL nem carregar `DATABASE_URL`, `DATABASE_USERNAME` ou `DATABASE_PASSWORD` para executá-los. O PostgreSQL continua sendo o banco da aplicação; H2 é usado apenas no escopo de testes. Os testes de migrations verificam execução fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
+Para validar concorrência e rollback diretamente no PostgreSQL 19, use o perfil opcional `postgres-integration`; instruções, estratégia e resultados estão em [Validação de concorrência no PostgreSQL](docs/implementacao/validacao-concorrencia-postgresql.md).
+
 ## Documentação da API
 
 ## Decisão e justificativa do banco de dados
