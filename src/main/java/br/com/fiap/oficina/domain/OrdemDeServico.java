@@ -1,10 +1,10 @@
 package br.com.fiap.oficina.domain;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import java.math.BigDecimal;
 
 public final class OrdemDeServico {
     public enum Status { RECEBIDA, EM_DIAGNOSTICO, AGUARDANDO_APROVACAO, EM_EXECUCAO, FINALIZADA }
@@ -13,9 +13,9 @@ public final class OrdemDeServico {
     private final UUID clienteId;
     private final UUID veiculoId;
     private final List<ServicoDaOS> servicos = new ArrayList<>();
-    private final List<ReparoAdicional> reparosAdicionais = new ArrayList<>();
     private Status status = Status.RECEBIDA;
-    private Orcamento orcamento;
+    private boolean orcamentoEnviado;
+    private boolean decisaoInicialRegistrada;
 
     private OrdemDeServico(UUID id, UUID clienteId, UUID veiculoId) {
         this.id = id;
@@ -36,25 +36,33 @@ public final class OrdemDeServico {
     public UUID clienteId() { return clienteId; }
     public UUID veiculoId() { return veiculoId; }
     public Status status() { return status; }
-    public Orcamento orcamento() { return orcamento; }
+    public Orcamento orcamento() { return Orcamento.calcular(servicos); }
     public List<ServicoDaOS> servicos() { return List.copyOf(servicos); }
-    public List<ReparoAdicional> reparosAdicionais() { return List.copyOf(reparosAdicionais); }
 
-    public ServicoDaOS adicionarServico(UUID servicoId, String descricao, java.math.BigDecimal precoAplicado) {
+    public ServicoDaOS adicionarServico(UUID servicoId, String descricao, BigDecimal precoAplicado) {
         validarAntesDoOrcamento();
-        ServicoDaOS servico = new ServicoDaOS(servicoId, descricao, precoAplicado);
+        ServicoDaOS servico = new ServicoDaOS(servicoId, descricao, precoAplicado, false);
         servicos.add(servico);
         return servico;
     }
 
-    public ItemDoServico adicionarItem(UUID servicoDaOsId, UUID itemEstoqueId, int quantidade, java.math.BigDecimal precoUnitarioAplicado) {
+    public ServicoDaOS adicionarServicoAdicional(UUID servicoId, String descricao, BigDecimal precoAplicado) {
+        if (status != Status.EM_DIAGNOSTICO) {
+            throw new IllegalStateException("Serviço adicional só pode ser incluído durante diagnóstico");
+        }
+        ServicoDaOS servico = new ServicoDaOS(servicoId, descricao, precoAplicado, true);
+        servicos.add(servico);
+        return servico;
+    }
+
+    public ItemDoServico adicionarItem(UUID servicoDaOsId, UUID itemEstoqueId, int quantidade, BigDecimal precoUnitarioAplicado) {
         validarAntesDoOrcamento();
         return buscarServico(servicoDaOsId).adicionarItem(itemEstoqueId, quantidade, precoUnitarioAplicado);
     }
 
     public void excluirItemPrevisto(UUID servicoDaOsId, UUID itemDoServicoId) {
         validarAntesDoOrcamento();
-        if (orcamento != null) {
+        if (orcamentoEnviado) {
             throw new IllegalStateException("Item só pode ser excluído antes da decisão do orçamento");
         }
         buscarServico(servicoDaOsId).excluirItemPrevisto(itemDoServicoId);
@@ -62,8 +70,8 @@ public final class OrdemDeServico {
 
     public void registrarItemReservado(UUID servicoDaOsId, UUID itemDoServicoId) {
         if ((status != Status.AGUARDANDO_APROVACAO && status != Status.EM_EXECUCAO)
-                || orcamento == null || !orcamento.aprovado()) {
-            throw new IllegalStateException("Reserva exige orçamento aprovado");
+                || buscarServico(servicoDaOsId).situacaoOrcamentaria() != ServicoDaOS.SituacaoOrcamentaria.APROVADO) {
+            throw new IllegalStateException("Reserva exige serviço da OS aprovado");
         }
         buscarItem(servicoDaOsId, itemDoServicoId).reservar();
     }
@@ -86,61 +94,55 @@ public final class OrdemDeServico {
         if (status != Status.EM_DIAGNOSTICO) {
             throw new IllegalStateException("Orçamento só pode ser gerado durante o diagnóstico");
         }
-        if (orcamento != null) {
-            throw new IllegalStateException("Orçamento já foi gerado");
+        if (orcamentoEnviado) {
+            throw new IllegalStateException("Orçamento já foi enviado");
         }
-        orcamento = Orcamento.gerar(servicos);
+        orcamentoEnviado = true;
         status = Status.AGUARDANDO_APROVACAO;
-        return orcamento;
+        return orcamento();
     }
 
     public void reprovarOrcamento() {
-        if (status != Status.AGUARDANDO_APROVACAO || orcamento == null
-                || orcamento.status() != Orcamento.Status.AGUARDANDO_APROVACAO) {
-            throw new IllegalStateException("Orçamento já recebeu uma decisão");
-        }
-        for (ServicoDaOS servico : servicos) {
-            servico.cancelarItensPrevistos();
-        }
-        orcamento.reprovar();
+        validarDecisaoInicialDisponivel();
+        servicos.stream()
+                .filter(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE)
+                .forEach(servico -> {
+                    servico.recusarOrcamento();
+                    servico.cancelarItensPrevistos();
+                });
+        decisaoInicialRegistrada = true;
         status = Status.FINALIZADA;
     }
 
     public void aprovarOrcamento() {
-        if (status != Status.AGUARDANDO_APROVACAO || orcamento == null
-                || orcamento.status() != Orcamento.Status.AGUARDANDO_APROVACAO) {
-            throw new IllegalStateException("Orçamento já recebeu uma decisão");
-        }
-        orcamento.aprovar();
+        validarDecisaoInicialDisponivel();
+        servicos.stream()
+                .filter(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE)
+                .forEach(ServicoDaOS::aprovarOrcamento);
+        decisaoInicialRegistrada = true;
     }
 
     public void iniciarExecucao() {
-        if (status != Status.AGUARDANDO_APROVACAO || orcamento == null || !orcamento.aprovado()) {
-            throw new IllegalStateException("Execução exige orçamento aprovado");
+        if (status != Status.AGUARDANDO_APROVACAO || !decisaoInicialRegistrada
+                || servicos.stream().anyMatch(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE)
+                || servicos.stream().noneMatch(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.APROVADO)) {
+            throw new IllegalStateException("Execução exige decisão aprovada do orçamento");
         }
         status = Status.EM_EXECUCAO;
     }
 
-    public ReparoAdicional proporReparoAdicional(UUID servicoId, String descricao, BigDecimal valorProposto) {
-        validarNaoFinalizada();
-        ReparoAdicional reparo = new ReparoAdicional(servicoId, descricao, valorProposto);
-        reparosAdicionais.add(reparo);
-        return reparo;
+    public void iniciarExecucaoServico(UUID servicoDaOsId) {
+        if (status != Status.EM_EXECUCAO) {
+            throw new IllegalStateException("Serviço só pode iniciar durante execução da OS");
+        }
+        buscarServico(servicoDaOsId).iniciarExecucao();
     }
 
-    public void autorizarReparoAdicional(UUID reparoId) {
-        validarNaoFinalizada();
-        buscarReparoAdicional(reparoId).autorizar();
-    }
-
-    public void recusarReparoAdicional(UUID reparoId) {
-        validarNaoFinalizada();
-        buscarReparoAdicional(reparoId).recusar();
-    }
-
-    public void registrarExecucaoReparoAdicional(UUID reparoId) {
-        validarNaoFinalizada();
-        buscarReparoAdicional(reparoId).executar();
+    public void concluirServico(UUID servicoDaOsId) {
+        if (status != Status.EM_EXECUCAO) {
+            throw new IllegalStateException("Serviço só pode ser concluído durante execução da OS");
+        }
+        buscarServico(servicoDaOsId).concluirExecucao();
     }
 
     private ServicoDaOS buscarServico(UUID id) {
@@ -155,23 +157,15 @@ public final class OrdemDeServico {
         return buscarServico(servicoDaOsId).item(itemDoServicoId);
     }
 
-    private ReparoAdicional buscarReparoAdicional(UUID id) {
-        Objects.requireNonNull(id, "Reparo adicional é obrigatório");
-        return reparosAdicionais.stream()
-                .filter(reparo -> reparo.id().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Reparo adicional não pertence à OS"));
-    }
-
-    private void validarNaoFinalizada() {
-        if (status == Status.FINALIZADA) {
-            throw new IllegalStateException("OS finalizada não permite alterações");
+    private void validarDecisaoInicialDisponivel() {
+        if (status != Status.AGUARDANDO_APROVACAO || !orcamentoEnviado || decisaoInicialRegistrada) {
+            throw new IllegalStateException("Orçamento não está aguardando decisão inicial");
         }
     }
 
     private void validarAntesDoOrcamento() {
-        if (status != Status.RECEBIDA && status != Status.EM_DIAGNOSTICO) {
-            throw new IllegalStateException("Serviços e itens só podem ser alterados antes da geração do orçamento");
+        if ((status != Status.RECEBIDA && status != Status.EM_DIAGNOSTICO) || orcamentoEnviado) {
+            throw new IllegalStateException("Serviços e itens só podem ser alterados antes do envio do orçamento");
         }
     }
 }

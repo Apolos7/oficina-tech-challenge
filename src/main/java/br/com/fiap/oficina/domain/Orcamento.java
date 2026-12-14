@@ -2,42 +2,24 @@ package br.com.fiap.oficina.domain;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
-public final class Orcamento {
-    public enum Status { AGUARDANDO_APROVACAO, APROVADO, REPROVADO }
-
-    private final BigDecimal valorTotal;
-    private Status status = Status.AGUARDANDO_APROVACAO;
-
-    private Orcamento(BigDecimal valorTotal) {
-        this.valorTotal = valorTotal;
+public record Orcamento(BigDecimal valorAprovado, BigDecimal valorPendente) {
+    public Orcamento {
+        Objects.requireNonNull(valorAprovado, "Total aprovado é obrigatório");
+        Objects.requireNonNull(valorPendente, "Total pendente é obrigatório");
     }
 
-    static Orcamento gerar(List<ServicoDaOS> servicos) {
-        BigDecimal total = servicos.stream()
-                .map(ServicoDaOS::valorTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return new Orcamento(total);
-    }
-
-    public BigDecimal valorTotal() { return valorTotal; }
-    public Status status() { return status; }
-
-    boolean aprovado() { return status == Status.APROVADO; }
-
-    void aprovar() {
-        exigirAguardandoAprovacao();
-        status = Status.APROVADO;
-    }
-
-    void reprovar() {
-        exigirAguardandoAprovacao();
-        status = Status.REPROVADO;
-    }
-
-    private void exigirAguardandoAprovacao() {
-        if (status != Status.AGUARDANDO_APROVACAO) {
-            throw new IllegalStateException("Orçamento já recebeu uma decisão");
+    static Orcamento calcular(List<ServicoDaOS> servicos) {
+        BigDecimal aprovado = BigDecimal.ZERO;
+        BigDecimal pendente = BigDecimal.ZERO;
+        for (ServicoDaOS servico : servicos) {
+            if (servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.APROVADO) {
+                aprovado = aprovado.add(servico.valorTotal());
+            } else if (servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE) {
+                pendente = pendente.add(servico.valorTotal());
+            }
         }
+        return new Orcamento(aprovado, pendente);
     }
 }
