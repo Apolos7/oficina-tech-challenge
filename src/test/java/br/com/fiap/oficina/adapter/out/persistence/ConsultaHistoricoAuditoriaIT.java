@@ -7,6 +7,7 @@ import br.com.fiap.oficina.application.auditoria.IdentificadorUsuarioAutenticado
 import br.com.fiap.oficina.application.auditoria.TipoOperacaoAuditoria;
 import br.com.fiap.oficina.application.auditoria.TipoRegistroAuditoria;
 import br.com.fiap.oficina.application.port.in.GestaoClientes;
+import br.com.fiap.oficina.application.port.in.GestaoVeiculos;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,7 @@ class ConsultaHistoricoAuditoriaIT {
 
     @Autowired ConsultarHistoricoAuditoria consulta;
     @Autowired GestaoClientes clientes;
+    @Autowired GestaoVeiculos veiculos;
     @Autowired JdbcTemplate jdbc;
 
     @BeforeEach
@@ -61,6 +63,21 @@ class ConsultaHistoricoAuditoriaIT {
         assertEquals("[REDACTADO]", evento.alteracoes().get("email").atual());
         assertFalse(evento.alteracoes().toString().contains("52998224725"));
         assertFalse(evento.alteracoes().toString().contains("ana@example.com"));
+    }
+
+    @Test
+    void consultaHistoricoDeVeiculoComCamposAlterados() {
+        autenticar("auditor-veiculo", "AUDITORIA_CONSULTAR");
+        UUID clienteId = clientes.cadastrar("Bia", "11144477735", "bia@example.com", "71988888888").id();
+        UUID veiculoId = veiculos.cadastrar(clienteId, "ABC1234", "Fiat", "Uno", 2020).id();
+
+        var evento = consulta.consultar(TipoRegistroAuditoria.VEICULO, veiculoId).getFirst();
+
+        assertEquals(veiculoId, evento.registroId());
+        assertEquals("auditor-veiculo", evento.usuarioId());
+        assertEquals(TipoOperacaoAuditoria.INCLUSAO, evento.operacao());
+        assertEquals("ABC1234", evento.alteracoes().get("placa").atual());
+        assertEquals(clienteId, evento.alteracoes().get("clienteId").atual());
     }
 
     @Test
