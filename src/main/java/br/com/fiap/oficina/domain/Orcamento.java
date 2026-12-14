@@ -14,9 +14,9 @@ public record Orcamento(BigDecimal valorAprovado, BigDecimal valorPendente) {
         BigDecimal aprovado = BigDecimal.ZERO;
         BigDecimal pendente = BigDecimal.ZERO;
         for (ServicoDaOS servico : servicos) {
-            if (servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.APROVADO) {
+            if (servico.estaAprovado()) {
                 aprovado = aprovado.add(servico.valorTotal());
-            } else if (servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE) {
+            } else if (servico.estaPendente()) {
                 pendente = pendente.add(servico.valorTotal());
             }
         }

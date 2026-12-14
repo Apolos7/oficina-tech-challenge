@@ -17,7 +17,7 @@ class ServicoDaOSTest {
         assertFalse(solicitado.adicional());
         assertTrue(adicional.adicional());
         assertEquals(2, ordem.servicos().size());
-        assertEquals(ServicoDaOS.SituacaoOrcamentaria.PENDENTE, adicional.situacaoOrcamentaria());
+        assertTrue(adicional.estaPendente());
     }
 
     @Test
@@ -35,6 +35,7 @@ class ServicoDaOSTest {
         assertEquals(new BigDecimal("110.00"), orcamento.valorAprovado());
         assertEquals(new BigDecimal("80.00"), orcamento.valorPendente());
         pendente.recusarOrcamento();
+        assertFalse(pendente.estaPendente());
         assertEquals(BigDecimal.ZERO, ordem.orcamento().valorPendente());
     }
 
@@ -55,7 +56,7 @@ class ServicoDaOSTest {
         recusado.recusarOrcamento();
         comRecusado.aprovarOrcamento();
         comRecusado.iniciarExecucao();
-        assertEquals(ServicoDaOS.SituacaoOrcamentaria.APROVADO, aprovado.situacaoOrcamentaria());
+        assertTrue(aprovado.estaAprovado());
         assertThrows(IllegalStateException.class, () -> comRecusado.iniciarExecucaoServico(recusado.id()));
         assertThrows(IllegalStateException.class, () -> comRecusado.concluirServico(recusado.id()));
     }
