@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.adapter.out.persistence;
 
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.ordemservico.ReferenciaItemDoServico;
 import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.ServicoDaOS;
@@ -30,6 +31,14 @@ public final class RepositorioOrdensDeServicoPostgresql implements RepositorioOr
                         rs.getString("forma_encerramento") == null ? null
                                 : OrdemDeServico.FormaEncerramento.valueOf(rs.getString("forma_encerramento"))), id)
                 .stream().findFirst();
+    }
+
+    @Override
+    public Optional<ReferenciaItemDoServico> buscarReferenciaDoItem(UUID itemDoServicoId) {
+        return jdbc.query("SELECT s.ordem_servico_id, i.item_estoque_id FROM item_do_servico i "
+                        + "JOIN servico_os s ON s.id = i.servico_os_id WHERE i.id = ?",
+                (rs, row) -> new ReferenciaItemDoServico(rs.getObject("ordem_servico_id", UUID.class),
+                        rs.getObject("item_estoque_id", UUID.class)), itemDoServicoId).stream().findFirst();
     }
 
     private List<ServicoDaOS> carregarServicos(UUID ordemId) {

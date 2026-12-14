@@ -115,6 +115,23 @@ public final class OrdemDeServico {
         servico.reservarItem(itemDoServicoId);
     }
 
+    public boolean itemPendenteDeServicoAprovado(UUID itemDoServicoId) {
+        ServicoDaOS servico = buscarServicoDoItem(itemDoServicoId);
+        return servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.APROVADO
+                && servico.itemPendente(itemDoServicoId);
+    }
+
+    public void registrarReservaDePedidoDeCompra(UUID itemDoServicoId) {
+        if (status != Status.AGUARDANDO_APROVACAO && status != Status.EM_EXECUCAO) {
+            throw new IllegalStateException("Recebimento exige orçamento aprovado e OS ativa");
+        }
+        ServicoDaOS servico = buscarServicoDoItem(itemDoServicoId);
+        if (servico.situacaoOrcamentaria() != ServicoDaOS.SituacaoOrcamentaria.APROVADO) {
+            throw new IllegalStateException("Pedido de compra exige serviço da OS aprovado");
+        }
+        servico.reservarItem(itemDoServicoId);
+    }
+
     public void registrarItemUtilizado(UUID servicoDaOsId, UUID itemDoServicoId) {
         if (status != Status.EM_EXECUCAO) {
             throw new IllegalStateException("Execução exige orçamento aprovado e OS em execução");
@@ -251,6 +268,14 @@ public final class OrdemDeServico {
                 .filter(servico -> servico.id().equals(id))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Serviço não pertence à OS"));
+    }
+
+    private ServicoDaOS buscarServicoDoItem(UUID itemDoServicoId) {
+        Objects.requireNonNull(itemDoServicoId, "Item do serviço é obrigatório");
+        return servicos.stream()
+                .filter(servico -> servico.possuiItem(itemDoServicoId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Item do serviço não pertence à OS"));
     }
 
     private void validarDecisaoInicialDisponivel() {
