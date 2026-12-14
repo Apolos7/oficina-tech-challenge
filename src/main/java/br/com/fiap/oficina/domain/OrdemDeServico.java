@@ -64,7 +64,7 @@ public final class OrdemDeServico {
     public ItemDoServico adicionarItem(UUID servicoDaOsId, UUID itemEstoqueId, int quantidade, BigDecimal precoUnitarioAplicado) {
         validarDiagnostico();
         ServicoDaOS servico = buscarServico(servicoDaOsId);
-        if (servico.situacaoOrcamentaria() != ServicoDaOS.SituacaoOrcamentaria.PENDENTE) {
+        if (!servico.estaPendente()) {
             throw new IllegalStateException("Itens só podem ser alterados em serviço ainda não aprovado");
         }
         return servico.adicionarItem(itemEstoqueId, quantidade, precoUnitarioAplicado);
@@ -73,7 +73,7 @@ public final class OrdemDeServico {
     public void cancelarItem(UUID servicoDaOsId, UUID itemDoServicoId) {
         validarDiagnostico();
         ServicoDaOS servico = buscarServico(servicoDaOsId);
-        if (servico.situacaoOrcamentaria() != ServicoDaOS.SituacaoOrcamentaria.PENDENTE) {
+        if (!servico.estaPendente()) {
             throw new IllegalStateException("Item só pode ser excluído de serviço ainda não aprovado");
         }
         servico.cancelarItem(itemDoServicoId);
@@ -82,9 +82,9 @@ public final class OrdemDeServico {
     public void registrarItemReservado(UUID servicoDaOsId, UUID itemDoServicoId) {
         ServicoDaOS servico = buscarServico(servicoDaOsId);
         boolean reservaDuranteDiagnostico = status == Status.EM_DIAGNOSTICO
-                && servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE;
+                && servico.estaPendente();
         boolean reservaDeServicoAprovado = (status == Status.AGUARDANDO_APROVACAO || status == Status.EM_EXECUCAO)
-                && servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.APROVADO;
+                && servico.estaAprovado();
         if (!reservaDuranteDiagnostico && !reservaDeServicoAprovado) {
             throw new IllegalStateException("Reserva exige diagnóstico ativo ou serviço da OS aprovado");
         }
@@ -131,7 +131,7 @@ public final class OrdemDeServico {
     public void reprovarOrcamento() {
         validarDecisaoInicialDisponivel();
         servicos.stream()
-                .filter(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE)
+                .filter(ServicoDaOS::estaPendente)
                 .forEach(servico -> {
                     servico.recusarOrcamento();
                     servico.cancelarItensAtivos();
@@ -144,7 +144,7 @@ public final class OrdemDeServico {
     public void aprovarOrcamento() {
         validarDecisaoInicialDisponivel();
         servicos.stream()
-                .filter(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE)
+                .filter(ServicoDaOS::estaPendente)
                 .forEach(ServicoDaOS::aprovarOrcamento);
         decisaoInicialRegistrada = true;
     }
@@ -164,8 +164,8 @@ public final class OrdemDeServico {
 
     public void iniciarExecucao() {
         if (status != Status.AGUARDANDO_APROVACAO || !decisaoInicialRegistrada
-                || servicos.stream().anyMatch(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE)
-                || servicos.stream().noneMatch(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.APROVADO)) {
+                || servicos.stream().anyMatch(ServicoDaOS::estaPendente)
+                || servicos.stream().noneMatch(ServicoDaOS::estaAprovado)) {
             throw new IllegalStateException("Execução exige decisão aprovada do orçamento");
         }
         status = Status.EM_EXECUCAO;
@@ -187,8 +187,8 @@ public final class OrdemDeServico {
 
     public void finalizarExecucao() {
         if (status != Status.EM_EXECUCAO || servicos.stream()
-                .filter(servico -> servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.APROVADO)
-                .anyMatch(servico -> servico.situacaoExecucao() != ServicoDaOS.SituacaoExecucao.CONCLUIDO)) {
+                .filter(ServicoDaOS::estaAprovado)
+                .anyMatch(servico -> !servico.estaConcluido())) {
             throw new IllegalStateException("Todos os serviços aprovados devem ser concluídos antes de finalizar a OS");
         }
         formaEncerramento = FormaEncerramento.CONCLUSAO_SERVICOS;
@@ -234,7 +234,7 @@ public final class OrdemDeServico {
             throw new IllegalStateException("Não há rodada adicional aguardando decisões");
         }
         ServicoDaOS servico = buscarServico(servicoDaOsId);
-        if (!servico.adicional() || servico.situacaoOrcamentaria() != ServicoDaOS.SituacaoOrcamentaria.PENDENTE) {
+        if (!servico.adicional() || !servico.estaPendente()) {
             throw new IllegalStateException("Somente serviço adicional pendente pode receber decisão");
         }
         return servico;
@@ -242,7 +242,7 @@ public final class OrdemDeServico {
 
     private boolean adicionalPendente(ServicoDaOS servico) {
         return servico.adicional()
-                && servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.PENDENTE;
+                && servico.estaPendente();
     }
 
     private void retornarAExecucaoSeDecisoesAdicionaisConcluidas() {

@@ -32,6 +32,9 @@ public final class ItemDoServico {
     public BigDecimal precoUnitarioAplicado() { return precoUnitarioAplicado; }
     public BigDecimal valorTotal() { return precoUnitarioAplicado.multiply(BigDecimal.valueOf(quantidade)); }
     public Status status() { return status; }
+    boolean estaCancelado() { return status == Status.CANCELADO; }
+    boolean estaPendente() { return status == Status.PENDENTE; }
+    boolean estaReservado() { return status == Status.RESERVADO; }
 
     void registrarReserva() {
         exigirStatus(Status.PENDENTE);
