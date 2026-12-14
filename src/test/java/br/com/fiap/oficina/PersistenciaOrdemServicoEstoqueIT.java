@@ -9,6 +9,7 @@ import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
 import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
+import br.com.fiap.oficina.application.port.in.ConsultaOrcamentoDaOS;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
@@ -43,6 +44,7 @@ class PersistenciaOrdemServicoEstoqueIT {
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
     @Autowired private GestaoPedidosDeCompra gestaoPedidos;
+    @Autowired private ConsultaOrcamentoDaOS consultaOrcamento;
     @Autowired private JdbcTemplate jdbc;
 
     @Test
@@ -401,6 +403,60 @@ class PersistenciaOrdemServicoEstoqueIT {
         ItemEstoque estoque = repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow();
         assertEquals(List.of(new PendenciaDeEstoque(item.id(), 2)), estoque.pendencias());
         assertEquals(PedidoDeCompra.Status.AGUARDANDO_RECEBIMENTO, estoque.pedidosDeCompra().getFirst().status());
+    }
+
+    @Test
+    void consultaTotaisAprovadosPendentesEIgnoraServicosRecusados() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 1);
+        UUID servicoInicialId = ordem.servicos().getFirst().id();
+        var itemInicial = gestaoItens.adicionar(ordem.id(), servicoInicialId, dados.itemEstoqueId(), 1,
+                new BigDecimal("10"));
+        assertEquals(0, consultaOrcamento.consultar(ordem.id()).orElseThrow().valorPendente()
+                .compareTo(new BigDecimal("110")));
+
+        OrdemDeServico composicaoInicial = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        composicaoInicial.gerarOrcamento();
+        composicaoInicial.aprovarOrcamento();
+        composicaoInicial.iniciarExecucao();
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(composicaoInicial));
+        var aprovado = consultaOrcamento.consultar(ordem.id()).orElseThrow();
+        assertEquals(0, aprovado.valorAprovado().compareTo(new BigDecimal("110")));
+        assertEquals(0, aprovado.valorPendente().compareTo(BigDecimal.ZERO));
+
+        OrdemDeServico emExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        emExecucao.iniciarDiagnosticoAdicional();
+        var servicoAdicional = emExecucao.adicionarServicoAdicional(dados.servicoCatalogoId(),
+                "Serviço descoberto", new BigDecimal("20"));
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(emExecucao));
+        var itemAdicional = gestaoItens.adicionar(ordem.id(), servicoAdicional.id(), dados.itemEstoqueId(), 2,
+                new BigDecimal("10"));
+        OrdemDeServico rodadaAdicional = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        rodadaAdicional.gerarOrcamento();
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(rodadaAdicional));
+        var aguardandoDecisao = consultaOrcamento.consultar(ordem.id()).orElseThrow();
+        assertEquals(0, aguardandoDecisao.valorAprovado().compareTo(new BigDecimal("110")));
+        assertEquals(0, aguardandoDecisao.valorPendente().compareTo(new BigDecimal("40")));
+
+        jdbc.update("UPDATE servico SET preco = ? WHERE id = ?", new BigDecimal("999"), dados.servicoCatalogoId());
+        OrdemDeServico comCatalogoAlterado = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        ServicoDaOS servicoInicialRecuperado = comCatalogoAlterado.servicos().stream()
+                .filter(servico -> servico.id().equals(servicoInicialId)).findFirst().orElseThrow();
+        assertEquals(dados.servicoCatalogoId(), servicoInicialRecuperado.servicoId());
+        assertEquals(0, servicoInicialRecuperado.precoAplicado().compareTo(new BigDecimal("100")));
+
+        gestaoItens.recusarServicoAdicional(ordem.id(), servicoAdicional.id());
+        var depoisDaRecusa = consultaOrcamento.consultar(ordem.id()).orElseThrow();
+        assertEquals(0, depoisDaRecusa.valorAprovado().compareTo(new BigDecimal("110")));
+        assertEquals(0, depoisDaRecusa.valorPendente().compareTo(BigDecimal.ZERO));
+        assertEquals(ItemDoServico.Status.CANCELADO, repositorioOrdens.buscarPorId(ordem.id()).orElseThrow()
+                .servicos().stream().filter(ServicoDaOS::adicional).findFirst().orElseThrow().itens().getFirst().status());
+        assertEquals(itemAdicional.id(), repositorioOrdens.buscarPorId(ordem.id()).orElseThrow()
+                .servicos().stream().filter(ServicoDaOS::adicional).findFirst().orElseThrow().itens().getFirst().id());
+        assertEquals(ItemDoServico.Status.RESERVADO, repositorioOrdens.buscarPorId(ordem.id()).orElseThrow()
+                .servicos().stream().filter(servico -> servico.id().equals(servicoInicialId)).findFirst().orElseThrow()
+                .itens().getFirst().status());
+        assertEquals(dados.itemEstoqueId(), itemInicial.itemEstoqueId());
     }
 
     private Dados prepararDados() {
