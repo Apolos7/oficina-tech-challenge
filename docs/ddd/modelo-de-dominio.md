@@ -65,7 +65,7 @@ Uma OS precisa conter ao menos um `ServicoDaOS` para iniciar o diagnóstico e en
 
 **Casos de uso e consultas:** criar, listar, consultar e detalhar OS. O cliente pode consultar o andamento e acessar o orçamento; os atendimentos anteriores devem ser recuperáveis como histórico de cliente e veículo. Listagens e consultas podem usar modelos de leitura e não precisam ser operações da raiz.
 
-O número da OS é um identificador único em formato UUID, gerado no recebimento. O histórico usa os dados transacionais armazenados e os logs da aplicação; quais fatos estarão disponíveis e os detalhes de consulta ainda serão definidos.
+O número da OS é um identificador único em formato UUID, gerado no recebimento. O histórico considera os dados transacionais armazenados, as revisões de auditoria mantidas pelo Hibernate Envers e os logs da aplicação, conforme a [ADR-005](../adr/ADR-005-adocao-hibernate-envers.md). Quais fatos de negócio serão apresentados e os detalhes de consulta ainda serão definidos.
 
 #### Reparos adicionais
 
@@ -73,7 +73,7 @@ Os serviços solicitados pelo cliente são registrados enquanto a OS está `RECE
 
 Ao enviar o orçamento, a OS passa a **Aguardando aprovação** e a composição enviada fica congelada. Na aprovação inicial, todos os serviços ativos incluídos são marcados como `APROVADO`. Se uma nova necessidade for identificada durante a execução, uma ação do mecânico retorna a OS a **Em diagnóstico**; após incluir os novos serviços adicionais, ele envia novamente o orçamento e a OS volta a **Aguardando aprovação**. O cliente decide cada adicional pendente. A aprovação muda somente esse serviço para `APROVADO` e seu valor passa a integrar o total aprovado atual. A recusa muda sua situação para `RECUSADO`, cancela o serviço e seus itens de estoque e não finaliza a OS. Resolvidas as decisões dos adicionais, a OS retorna a **Em execução**. A recusa do orçamento inicial permanece distinta: finaliza a OS e cancela seus itens ainda ativos.
 
-O total aprovado é calculado somando os serviços ativos com situação `APROVADO`; o orçamento pendente é calculado somando os serviços ativos com situação `PENDENTE`. Serviços `RECUSADO` são excluídos. Esses valores são cálculos do estado atual da OS, sem guardar um total histórico inicial ou acumulado separado. O registro histórico das alterações cabe à estratégia de auditoria da aplicação; pagamentos não fazem parte deste escopo.
+O total aprovado é calculado somando os serviços ativos com situação `APROVADO`; o orçamento pendente é calculado somando os serviços ativos com situação `PENDENTE`. Serviços `RECUSADO` são excluídos. Esses valores são cálculos do estado atual da OS, sem guardar um total histórico inicial ou acumulado separado. As alterações persistidas são auditadas conforme a estratégia da [ADR-005](../adr/ADR-005-adocao-hibernate-envers.md); os fatos de negócio e sua apresentação no histórico ainda serão detalhados. Pagamentos não fazem parte deste escopo.
 
 ### Item de Estoque
 
