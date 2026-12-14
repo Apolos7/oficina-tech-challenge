@@ -42,11 +42,12 @@ public final class ServicoDaOS {
     public boolean estaAprovado() { return situacaoOrcamentaria == SituacaoOrcamentaria.APROVADO; }
     public boolean estaPendente() { return situacaoOrcamentaria == SituacaoOrcamentaria.PENDENTE; }
     public SituacaoExecucao situacaoExecucao() { return situacaoExecucao; }
+    public boolean estaConcluido() { return situacaoExecucao == SituacaoExecucao.CONCLUIDO; }
     public List<ItemDoServico> itens() { return List.copyOf(itens); }
 
     BigDecimal valorTotal() {
         return itens.stream()
-                .filter(item -> item.status() != ItemDoServico.Status.CANCELADO)
+                .filter(item -> !item.estaCancelado())
                 .map(ItemDoServico::valorTotal)
                 .reduce(precoAplicado, BigDecimal::add);
     }
@@ -72,7 +73,7 @@ public final class ServicoDaOS {
         if (!estaAprovado() || situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
             throw new IllegalStateException("Somente serviço aprovado em execução pode ser concluído");
         }
-        if (itens.stream().anyMatch(item -> item.status() == ItemDoServico.Status.PREVISTO)) {
+        if (itens.stream().anyMatch(ItemDoServico::estaPrevisto)) {
             throw new IllegalStateException("Serviço depende de item de estoque ainda não reservado");
         }
         situacaoExecucao = SituacaoExecucao.CONCLUIDO;

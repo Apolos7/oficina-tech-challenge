@@ -69,7 +69,7 @@ class ServicoDaOSTest {
         servico.iniciarExecucao();
         servico.concluirExecucao();
 
-        assertEquals(ServicoDaOS.SituacaoExecucao.CONCLUIDO, servico.situacaoExecucao());
+        assertTrue(servico.estaConcluido());
         assertThrows(IllegalStateException.class, servico::iniciarExecucao);
         assertThrows(IllegalStateException.class, servico::concluirExecucao);
     }
