@@ -4,6 +4,8 @@ import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
+import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
+import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
@@ -37,6 +39,7 @@ class PersistenciaOrdemServicoEstoqueIT {
     @Autowired private RepositorioItensEstoque repositorioEstoque;
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
+    @Autowired private GestaoPedidosDeCompra gestaoPedidos;
     @Autowired private JdbcTemplate jdbc;
 
     @Test
@@ -240,6 +243,10 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public Optional<OrdemDeServico> buscarPorId(UUID id) {
                         return repositorioOrdens.buscarPorId(id);
                     }
+                    @Override public java.util.Optional<br.com.fiap.oficina.application.ordemservico.ReferenciaItemDoServico>
+                    buscarReferenciaDoItem(UUID itemDoServicoId) {
+                        return repositorioOrdens.buscarReferenciaDoItem(itemDoServicoId);
+                    }
                     @Override public void salvar(OrdemDeServico ordemAtualizada) {
                         throw new IllegalStateException("Falha simulada na gravação da OS");
                     }
@@ -310,6 +317,85 @@ class PersistenciaOrdemServicoEstoqueIT {
         assertEquals(1, repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
         assertEquals(itemAdicional.id(), recuperada.servicos().stream().filter(ServicoDaOS::adicional)
                 .findFirst().orElseThrow().itens().getFirst().id());
+    }
+
+    @Test
+    void geraPedidoIntegralSomenteDepoisDeAprovadoERecebeReservandoNaOs() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 0);
+        var item = gestaoItens.adicionar(ordem.id(), ordem.servicos().getFirst().id(),
+                dados.itemEstoqueId(), 3, BigDecimal.ONE);
+        assertEquals(Map.of(item.id(), 3), gestaoPedidos.consultarPendencias(dados.itemEstoqueId()));
+        assertThrows(IllegalStateException.class, () -> gestaoPedidos.gerar(item.id()));
+
+        OrdemDeServico aprovada = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        aprovada.gerarOrcamento();
+        aprovada.aprovarOrcamento();
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aprovada));
+        var pedido = gestaoPedidos.gerar(item.id());
+        assertEquals(3, pedido.quantidade());
+        assertEquals(item.id(), pedido.itemDoServicoId());
+
+        gestaoPedidos.registrarRecebimento(pedido.id());
+
+        ItemEstoque estoque = repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow();
+        OrdemDeServico atualizada = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        assertTrue(estoque.pendencias().isEmpty());
+        assertEquals(0, estoque.quantidadeDisponivel());
+        assertEquals(PedidoDeCompra.Status.RECEBIDO, estoque.pedidosDeCompra().getFirst().status());
+        assertEquals(ItemDoServico.Status.RESERVADO, atualizada.servicos().getFirst().itens().getFirst().status());
+    }
+
+    @Test
+    void adicionalPendenteNaoPodeGerarPedidoMesmoComOrcamentoInicialAprovado() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 0);
+        ordem.gerarOrcamento();
+        ordem.aprovarOrcamento();
+        ordem.iniciarExecucao();
+        ordem.iniciarDiagnosticoAdicional();
+        var adicional = ordem.adicionarServicoAdicional(dados.servicoCatalogoId(), "Descoberta", BigDecimal.TEN);
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(ordem));
+        var item = gestaoItens.adicionar(ordem.id(), adicional.id(), dados.itemEstoqueId(), 2, BigDecimal.ONE);
+        OrdemDeServico aguardando = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        aguardando.gerarOrcamento();
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aguardando));
+
+        assertThrows(IllegalStateException.class, () -> gestaoPedidos.gerar(item.id()));
+        assertTrue(repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().pedidosDeCompra().isEmpty());
+    }
+
+    @Test
+    void rollbackDoRecebimentoMantemPedidoPendenciaEItemSemReservaParcial() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 0);
+        var item = gestaoItens.adicionar(ordem.id(), ordem.servicos().getFirst().id(),
+                dados.itemEstoqueId(), 2, BigDecimal.ONE);
+        OrdemDeServico aprovada = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        aprovada.gerarOrcamento();
+        aprovada.aprovarOrcamento();
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aprovada));
+        var pedido = gestaoPedidos.gerar(item.id());
+        GestaoPedidosDeCompra coordenacaoComFalha = new GestaoPedidosDeCompraCoordenacao(repositorioOrdens,
+                new RepositorioItensEstoque() {
+                    @Override public java.util.Optional<ItemEstoque> buscarPorId(UUID id) {
+                        return repositorioEstoque.buscarPorId(id);
+                    }
+                    @Override public java.util.Optional<br.com.fiap.oficina.application.ordemservico.ReferenciaPedidoDeCompra>
+                    buscarReferenciaDoPedido(UUID pedidoId) {
+                        return repositorioEstoque.buscarReferenciaDoPedido(pedidoId);
+                    }
+                    @Override public void salvar(ItemEstoque itemEstoque) {
+                        throw new IllegalStateException("Falha simulada ao salvar recebimento");
+                    }
+                }, unidadeDeTrabalho);
+
+        assertThrows(IllegalStateException.class, () -> coordenacaoComFalha.registrarRecebimento(pedido.id()));
+        assertEquals(ItemDoServico.Status.PENDENTE, repositorioOrdens.buscarPorId(ordem.id()).orElseThrow()
+                .servicos().getFirst().itens().getFirst().status());
+        ItemEstoque estoque = repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow();
+        assertEquals(Map.of(item.id(), 2), estoque.pendencias());
+        assertEquals(PedidoDeCompra.Status.AGUARDANDO_RECEBIMENTO, estoque.pedidosDeCompra().getFirst().status());
     }
 
     private Dados prepararDados() {
