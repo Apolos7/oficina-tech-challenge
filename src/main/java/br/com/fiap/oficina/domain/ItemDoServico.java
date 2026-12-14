@@ -6,6 +6,7 @@ import java.util.UUID;
 
 public final class ItemDoServico {
     public enum Status { RESERVADO, PENDENTE, UTILIZADO, CANCELADO }
+    public record ImpactoEstoque(UUID itemEstoqueId, UUID itemDoServicoId, int quantidade, Status statusAnterior) { }
 
     private final UUID id;
     private final UUID itemEstoqueId;
@@ -56,11 +57,13 @@ public final class ItemDoServico {
         status = Status.UTILIZADO;
     }
 
-    void cancelar() {
+    ImpactoEstoque cancelar() {
         if (status != Status.PENDENTE && status != Status.RESERVADO) {
             throw new IllegalStateException("Somente item pendente ou reservado pode ser cancelado");
         }
+        Status anterior = status;
         status = Status.CANCELADO;
+        return new ImpactoEstoque(itemEstoqueId, id, quantidade, anterior);
     }
 
     private void exigirStatus(Status esperado) {

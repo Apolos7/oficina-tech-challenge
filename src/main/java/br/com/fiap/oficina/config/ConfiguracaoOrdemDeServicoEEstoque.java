@@ -4,6 +4,8 @@ import br.com.fiap.oficina.adapter.out.persistence.RepositorioItensEstoquePostgr
 import br.com.fiap.oficina.adapter.out.persistence.RepositorioOrdensDeServicoPostgresql;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
+import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,4 +22,9 @@ class ConfiguracaoOrdemDeServicoEEstoque {
         return new RepositorioItensEstoquePostgresql(jdbc);
     }
 
+    @Bean
+    GestaoItensDaOrdemDeServico gestaoItensDaOrdemDeServico(RepositorioOrdensDeServico ordens,
+                                                           RepositorioItensEstoque estoque) {
+        return new CoordenacaoEstoqueDaOrdemDeServico(ordens, estoque);
+    }
 }
