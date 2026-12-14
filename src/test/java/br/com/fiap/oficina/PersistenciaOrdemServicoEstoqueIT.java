@@ -459,6 +459,108 @@ class PersistenciaOrdemServicoEstoqueIT {
         assertEquals(dados.itemEstoqueId(), itemInicial.itemEstoqueId());
     }
 
+    @Test
+    void impedeDiagnosticoEOrcamentoSemServicoDaOs() {
+        Dados dados = prepararDados();
+        OrdemDeServico semServicos = OrdemDeServico.receber(dados.cliente(), dados.cliente().veiculos().getFirst().id());
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(semServicos));
+
+        OrdemDeServico recuperada = repositorioOrdens.buscarPorId(semServicos.id()).orElseThrow();
+        assertThrows(IllegalStateException.class, recuperada::iniciarDiagnostico);
+        assertThrows(IllegalStateException.class, recuperada::gerarOrcamento);
+        assertEquals(OrdemDeServico.Status.RECEBIDA, recuperada.status());
+    }
+
+    @Test
+    void decisaoIndividualMantemRodadaAbertaAteTodosAdicionaisSeremDecididos() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemComServico(dados);
+        ordem.iniciarDiagnostico();
+        ordem.gerarOrcamento();
+        ordem.aprovarOrcamento();
+        ordem.iniciarExecucao();
+        ordem.iniciarDiagnosticoAdicional();
+        var primeiro = ordem.adicionarServicoAdicional(dados.servicoCatalogoId(), "Ajuste", new BigDecimal("10"));
+        var segundo = ordem.adicionarServicoAdicional(dados.servicoCatalogoId(), "Correção", new BigDecimal("20"));
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(ordem));
+        OrdemDeServico enviada = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        enviada.gerarOrcamento();
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(enviada));
+
+        OrdemDeServico aguardando = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        aguardando.aprovarServicoAdicional(primeiro.id());
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aguardando));
+        var parcial = consultaOrcamento.consultar(ordem.id()).orElseThrow();
+        assertEquals(OrdemDeServico.Status.AGUARDANDO_APROVACAO, parcial.status());
+        assertEquals(0, parcial.valorAprovado().compareTo(new BigDecimal("110")));
+        assertEquals(0, parcial.valorPendente().compareTo(new BigDecimal("20")));
+
+        OrdemDeServico aposRecusa = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        aposRecusa.recusarServicoAdicional(segundo.id());
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aposRecusa));
+        var finalizada = consultaOrcamento.consultar(ordem.id()).orElseThrow();
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, finalizada.status());
+        assertEquals(0, finalizada.valorAprovado().compareTo(new BigDecimal("110")));
+        assertEquals(0, finalizada.valorPendente().compareTo(BigDecimal.ZERO));
+    }
+
+    @Test
+    void impedeAlteracaoDuranteAvaliacaoEFinalizacaoAposDecisaoDoCliente() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 1);
+        UUID servicoId = ordem.servicos().getFirst().id();
+        var item = gestaoItens.adicionar(ordem.id(), servicoId, dados.itemEstoqueId(), 1, BigDecimal.ONE);
+        OrdemDeServico aguardando = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        aguardando.gerarOrcamento();
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aguardando));
+
+        assertThrows(IllegalStateException.class,
+                () -> gestaoItens.cancelar(ordem.id(), servicoId, item.id()));
+        assertThrows(IllegalStateException.class,
+                () -> gestaoItens.adicionar(ordem.id(), servicoId, dados.itemEstoqueId(), 1, BigDecimal.ONE));
+        assertEquals(0, repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
+
+        OrdemDeServico aposAprovacao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        aposAprovacao.aprovarOrcamento();
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aposAprovacao));
+        assertThrows(IllegalStateException.class, () -> gestaoItens.finalizarPeloAtendente(ordem.id()));
+        assertEquals(OrdemDeServico.Status.AGUARDANDO_APROVACAO,
+                repositorioOrdens.buscarPorId(ordem.id()).orElseThrow().status());
+    }
+
+    @Test
+    void mecanicoNaoConcluiServicoComItemPendenteEAtendenteEntregaSomenteOsFinalizados() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 0);
+        UUID servicoId = ordem.servicos().getFirst().id();
+        gestaoItens.adicionar(ordem.id(), servicoId, dados.itemEstoqueId(), 1, BigDecimal.ONE);
+        OrdemDeServico aguardando = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        aguardando.gerarOrcamento();
+        aguardando.aprovarOrcamento();
+        aguardando.iniciarExecucao();
+        aguardando.iniciarExecucaoServico(servicoId);
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aguardando));
+        OrdemDeServico emExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        assertThrows(IllegalStateException.class, () -> emExecucao.concluirServico(servicoId));
+        assertThrows(IllegalStateException.class, emExecucao::finalizarExecucao);
+
+        Dados dadosEntrega = prepararDados();
+        OrdemDeServico entregue = ordemComServico(dadosEntrega);
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(entregue));
+        assertThrows(IllegalStateException.class,
+                () -> entregue.registrarEntrega(entregue.id(), dadosEntrega.cliente().id()));
+        entregue.iniciarDiagnostico();
+        entregue.gerarOrcamento();
+        List<ItemDoServico.ImpactoEstoque> semEfeitos = entregue.finalizarPeloAtendente();
+        assertTrue(semEfeitos.isEmpty());
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(entregue));
+        OrdemDeServico finalizada = repositorioOrdens.buscarPorId(entregue.id()).orElseThrow();
+        finalizada.registrarEntrega(finalizada.id(), dadosEntrega.cliente().id());
+        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(finalizada));
+        assertEquals(OrdemDeServico.Status.ENTREGUE,
+                repositorioOrdens.buscarPorId(entregue.id()).orElseThrow().status());
+    }
+
     private Dados prepararDados() {
         UUID clienteId = UUID.randomUUID();
         UUID veiculoId = UUID.randomUUID();
