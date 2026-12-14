@@ -72,7 +72,7 @@ public final class ItemEstoque {
         PedidoDeCompra pedido = pedidosDeCompra.get(Objects.requireNonNull(pedidoDeCompraId,
                 "Pedido de compra é obrigatório"));
         if (pedido == null) throw new IllegalArgumentException("Pedido de compra não pertence ao Item de Estoque");
-        if (pedido.status() != PedidoDeCompra.Status.AGUARDANDO_RECEBIMENTO) {
+        if (!pedido.estaAguardandoRecebimento()) {
             throw new IllegalStateException("Pedido de compra já foi recebido");
         }
         Integer quantidadePendente = pendencias.get(pedido.itemDoServicoId());

@@ -138,7 +138,7 @@ public final class ServicoDaOS {
     }
 
     boolean itemPendente(UUID itemId) {
-        return item(itemId).status() == ItemDoServico.Status.PENDENTE;
+        return item(itemId).estaPendente();
     }
 
     private void exigirSituacaoOrcamentaria(SituacaoOrcamentaria esperada) {

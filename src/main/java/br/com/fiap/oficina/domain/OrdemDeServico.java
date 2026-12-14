@@ -117,7 +117,7 @@ public final class OrdemDeServico {
 
     public boolean itemPendenteDeServicoAprovado(UUID itemDoServicoId) {
         ServicoDaOS servico = buscarServicoDoItem(itemDoServicoId);
-        return servico.situacaoOrcamentaria() == ServicoDaOS.SituacaoOrcamentaria.APROVADO
+        return servico.estaAprovado()
                 && servico.itemPendente(itemDoServicoId);
     }
 
@@ -126,7 +126,7 @@ public final class OrdemDeServico {
             throw new IllegalStateException("Recebimento exige orçamento aprovado e OS ativa");
         }
         ServicoDaOS servico = buscarServicoDoItem(itemDoServicoId);
-        if (servico.situacaoOrcamentaria() != ServicoDaOS.SituacaoOrcamentaria.APROVADO) {
+        if (!servico.estaAprovado()) {
             throw new IllegalStateException("Pedido de compra exige serviço da OS aprovado");
         }
         servico.reservarItem(itemDoServicoId);
