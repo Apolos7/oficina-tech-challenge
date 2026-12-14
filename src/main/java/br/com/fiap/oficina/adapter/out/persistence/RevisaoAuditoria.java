@@ -12,7 +12,7 @@ import org.hibernate.envers.RevisionTimestamp;
 
 @Entity
 @Table(name = "REVINFO")
-@RevisionEntity
+@RevisionEntity(RevisaoAuditoriaListener.class)
 class RevisaoAuditoria {
     @Id
     @RevisionNumber
