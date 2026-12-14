@@ -72,7 +72,21 @@ public final class ServicoDaOS {
                 || situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
             throw new IllegalStateException("Somente serviço aprovado em execução pode ser concluído");
         }
+        if (itens.stream().anyMatch(item -> item.status() == ItemDoServico.Status.PREVISTO)) {
+            throw new IllegalStateException("Serviço depende de item de estoque ainda não reservado");
+        }
         situacaoExecucao = SituacaoExecucao.CONCLUIDO;
+    }
+
+    void reservarItem(UUID itemId) {
+        item(itemId).reservar();
+    }
+
+    void utilizarItem(UUID itemId) {
+        if (situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
+            throw new IllegalStateException("Item só pode ser utilizado durante execução do serviço");
+        }
+        item(itemId).utilizar();
     }
 
     ItemDoServico adicionarItem(UUID itemEstoqueId, int quantidade, BigDecimal precoUnitarioAplicado) {
