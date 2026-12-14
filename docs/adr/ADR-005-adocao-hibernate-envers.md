@@ -54,4 +54,5 @@ O Envers foi escolhido por oferecer versionamento e consulta de revisões integr
 ## Referências
 
 - [Hibernate ORM — Envers](https://hibernate.org/orm/envers/)
-- [Hibernate ORM User Guide — Envers](https://docs.hibernate.org/orm/7.2/userguide/html_single/#envers)
+- [Hibernate ORM 7.4 — Migration Guide](https://docs.hibernate.org/orm/7.4/migration-guide/)
+- [Implementação de auditoria com Envers](../implementacao/auditoria-envers.md)
