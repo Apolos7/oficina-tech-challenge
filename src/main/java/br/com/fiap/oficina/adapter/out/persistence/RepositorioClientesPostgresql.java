@@ -3,6 +3,7 @@ package br.com.fiap.oficina.adapter.out.persistence;
 import br.com.fiap.oficina.application.cliente.DadosCliente;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.domain.Cliente;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.Optional;
@@ -45,8 +46,11 @@ public final class RepositorioClientesPostgresql implements RepositorioClientes 
         if (cliente.possuiVeiculos()) {
             throw new IllegalArgumentException("Cadastro de cliente com veículos ainda não é suportado");
         }
-        return jdbc.update("INSERT INTO cliente (id, nome, documento, email, telefone) VALUES (?, ?, ?, ?, ?) "
-                        + "ON CONFLICT (documento) DO NOTHING", cliente.id(), cliente.nome(), cliente.documento(),
-                cliente.email(), cliente.telefone()) == 1;
+        try {
+            return jdbc.update("INSERT INTO cliente (id, nome, documento, email, telefone) VALUES (?, ?, ?, ?, ?)",
+                    cliente.id(), cliente.nome(), cliente.documento(), cliente.email(), cliente.telefone()) == 1;
+        } catch (DuplicateKeyException exception) {
+            return false;
+        }
     }
 }

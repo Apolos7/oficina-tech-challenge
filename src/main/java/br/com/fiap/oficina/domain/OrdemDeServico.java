@@ -26,6 +26,27 @@ public final class OrdemDeServico {
         this.veiculoId = veiculoId;
     }
 
+    private OrdemDeServico(UUID id, UUID clienteId, UUID veiculoId, List<ServicoDaOS> servicos, Status status,
+                          boolean orcamentoEnviado, boolean decisaoInicialRegistrada,
+                          boolean rodadaAdicionalEmAvaliacao, FormaEncerramento formaEncerramento) {
+        this(id, clienteId, veiculoId);
+        this.servicos.addAll(servicos);
+        this.status = Objects.requireNonNull(status, "Status é obrigatório");
+        this.orcamentoEnviado = orcamentoEnviado;
+        this.decisaoInicialRegistrada = decisaoInicialRegistrada;
+        this.rodadaAdicionalEmAvaliacao = rodadaAdicionalEmAvaliacao;
+        this.formaEncerramento = formaEncerramento;
+    }
+
+    public static OrdemDeServico restaurar(UUID id, UUID clienteId, UUID veiculoId, List<ServicoDaOS> servicos,
+                                           Status status, boolean orcamentoEnviado,
+                                           boolean decisaoInicialRegistrada, boolean rodadaAdicionalEmAvaliacao,
+                                           FormaEncerramento formaEncerramento) {
+        return new OrdemDeServico(Objects.requireNonNull(id), Objects.requireNonNull(clienteId),
+                Objects.requireNonNull(veiculoId), servicos, status, orcamentoEnviado,
+                decisaoInicialRegistrada, rodadaAdicionalEmAvaliacao, formaEncerramento);
+    }
+
     public static OrdemDeServico receber(Cliente cliente, UUID veiculoId) {
         Objects.requireNonNull(cliente, "Cliente é obrigatório");
         Objects.requireNonNull(veiculoId, "Veículo é obrigatório");
@@ -40,6 +61,9 @@ public final class OrdemDeServico {
     public UUID veiculoId() { return veiculoId; }
     public Status status() { return status; }
     public FormaEncerramento formaEncerramento() { return formaEncerramento; }
+    public boolean enviado() { return orcamentoEnviado; }
+    public boolean decisaoInicialRegistrada() { return decisaoInicialRegistrada; }
+    public boolean rodadaAdicionalEmAvaliacao() { return rodadaAdicionalEmAvaliacao; }
     public Orcamento orcamento() { return Orcamento.calcular(servicos); }
     public List<ServicoDaOS> servicos() { return List.copyOf(servicos); }
 
