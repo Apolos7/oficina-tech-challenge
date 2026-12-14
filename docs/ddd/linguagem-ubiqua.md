@@ -17,6 +17,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Placa** | Identificador do veículo nos formatos tradicional (`LLLNNNN`) ou Mercosul (`LLLNLNN`). | Código do veículo. |
 | **Ordem de Serviço (OS)** | Registro do atendimento de um veículo, desde o recebimento até a entrega. Centraliza cliente, veículo, itens, orçamento, status e histórico. | Pedido, chamado, atendimento. |
 | **Número da OS** | Identificador único em formato UUID, gerado ao registrar a OS como recebida. | Identificador provisório da OS. |
+| **Priorização da OS** | Ordenação manual e opcional de OS aprovadas pelo atendente, conforme decisões externas ao sistema. O sistema não calcula critérios ou pontuações, e priorizar não condiciona o início da execução. | Status da OS, priorização automática. |
 | **Serviço solicitado** | Serviço relatado pelo cliente e incluído na OS enquanto ela está **Recebida**, antes do diagnóstico. | Serviço adicional, serviço executado. |
 | **Serviço** | Atividade oferecida pela oficina e cadastrada no catálogo para compor o orçamento. Não é definido como agregado. | Peça, insumo. |
 | **Serviço da OS** | Serviço incluído em uma ordem, com os dados e preço aplicados ao atendimento; pertence ao agregado Ordem de Serviço. Indica se é adicional e sua situação orçamentária: `PENDENTE`, `APROVADO` ou `RECUSADO`. | Cadastro do serviço. |
@@ -42,7 +43,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 
 ## Ciclo de vida da Ordem de Serviço
 
-Os nomes abaixo representam os seis status exigidos para o fluxo principal. As transições devem ocorrer por ações de negócio; a matriz completa ainda precisa ser validada.
+Os nomes abaixo representam os seis status exigidos para o fluxo principal. As transições devem ocorrer por ações de negócio, conforme as condições descritas na matriz de transições.
 
 | Status | Significado | Ação que o estabelece |
 | --- | --- | --- |
