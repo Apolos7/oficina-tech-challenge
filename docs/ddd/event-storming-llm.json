@@ -92,7 +92,7 @@
         "Registrar ordem de serviço como aguardando aprovação",
         "Notificar cliente da ordem de serviço aguardando aprovação",
         "Avaliar o orçamento gerado da ordem de serviço",
-        "Priorizar ordens de serviço aprovadas",
+        "Opcionalmente priorizar manualmente ordens de serviço aprovadas",
         "Executar ordem de serviço",
         "Notificação enviada informando o início da execução da ordem de serviço",
         "Registrar execução de serviços da ordem de serviço",
@@ -118,7 +118,7 @@
         "Cliente notificado sobre a ordem de serviço aguardando aprovação",
         "Orçamento da ordem de serviço aprovado",
         "Orçamento da ordem de serviço rejeitado",
-        "Ordem de serviço priorizada",
+        "Ordem de serviço priorizada manualmente",
         "Ordem de serviço registrada como em execução",
         "Notificação informando o início da execução enviada ao cliente",
         "Serviços da ordem de serviço são registrados como executados",
@@ -144,8 +144,7 @@
         "Lista de ordens de serviço",
         "Ordens de serviço com orçamento aprovado",
         "Ordens de serviço priorizadas",
-        "Ordens de serviço finalizadas",
-        "Critérios de priorização de ordem de serviço"
+        "Ordens de serviço finalizadas"
       ]
     },
     {
@@ -212,7 +211,7 @@
         "Cliente e veículo são incluídos; a criação dispara notificação ao cliente com o número.",
         "Solicitações de serviço são registradas e a ordem entra em diagnóstico.",
         "A situação de diagnóstico é comunicada ao cliente.",
-        "Se houver serviços adicionais, eles são registrados e a ordem retorna para análise."
+        "Se houver serviços adicionais, eles são registrados e a ordem retorna para diagnóstico."
       ]
     },
     {
@@ -221,7 +220,7 @@
         "A ordem em diagnóstico gera orçamento automaticamente com base nos seus itens.",
         "A ordem passa para aguardando aprovação e o cliente recebe orçamento e número da ordem.",
         "Cliente avalia o orçamento e produz aprovação ou rejeição.",
-        "Aprovação habilita priorização e preparação para execução; rejeição impede assumir execução sem nova decisão."
+        "A aprovação habilita a execução. O atendente pode, opcionalmente, ordenar manualmente as OS aprovadas conforme decisões externas ao sistema; o sistema não aplica critérios de prioridade. A rejeição impede a execução."
       ]
     },
     {
@@ -262,8 +261,8 @@
       "to": "Orçamento da ordem de serviço rejeitado"
     },
     {
-      "from": "Priorizar ordens de serviço aprovadas",
-      "to": "Ordem de serviço priorizada"
+      "from": "Opcionalmente priorizar manualmente ordens de serviço aprovadas",
+      "to": "Ordem de serviço priorizada manualmente"
     },
     {
       "from": "Orçamento da ordem de serviço aprovado",
@@ -458,15 +457,7 @@
       "to": "Cliente notificado sobre a ordem de serviço aguardando aprovação"
     },
     {
-      "from": "Critérios de priorização de ordem de serviço",
-      "to": "Priorizar ordens de serviço aprovadas"
-    },
-    {
-      "from": "Ordens de serviço com orçamento aprovado",
-      "to": "Critérios de priorização de ordem de serviço"
-    },
-    {
-      "from": "Ordem de serviço priorizada",
+      "from": "Ordem de serviço priorizada manualmente",
       "to": "Executar ordem de serviço"
     },
     {
@@ -754,15 +745,15 @@
       "to": "Cliente notificado sobre a ordem de serviço aguardando aprovação"
     },
     {
-      "from": "Priorizar ordens de serviço aprovadas",
-      "to": "Ordem de serviço priorizada"
+      "from": "Opcionalmente priorizar manualmente ordens de serviço aprovadas",
+      "to": "Ordem de serviço priorizada manualmente"
     },
     {
       "from": "Orçamento da ordem de serviço aprovado",
       "to": "Atendente"
     },
     {
-      "from": "Ordem de serviço priorizada",
+      "from": "Ordem de serviço priorizada manualmente",
       "to": "Mecânico"
     },
     {

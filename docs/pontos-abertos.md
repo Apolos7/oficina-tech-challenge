@@ -4,11 +4,6 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ## Domínio e fluxos
 
-### Fluxo e priorização da OS
-
-- Validar a matriz completa com o time e confirmar se a priorização da OS pelo atendente é obrigatória antes de iniciar toda OS aprovada.
-- Documentos: [requisitos funcionais — RF-30 e RF-42 a RF-44](requisitos-funcionais.md), [matriz de transições](matriz-transicoes-os.md).
-
 ### Identificação e vínculos
 
 - Identificar outros vínculos que devem impedir a exclusão de cliente, veículo, peça ou insumo, além daqueles já descritos no modelo.
