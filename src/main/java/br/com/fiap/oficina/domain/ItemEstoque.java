@@ -95,6 +95,19 @@ public final class ItemEstoque {
         return pendencia;
     }
 
+    public void removerPendencia(UUID itemDoServicoId, int quantidadeEsperada) {
+        Objects.requireNonNull(itemDoServicoId, "Item do serviço é obrigatório");
+        validarQuantidade(quantidadeEsperada);
+        PendenciaDeEstoque pendencia = pendencias.get(itemDoServicoId);
+        if (pendencia == null) {
+            throw new IllegalArgumentException("Item do serviço não possui pendência neste item de estoque");
+        }
+        if (pendencia.quantidade() != quantidadeEsperada) {
+            throw new IllegalStateException("Quantidade pendente difere do Item do Serviço cancelado");
+        }
+        pendencias.remove(itemDoServicoId);
+    }
+
     private static void validarQuantidade(int quantidade) {
         if (quantidade <= 0) throw new IllegalArgumentException("Quantidade deve ser positiva");
     }

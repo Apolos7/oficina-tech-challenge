@@ -113,12 +113,12 @@ public final class ServicoDaOS {
         return item;
     }
 
-    ItemDoServico.ImpactoEstoque cancelarItem(UUID itemId) {
+    ResultadoDoCancelamentoDoItemDoServico cancelarItem(UUID itemId) {
         ItemDoServico item = item(itemId);
         return item.cancelar();
     }
 
-    List<ItemDoServico.ImpactoEstoque> cancelarItensAtivos() {
+    List<ResultadoDoCancelamentoDoItemDoServico> cancelarItensAtivos() {
         return itens.stream()
                 .filter(item -> item.estaPendente() || item.estaReservado())
                 .map(ItemDoServico::cancelar)
