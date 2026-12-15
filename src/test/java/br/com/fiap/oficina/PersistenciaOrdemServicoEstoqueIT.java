@@ -3,6 +3,8 @@ package br.com.fiap.oficina;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.ordemservico.DadosPendenciaEstoque;
+import br.com.fiap.oficina.application.ordemservico.ReferenciaItemDoServico;
+import br.com.fiap.oficina.application.ordemservico.ReferenciaPedidoDeCompra;
 import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
@@ -244,7 +246,7 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public Optional<OrdemDeServico> buscarPorId(UUID id) {
                         return repositorioOrdens.buscarPorId(id);
                     }
-                    @Override public java.util.Optional<br.com.fiap.oficina.application.ordemservico.ReferenciaItemDoServico>
+                    @Override public Optional<ReferenciaItemDoServico>
                     buscarReferenciaDoItem(UUID itemDoServicoId) {
                         return repositorioOrdens.buscarReferenciaDoItem(itemDoServicoId);
                     }
@@ -380,10 +382,10 @@ class PersistenciaOrdemServicoEstoqueIT {
         var pedido = gestaoPedidos.gerar(item.id());
         GestaoPedidosDeCompra coordenacaoComFalha = new GestaoPedidosDeCompraCoordenacao(repositorioOrdens,
                 new RepositorioItensEstoque() {
-                    @Override public java.util.Optional<ItemEstoque> buscarPorId(UUID id) {
+                    @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                         return repositorioEstoque.buscarPorId(id);
                     }
-                    @Override public java.util.Optional<br.com.fiap.oficina.application.ordemservico.ReferenciaPedidoDeCompra>
+                    @Override public Optional<ReferenciaPedidoDeCompra>
                     buscarReferenciaDoPedido(UUID pedidoId) {
                         return repositorioEstoque.buscarReferenciaDoPedido(pedidoId);
                     }
