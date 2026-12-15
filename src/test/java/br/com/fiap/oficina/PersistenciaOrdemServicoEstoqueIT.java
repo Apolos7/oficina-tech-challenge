@@ -16,6 +16,7 @@ import br.com.fiap.oficina.domain.ItemEstoque;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.PedidoDeCompra;
 import br.com.fiap.oficina.domain.PendenciaDeEstoque;
+import br.com.fiap.oficina.domain.ResultadoDoCancelamentoDoItemDoServico;
 import br.com.fiap.oficina.domain.ServicoDaOS;
 import br.com.fiap.oficina.domain.ValidacaoCpfCnpj;
 import org.junit.jupiter.api.Test;
@@ -551,7 +552,7 @@ class PersistenciaOrdemServicoEstoqueIT {
                 () -> entregue.registrarEntrega(entregue.id(), dadosEntrega.cliente().id()));
         entregue.iniciarDiagnostico();
         entregue.gerarOrcamento();
-        List<ItemDoServico.ImpactoEstoque> semEfeitos = entregue.finalizarPeloAtendente();
+        List<ResultadoDoCancelamentoDoItemDoServico> semEfeitos = entregue.finalizarPeloAtendente();
         assertTrue(semEfeitos.isEmpty());
         executarEmTransacao(() -> repositorioOrdens.salvar(entregue));
         OrdemDeServico finalizada = repositorioOrdens.buscarPorId(entregue.id()).orElseThrow();
