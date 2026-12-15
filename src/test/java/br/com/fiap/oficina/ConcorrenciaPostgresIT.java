@@ -1,6 +1,7 @@
 package br.com.fiap.oficina;
 
 import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
+import br.com.fiap.oficina.application.ordemservico.ReferenciaPedidoDeCompra;
 import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
@@ -21,6 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -116,10 +118,10 @@ class ConcorrenciaPostgresIT {
         var pedido = gestaoPedidos.gerar(item.id());
         GestaoPedidosDeCompraCoordenacao comFalha = new GestaoPedidosDeCompraCoordenacao(ordens,
                 new RepositorioItensEstoque() {
-                    @Override public java.util.Optional<ItemEstoque> buscarPorId(UUID id) {
+                    @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                         return estoques.buscarPorId(id);
                     }
-                    @Override public java.util.Optional<br.com.fiap.oficina.application.ordemservico.ReferenciaPedidoDeCompra>
+                    @Override public Optional<ReferenciaPedidoDeCompra>
                     buscarReferenciaDoPedido(UUID pedidoId) {
                         return estoques.buscarReferenciaDoPedido(pedidoId);
                     }
