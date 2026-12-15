@@ -2,7 +2,6 @@ package br.com.fiap.oficina;
 
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
-import br.com.fiap.oficina.application.port.out.UnidadeDeTrabalho;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
@@ -15,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PersistenciaOrdemServicoEstoqueIT {
     @Autowired private RepositorioOrdensDeServico repositorioOrdens;
     @Autowired private RepositorioItensEstoque repositorioEstoque;
-    @Autowired private UnidadeDeTrabalho unidadeDeTrabalho;
+    @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private JdbcTemplate jdbc;
 
     @Test
@@ -42,7 +43,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         ItemEstoque estoqueSemVinculos = ItemEstoque.restaurar(dados.itemEstoqueId(), "Filtro",
                 ItemEstoque.Tipo.PECA, 2, List.of(), List.of());
 
-        unidadeDeTrabalho.executar(() -> {
+        executarEmTransacao(() -> {
             repositorioEstoque.salvar(estoqueSemVinculos);
             repositorioOrdens.salvar(ordem);
             repositorioEstoque.salvar(estoque);
@@ -76,7 +77,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         ItemEstoque estoque = ItemEstoque.restaurar(dados.itemEstoqueId(), "Filtro", ItemEstoque.Tipo.PECA, 0,
                 List.of(), List.of());
 
-        assertThrows(IllegalStateException.class, () -> unidadeDeTrabalho.executar(() -> {
+        assertThrows(IllegalStateException.class, () -> executarEmTransacao(() -> {
             repositorioEstoque.salvar(estoque);
             repositorioOrdens.salvar(ordem);
             throw new IllegalStateException("Falha simulada");
@@ -112,7 +113,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         concluidaPeloMecanico.concluirServico(servico.id());
         concluidaPeloMecanico.finalizarExecucao();
 
-        unidadeDeTrabalho.executar(() -> {
+        executarEmTransacao(() -> {
             repositorioOrdens.salvar(reprovada);
             repositorioOrdens.salvar(encerradaPeloAtendente);
             repositorioOrdens.salvar(concluidaPeloMecanico);
@@ -150,7 +151,7 @@ class PersistenciaOrdemServicoEstoqueIT {
                 List.of(), List.of());
         ItemEstoque outroEstoque = ItemEstoque.restaurar(outroItemEstoqueId, "Óleo", ItemEstoque.Tipo.INSUMO, 0,
                 List.of(), List.of());
-        unidadeDeTrabalho.executar(() -> {
+        executarEmTransacao(() -> {
             repositorioEstoque.salvar(estoque);
             repositorioEstoque.salvar(outroEstoque);
             repositorioOrdens.salvar(ordem);
@@ -181,6 +182,10 @@ class PersistenciaOrdemServicoEstoqueIT {
                 "joana-" + clienteId + "@example.com", null,
                 List.of(new Cliente.DadosVeiculo(veiculoId, placa, "Fiat", "Uno", 2020))),
                 servicoId, itemEstoqueId);
+    }
+
+    private void executarEmTransacao(Runnable operacao) {
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> operacao.run());
     }
 
     private String documentoValido() {

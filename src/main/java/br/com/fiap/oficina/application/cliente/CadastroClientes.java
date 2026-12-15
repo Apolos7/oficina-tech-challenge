@@ -4,6 +4,8 @@ import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ValidacaoCpfCnpj;
 import br.com.fiap.oficina.application.port.in.GestaoClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+import br.com.fiap.oficina.application.TransacaoDeEscrita;
+import br.com.fiap.oficina.application.TransacaoDeLeitura;
 
 import java.util.Optional;
 
@@ -14,6 +16,7 @@ public final class CadastroClientes implements GestaoClientes {
         this.repositorio = repositorio;
     }
 
+    @TransacaoDeEscrita
     public DadosCliente cadastrar(String nome, String documento, String email, String telefone) {
         String chave = ValidacaoCpfCnpj.normalizarParaBusca(documento);
         if (repositorio.buscarPorDocumento(chave).isPresent()) {
@@ -28,6 +31,7 @@ public final class CadastroClientes implements GestaoClientes {
         return dados;
     }
 
+    @TransacaoDeLeitura
     public Optional<DadosCliente> consultar(String documento) {
         return repositorio.buscarPorDocumento(ValidacaoCpfCnpj.normalizarParaBusca(documento));
     }
