@@ -4,7 +4,7 @@ import br.com.fiap.oficina.application.TransacaoDeEscrita;
 import br.com.fiap.oficina.application.TransacaoDeLeitura;
 import java.lang.reflect.Method;
 import org.springframework.aop.Advisor;
-import org.springframework.aop.framework.AopUtils;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;

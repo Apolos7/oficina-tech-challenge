@@ -10,7 +10,7 @@ O sistema pretende apoiar o cadastro de clientes, veículos, serviços, peças e
 
 O fluxo principal previsto para a OS é: **Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue**. A matriz completa de transições e os casos em aberto ainda precisam de validação pelo time.
 
-O projeto está em fase inicial. O cadastro e a consulta de clientes e veículos estão disponíveis por portas de aplicação; as APIs e os demais fluxos de negócio ainda serão implementados.
+O projeto está em fase inicial. O cadastro e a consulta de clientes estão disponíveis por API; os casos de uso de veículos estão disponíveis por portas de aplicação.
 
 ## Arquitetura utilizada
 
@@ -106,7 +106,7 @@ Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inic
 ./mvnw spring-boot:run
 ```
 
-A aplicação ainda não expõe os fluxos de negócio por HTTP. A porta de aplicação `GestaoClientes` permite cadastrar e consultar por CPF ou CNPJ. O cadastro exige nome e e-mail; o telefone é opcional e, quando informado, deve conter exatamente 11 dígitos, sem pontuação. CPF e CNPJ são armazenados sem pontuação; o domínio normaliza os formatos aceitos para busca antes de validar os dígitos no novo cadastro.
+A API de clientes permite cadastrar e consultar por CPF ou CNPJ. O cadastro exige nome e e-mail; o telefone é opcional e, quando informado, deve conter exatamente 11 dígitos, sem pontuação. CPF e CNPJ são armazenados sem pontuação; o domínio normaliza os formatos aceitos para busca antes de validar os dígitos no novo cadastro.
 
 A porta `GestaoVeiculos` cadastra veículos para um cliente existente e consulta por placa. A placa segue os formatos tradicional ou Mercosul, com letras maiúsculas e sem separadores; sua unicidade é garantida no PostgreSQL. A atualização e a exclusão de veículos serão implementadas posteriormente.
 
@@ -140,6 +140,13 @@ O Surefire executa classes `*Test.java` durante a fase `test`. O Failsafe execut
 Os testes usam H2 em memória, incluindo os testes de integração e de migrations. Não é necessário iniciar o PostgreSQL nem carregar `DATABASE_URL`, `DATABASE_USERNAME` ou `DATABASE_PASSWORD` para executá-los. O PostgreSQL continua sendo o banco da aplicação; H2 é usado apenas no escopo de testes. Os testes de migrations verificam execução fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
 ## Documentação da API
+
+Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.html` para a documentação interativa ou `http://localhost:8080/v3/api-docs` para o documento OpenAPI em JSON.
+
+- `POST /api/clientes` cadastra um cliente e retorna `201` e os dados cadastrados.
+- `GET /api/clientes?documento={cpfOuCnpj}` consulta um cliente e retorna `200` ou `404`.
+
+Erros da API de clientes usam os campos `status`, `detail` e `code`. As operações estão disponíveis sem autenticação nesta etapa.
 
 ## Decisão e justificativa do banco de dados
 
