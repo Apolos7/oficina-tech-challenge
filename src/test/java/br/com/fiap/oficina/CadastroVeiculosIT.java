@@ -21,6 +21,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -134,7 +135,7 @@ class CadastroVeiculosIT {
     private int executarConcorrentes(UUID clienteId, String primeira, String segunda) throws Exception {
         var pronto = new CountDownLatch(2);
         var inicio = new CountDownLatch(1);
-        java.util.function.Function<String, Callable<Boolean>> tarefa = placa -> () -> {
+        Function<String, Callable<Boolean>> tarefa = placa -> () -> {
             pronto.countDown();
             if (!inicio.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Timeout");
             try {
