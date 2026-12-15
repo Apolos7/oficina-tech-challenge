@@ -56,14 +56,14 @@ public final class ItemEstoque {
 
     public PedidoDeCompra gerarPedidoDeCompra(UUID itemDoServicoId) {
         Objects.requireNonNull(itemDoServicoId, "Item do serviço é obrigatório");
-        Integer quantidade = pendencias.get(itemDoServicoId);
-        if (quantidade == null) {
+        PendenciaDeEstoque pendencia = pendencias.get(itemDoServicoId);
+        if (pendencia == null) {
             throw new IllegalStateException("Pedido de compra exige uma pendência de estoque");
         }
         if (pedidosDeCompra.values().stream().anyMatch(pedido -> pedido.itemDoServicoId().equals(itemDoServicoId))) {
             throw new IllegalStateException("Já existe pedido de compra para o Item do Serviço");
         }
-        PedidoDeCompra pedido = new PedidoDeCompra(itemDoServicoId, quantidade);
+        PedidoDeCompra pedido = new PedidoDeCompra(itemDoServicoId, pendencia.quantidade());
         pedidosDeCompra.put(pedido.id(), pedido);
         return pedido;
     }
@@ -75,8 +75,8 @@ public final class ItemEstoque {
         if (!pedido.estaAguardandoRecebimento()) {
             throw new IllegalStateException("Pedido de compra já foi recebido");
         }
-        Integer quantidadePendente = pendencias.get(pedido.itemDoServicoId());
-        if (quantidadePendente == null || quantidadePendente != pedido.quantidade()) {
+        PendenciaDeEstoque pendencia = pendencias.get(pedido.itemDoServicoId());
+        if (pendencia == null || pendencia.quantidade() != pedido.quantidade()) {
             throw new IllegalStateException("Pedido não corresponde à pendência integral do Item do Serviço");
         }
         registrarEntrada(pedido.quantidade());
