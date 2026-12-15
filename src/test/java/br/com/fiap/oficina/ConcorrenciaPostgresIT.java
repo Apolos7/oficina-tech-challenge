@@ -10,6 +10,7 @@ import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
 import br.com.fiap.oficina.domain.OrdemDeServico;
+import br.com.fiap.oficina.domain.PendenciaDeEstoque;
 import br.com.fiap.oficina.domain.ValidacaoCpfCnpj;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +20,6 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -99,7 +99,7 @@ class ConcorrenciaPostgresIT {
 
         ItemEstoque estoque = estoques.buscarPorId(itemEstoqueId).orElseThrow();
         assertEquals(1, estoque.pedidosDeCompra().size());
-        assertEquals(Map.of(item.id(), 2), estoque.pendencias());
+        assertEquals(List.of(new PendenciaDeEstoque(item.id(), 2)), estoque.pendencias());
     }
 
     @Test
@@ -131,7 +131,7 @@ class ConcorrenciaPostgresIT {
         assertEquals(ItemDoServico.Status.PENDENTE, ordens.buscarPorId(ordem.id()).orElseThrow()
                 .servicos().getFirst().itens().getFirst().status());
         ItemEstoque estoque = estoques.buscarPorId(itemEstoqueId).orElseThrow();
-        assertEquals(Map.of(item.id(), 2), estoque.pendencias());
+        assertEquals(List.of(new PendenciaDeEstoque(item.id(), 2)), estoque.pendencias());
         assertEquals(0, estoque.quantidadeDisponivel());
         assertEquals(1, estoque.pedidosDeCompra().size());
     }
