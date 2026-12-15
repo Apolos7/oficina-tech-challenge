@@ -15,6 +15,7 @@ public final class Orcamento {
 
     static Orcamento gerar(List<ServicoDaOS> servicos) {
         BigDecimal total = servicos.stream()
+                .filter(servico -> servico.situacaoOrcamentaria() != ServicoDaOS.SituacaoOrcamentaria.RECUSADO)
                 .map(ServicoDaOS::valorTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         return new Orcamento(total);

@@ -7,13 +7,19 @@ import java.util.Objects;
 import java.util.UUID;
 
 public final class ServicoDaOS {
+    public enum SituacaoOrcamentaria { PENDENTE, APROVADO, RECUSADO }
+    public enum SituacaoExecucao { NAO_INICIADA, EM_EXECUCAO, CONCLUIDO }
+
     private final UUID id;
     private final UUID servicoId;
     private final String descricao;
     private final BigDecimal precoAplicado;
+    private final boolean adicional;
     private final List<ItemDoServico> itens = new ArrayList<>();
+    private SituacaoOrcamentaria situacaoOrcamentaria = SituacaoOrcamentaria.PENDENTE;
+    private SituacaoExecucao situacaoExecucao = SituacaoExecucao.NAO_INICIADA;
 
-    ServicoDaOS(UUID servicoId, String descricao, BigDecimal precoAplicado) {
+    ServicoDaOS(UUID servicoId, String descricao, BigDecimal precoAplicado, boolean adicional) {
         this.id = UUID.randomUUID();
         this.servicoId = Objects.requireNonNull(servicoId, "Serviço do catálogo é obrigatório");
         if (descricao == null || descricao.isBlank()) {
@@ -24,18 +30,50 @@ public final class ServicoDaOS {
         if (precoAplicado.signum() < 0) {
             throw new IllegalArgumentException("Preço aplicado não pode ser negativo");
         }
+        this.adicional = adicional;
     }
 
     public UUID id() { return id; }
     public UUID servicoId() { return servicoId; }
     public String descricao() { return descricao; }
     public BigDecimal precoAplicado() { return precoAplicado; }
+    public boolean adicional() { return adicional; }
+    public SituacaoOrcamentaria situacaoOrcamentaria() { return situacaoOrcamentaria; }
+    public SituacaoExecucao situacaoExecucao() { return situacaoExecucao; }
     public List<ItemDoServico> itens() { return List.copyOf(itens); }
 
-    BigDecimal valorTotal() {
+    public BigDecimal valorTotal() {
         return itens.stream()
+                .filter(item -> item.status() != ItemDoServico.Status.CANCELADO)
                 .map(ItemDoServico::valorTotal)
                 .reduce(precoAplicado, BigDecimal::add);
+    }
+
+    void aprovar() {
+        exigirSituacaoPendente();
+        situacaoOrcamentaria = SituacaoOrcamentaria.APROVADO;
+    }
+
+    void recusar() {
+        exigirSituacaoPendente();
+        situacaoOrcamentaria = SituacaoOrcamentaria.RECUSADO;
+        cancelarItensPrevistos();
+    }
+
+    void iniciarExecucao() {
+        if (situacaoOrcamentaria != SituacaoOrcamentaria.APROVADO
+                || situacaoExecucao != SituacaoExecucao.NAO_INICIADA) {
+            throw new IllegalStateException("Somente serviço aprovado e não iniciado pode ser executado");
+        }
+        situacaoExecucao = SituacaoExecucao.EM_EXECUCAO;
+    }
+
+    void concluirExecucao() {
+        if (situacaoOrcamentaria != SituacaoOrcamentaria.APROVADO
+                || situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
+            throw new IllegalStateException("Somente serviço aprovado em execução pode ser concluído");
+        }
+        situacaoExecucao = SituacaoExecucao.CONCLUIDO;
     }
 
     ItemDoServico adicionarItem(UUID itemEstoqueId, int quantidade, BigDecimal precoUnitarioAplicado) {
@@ -54,6 +92,12 @@ public final class ServicoDaOS {
 
     void cancelarItensPrevistos() {
         itens.stream().filter(ItemDoServico::estaPrevisto).forEach(ItemDoServico::cancelar);
+    }
+
+    private void exigirSituacaoPendente() {
+        if (situacaoOrcamentaria != SituacaoOrcamentaria.PENDENTE) {
+            throw new IllegalStateException("Serviço da OS já recebeu uma decisão orçamentária");
+        }
     }
 
     ItemDoServico item(UUID itemId) {
