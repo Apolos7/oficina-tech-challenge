@@ -1,4 +1,6 @@
 spring:
+  aop:
+    proxy-target-class: false
   flyway:
     out-of-order: true
   datasource:
