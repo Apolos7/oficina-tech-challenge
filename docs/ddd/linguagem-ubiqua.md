@@ -38,7 +38,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Diagnóstico** | Etapa iniciada por ação do mecânico para avaliar a OS e incluir serviços e itens necessários. Pode ocorrer após o recebimento inicial ou ser retomada durante a execução quando uma nova necessidade for identificada. | Execução. |
 | **Execução** | Etapa em que o mecânico realiza os serviços autorizados e registra o uso efetivo dos itens reservados. | Diagnóstico. |
 | **Entrega** | Ato de devolver o veículo ao cliente identificado, após a finalização da OS. | Finalização. |
-| **Histórico da OS** | Consulta de fatos relacionados a uma OS a partir dos dados transacionais, das revisões de auditoria mantidas pelo Hibernate Envers e dos logs da aplicação, conforme a [ADR-005](../adr/ADR-005-adocao-hibernate-envers.md). Os fatos de negócio apresentados e a forma de consulta ainda precisam ser definidos. | Status atual. |
+| **Histórico da OS** | Consulta de fatos relacionados a uma OS a partir dos dados transacionais, dos registros de auditoria e dos logs da aplicação, com estratégia de auditoria ainda a definir. Os fatos de negócio apresentados e a forma de consulta ainda precisam ser definidos. | Status atual. |
 | **Notificação** | Comunicação ao cliente sobre marcos da OS, incluindo recebimento, diagnóstico, situação aguardando aprovação, execução, finalização e entrega; canal e integração ainda precisam ser definidos. | Alteração de status. |
 
 ## Ciclo de vida da Ordem de Serviço
@@ -84,7 +84,7 @@ O modelo atual adota um único contexto, **Gestão da Oficina**, com os agregado
 - Um **reparo adicional** é um `ServicoDaOS` incluído durante o diagnóstico, depois dos serviços solicitados pelo cliente. Começa com situação `PENDENTE`; aprovação muda para `APROVADO` e inclui seu valor no total aprovado, enquanto recusa muda para `RECUSADO` e cancela o serviço e seus itens.
 - O **orçamento aprovado** soma os Serviços da OS ativos com situação `APROVADO`; o valor pendente soma os ativos `PENDENTE`; `RECUSADO` é excluído. Pagamento está fora do escopo.
 - Uma pendência de estoque de um Serviço da OS adicional somente pode gerar Pedido de Compra quando o próprio serviço estiver aprovado. A recusa libera reservas ou remove pendências ligadas ao adicional.
-- O **histórico da OS** considera dados transacionais, revisões do Hibernate Envers e logs da aplicação; complementa o status atual. Os fatos de negócio apresentados e a forma de consulta ainda precisam ser definidos.
+- O **histórico da OS** considera dados transacionais, registros de auditoria e logs da aplicação, com estratégia de auditoria ainda a definir; complementa o status atual. Os fatos de negócio apresentados e a forma de consulta ainda precisam ser definidos.
 
 ### Pendências de validação
 
