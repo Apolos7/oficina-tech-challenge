@@ -12,3 +12,7 @@
 ## Comentários no código
 
 - Não adicione comentários no código, incluindo Javadoc, a menos que sejam solicitados explicitamente. Prefira nomes claros e comportamentos que expressem sua intenção.
+
+## Imports
+
+- Use declarações `import` para referenciar tipos no código, em vez de nomes totalmente qualificados inline. Mantenha o nome totalmente qualificado apenas quando necessário para resolver um conflito de nomes.
