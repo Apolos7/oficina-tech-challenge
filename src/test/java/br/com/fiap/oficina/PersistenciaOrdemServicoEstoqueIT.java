@@ -21,6 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -236,7 +237,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         OrdemDeServico ordem = ordemEmDiagnostico(dados, 1);
         GestaoItensDaOrdemDeServico coordenacaoComFalha = new CoordenacaoEstoqueDaOrdemDeServico(
                 new RepositorioOrdensDeServico() {
-                    @Override public java.util.Optional<OrdemDeServico> buscarPorId(UUID id) {
+                    @Override public Optional<OrdemDeServico> buscarPorId(UUID id) {
                         return repositorioOrdens.buscarPorId(id);
                     }
                     @Override public void salvar(OrdemDeServico ordemAtualizada) {
