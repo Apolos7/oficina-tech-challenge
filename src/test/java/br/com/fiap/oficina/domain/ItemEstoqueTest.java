@@ -2,6 +2,7 @@ package br.com.fiap.oficina.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -38,14 +39,16 @@ class ItemEstoqueTest {
         ItemEstoque item = new ItemEstoque("Filtro", ItemEstoque.Tipo.PECA);
         item.registrarEntrada(2);
         UUID itemDoServicoId = UUID.randomUUID();
+        PendenciaDeEstoque pendencia = new PendenciaDeEstoque(itemDoServicoId, 4);
 
-        item.registrarPendencia(itemDoServicoId, 4);
+        item.registrarPendencia(pendencia);
 
         assertEquals(2, item.quantidadeDisponivel());
-        assertEquals(4, item.pendencias().get(itemDoServicoId));
+        assertEquals(List.of(pendencia), item.pendencias());
         assertThrows(UnsupportedOperationException.class, () -> item.pendencias().clear());
-        assertThrows(IllegalStateException.class, () -> item.registrarPendencia(itemDoServicoId, 1));
-        assertEquals(4, item.removerPendencia(itemDoServicoId));
+        assertThrows(IllegalStateException.class,
+                () -> item.registrarPendencia(new PendenciaDeEstoque(itemDoServicoId, 1)));
+        assertEquals(pendencia, item.removerPendencia(itemDoServicoId));
         assertTrue(item.pendencias().isEmpty());
         assertEquals(2, item.quantidadeDisponivel());
         assertThrows(IllegalArgumentException.class, () -> item.removerPendencia(itemDoServicoId));
@@ -61,8 +64,8 @@ class ItemEstoqueTest {
 
         assertEquals(2, item.quantidadeDisponivel());
         assertThrows(IllegalArgumentException.class, () -> item.devolverReserva(0));
-        assertThrows(IllegalArgumentException.class, () -> item.registrarPendencia(itemDoServicoId, 0));
-        assertThrows(NullPointerException.class, () -> item.registrarPendencia(null, 1));
+        assertThrows(IllegalArgumentException.class, () -> new PendenciaDeEstoque(itemDoServicoId, 0));
+        assertThrows(NullPointerException.class, () -> new PendenciaDeEstoque(null, 1));
         assertTrue(item.pendencias().isEmpty());
         assertEquals(2, item.quantidadeDisponivel());
     }
