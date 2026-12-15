@@ -8,6 +8,7 @@ import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.PendenciaDeEstoque;
+import br.com.fiap.oficina.domain.ResultadoDoCancelamentoDoItemDoServico;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
@@ -51,52 +52,72 @@ public final class CoordenacaoEstoqueDaOrdemDeServico implements GestaoItensDaOr
     @Override
     @TransacaoDeEscrita
     public void cancelar(UUID ordemId, UUID servicoDaOsId, UUID itemDoServicoId) {
-        executarEAplicarImpactos(ordemId, ordem -> List.of(ordem.cancelarItem(servicoDaOsId, itemDoServicoId)));
+        executarEAplicarConsequenciasDoCancelamento(ordemId,
+                ordem -> List.of(ordem.cancelarItem(servicoDaOsId, itemDoServicoId)));
     }
 
     @Override
     @TransacaoDeEscrita
     public void reprovarOrcamento(UUID ordemId) {
-        executarEAplicarImpactos(ordemId, OrdemDeServico::reprovarOrcamento);
+        executarEAplicarConsequenciasDoCancelamento(ordemId, OrdemDeServico::reprovarOrcamento);
     }
 
     @Override
     @TransacaoDeEscrita
     public void finalizarPeloAtendente(UUID ordemId) {
-        executarEAplicarImpactos(ordemId, OrdemDeServico::finalizarPeloAtendente);
+        executarEAplicarConsequenciasDoCancelamento(ordemId, OrdemDeServico::finalizarPeloAtendente);
     }
 
     @Override
     @TransacaoDeEscrita
     public void recusarServicoAdicional(UUID ordemId, UUID servicoDaOsId) {
-        executarEAplicarImpactos(ordemId, ordem -> ordem.recusarServicoAdicional(servicoDaOsId));
+        executarEAplicarConsequenciasDoCancelamento(ordemId, ordem -> ordem.recusarServicoAdicional(servicoDaOsId));
     }
 
-    private void executarEAplicarImpactos(UUID ordemId,
-                                         java.util.function.Function<OrdemDeServico, List<ItemDoServico.ImpactoEstoque>> decisao) {
+    private void executarEAplicarConsequenciasDoCancelamento(
+            UUID ordemId,
+            java.util.function.Function<OrdemDeServico, List<ResultadoDoCancelamentoDoItemDoServico>> cancelamento) {
         OrdemDeServico ordem = ordem(ordemId);
-        List<ItemDoServico.ImpactoEstoque> impactos = decisao.apply(ordem);
+        List<ResultadoDoCancelamentoDoItemDoServico> resultados = cancelamento.apply(ordem);
         ordens.salvar(ordem);
-        liberarEstoque(impactos);
+        aplicarConsequenciasNoEstoque(resultados);
     }
 
-    private void liberarEstoque(List<ItemDoServico.ImpactoEstoque> impactos) {
-        Map<UUID, List<ItemDoServico.ImpactoEstoque>> porEstoque = impactos.stream()
-                .collect(Collectors.groupingBy(ItemDoServico.ImpactoEstoque::itemEstoqueId));
-        porEstoque.keySet().stream().sorted(Comparator.comparing(UUID::toString)).forEach(itemEstoqueId -> {
-            ItemEstoque estoque = estoque(itemEstoqueId);
-            for (ItemDoServico.ImpactoEstoque impacto : porEstoque.get(itemEstoqueId)) {
-                if (impacto.statusAnterior() == ItemDoServico.Status.RESERVADO) {
-                    estoque.devolverReserva(impacto.quantidade());
-                } else if (impacto.statusAnterior() == ItemDoServico.Status.PENDENTE) {
-                    PendenciaDeEstoque pendencia = estoque.removerPendencia(impacto.itemDoServicoId());
-                    if (pendencia.quantidade() != impacto.quantidade()) {
-                        throw new IllegalStateException("Quantidade pendente difere do Item do Serviço cancelado");
-                    }
-                }
-            }
-            itensEstoque.salvar(estoque);
-        });
+    private void aplicarConsequenciasNoEstoque(List<ResultadoDoCancelamentoDoItemDoServico> resultados) {
+        Map<UUID, List<ResultadoDoCancelamentoDoItemDoServico>> resultadosPorItemEstoque = resultados.stream()
+                .collect(Collectors.groupingBy(ResultadoDoCancelamentoDoItemDoServico::itemEstoqueId));
+        resultadosPorItemEstoque.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey(Comparator.comparing(UUID::toString)))
+                .forEach(this::aplicarConsequenciasNoItemEstoque);
+    }
+
+    private void aplicarConsequenciasNoItemEstoque(
+            Map.Entry<UUID, List<ResultadoDoCancelamentoDoItemDoServico>> grupo) {
+        ItemEstoque itemEstoque = estoque(grupo.getKey());
+        List<ResultadoDoCancelamentoDoItemDoServico> resultados = grupo.getValue();
+        devolverReservas(itemEstoque, resultados);
+        removerPendencias(itemEstoque, resultados);
+        itensEstoque.salvar(itemEstoque);
+    }
+
+    private void devolverReservas(ItemEstoque itemEstoque,
+                                  List<ResultadoDoCancelamentoDoItemDoServico> resultados) {
+        resultados.stream()
+                .filter(ResultadoDoCancelamentoDoItemDoServico::estavaReservado)
+                .mapToInt(ResultadoDoCancelamentoDoItemDoServico::quantidade)
+                .forEach(itemEstoque::devolverReserva);
+    }
+
+    private void removerPendencias(ItemEstoque itemEstoque,
+                                   List<ResultadoDoCancelamentoDoItemDoServico> resultados) {
+        resultados.stream()
+                .filter(ResultadoDoCancelamentoDoItemDoServico::estavaPendente)
+                .forEach(resultado -> removerPendencia(itemEstoque, resultado));
+    }
+
+    private void removerPendencia(ItemEstoque itemEstoque,
+                                 ResultadoDoCancelamentoDoItemDoServico resultado) {
+        itemEstoque.removerPendencia(resultado.itemDoServicoId(), resultado.quantidade());
     }
 
     private OrdemDeServico ordem(UUID id) {
