@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public final class CoordenacaoEstoqueDaOrdemDeServico implements GestaoItensDaOrdemDeServico {
@@ -76,7 +77,7 @@ public final class CoordenacaoEstoqueDaOrdemDeServico implements GestaoItensDaOr
 
     private void executarEAplicarConsequenciasDoCancelamento(
             UUID ordemId,
-            java.util.function.Function<OrdemDeServico, List<ResultadoDoCancelamentoDoItemDoServico>> cancelamento) {
+            Function<OrdemDeServico, List<ResultadoDoCancelamentoDoItemDoServico>> cancelamento) {
         OrdemDeServico ordem = ordem(ordemId);
         List<ResultadoDoCancelamentoDoItemDoServico> resultados = cancelamento.apply(ordem);
         ordens.salvar(ordem);
