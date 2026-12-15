@@ -106,9 +106,6 @@
 					<includes>
 						<include>**/*IT.java</include>
 					</includes>
-					<excludes>
-						<exclude>**/*PostgresIT.java</exclude>
-					</excludes>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -133,23 +130,4 @@
 			</plugin>
 		</plugins>
 	</build>
-	<profiles>
-		<profile>
-			<id>postgres-integration</id>
-			<build>
-				<plugins>
-					<plugin>
-						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-failsafe-plugin</artifactId>
-						<configuration>
-							<excludes combine.self="override">
-								<exclude>**/no-postgres-tests-match-this-pattern/**</exclude>
-							</excludes>
-						</configuration>
-					</plugin>
-				</plugins>
-			</build>
-		</profile>
-	</profiles>
-
 </project>
