@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -33,8 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
-@ActiveProfiles("postgres")
-class ConcorrenciaPostgresIT {
+class ConcorrenciaEstoqueIT {
     @Autowired private RepositorioOrdensDeServico ordens;
     @Autowired private RepositorioItensEstoque estoques;
     @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
