@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.application.ordemservico;
 
 import br.com.fiap.oficina.application.port.in.ConsultaOrcamentoDaOS;
+import br.com.fiap.oficina.application.TransacaoDeLeitura;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 
@@ -15,6 +16,7 @@ public final class ConsultaOrcamentoDaOSHandler implements ConsultaOrcamentoDaOS
     }
 
     @Override
+    @TransacaoDeLeitura
     public Optional<DadosOrcamentoDaOS> consultar(UUID ordemId) {
         return ordens.buscarPorId(ordemId).map(this::dados);
     }
