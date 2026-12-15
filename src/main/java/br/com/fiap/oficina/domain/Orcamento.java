@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public final class Orcamento {
-    public enum Status { AGUARDANDO_APROVACAO, APROVADO, REPROVADO }
+    public enum Status { AGUARDANDO_APROVACAO, APROVADO, REPROVADO, DECIDIDO_POR_SERVICO }
 
     private final BigDecimal valorTotal;
     private Status status = Status.AGUARDANDO_APROVACAO;
@@ -34,6 +34,11 @@ public final class Orcamento {
     void reprovar() {
         exigirAguardandoAprovacao();
         status = Status.REPROVADO;
+    }
+
+    void concluirDecisoesDosServicos() {
+        exigirAguardandoAprovacao();
+        status = Status.DECIDIDO_POR_SERVICO;
     }
 
     private void exigirAguardandoAprovacao() {

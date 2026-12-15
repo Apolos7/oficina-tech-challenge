@@ -15,11 +15,12 @@ public final class ServicoDaOS {
     private final String descricao;
     private final BigDecimal precoAplicado;
     private final boolean adicional;
+    private final int rodadaOrcamento;
     private final List<ItemDoServico> itens = new ArrayList<>();
     private SituacaoOrcamentaria situacaoOrcamentaria = SituacaoOrcamentaria.PENDENTE;
     private SituacaoExecucao situacaoExecucao = SituacaoExecucao.NAO_INICIADA;
 
-    ServicoDaOS(UUID servicoId, String descricao, BigDecimal precoAplicado, boolean adicional) {
+    ServicoDaOS(UUID servicoId, String descricao, BigDecimal precoAplicado, boolean adicional, int rodadaOrcamento) {
         this.id = UUID.randomUUID();
         this.servicoId = Objects.requireNonNull(servicoId, "Serviço do catálogo é obrigatório");
         if (descricao == null || descricao.isBlank()) {
@@ -31,6 +32,8 @@ public final class ServicoDaOS {
             throw new IllegalArgumentException("Preço aplicado não pode ser negativo");
         }
         this.adicional = adicional;
+        if (rodadaOrcamento <= 0) throw new IllegalArgumentException("Rodada do orçamento deve ser positiva");
+        this.rodadaOrcamento = rodadaOrcamento;
     }
 
     public UUID id() { return id; }
@@ -38,6 +41,7 @@ public final class ServicoDaOS {
     public String descricao() { return descricao; }
     public BigDecimal precoAplicado() { return precoAplicado; }
     public boolean adicional() { return adicional; }
+    public int rodadaOrcamento() { return rodadaOrcamento; }
     public SituacaoOrcamentaria situacaoOrcamentaria() { return situacaoOrcamentaria; }
     public SituacaoExecucao situacaoExecucao() { return situacaoExecucao; }
     public List<ItemDoServico> itens() { return List.copyOf(itens); }

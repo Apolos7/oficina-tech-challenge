@@ -36,15 +36,19 @@ class OrdemDeServicoServicosTest {
         ServicoDaOS solicitado = ordem.adicionarServico(UUID.randomUUID(), "Revisão", new BigDecimal("100.00"));
         ordem.adicionarItem(solicitado.id(), UUID.randomUUID(), 2, new BigDecimal("10.00"));
         ordem.iniciarDiagnostico();
-        ServicoDaOS adicional = ordem.adicionarServicoAdicional(UUID.randomUUID(), "Correia", new BigDecimal("50.00"));
-        ordem.adicionarItem(adicional.id(), UUID.randomUUID(), 1, new BigDecimal("5.00"));
-
-        assertEquals(new BigDecimal("175.00"), ordem.totalPendente());
-        ordem.recusarServicoAdicional(adicional.id());
         assertEquals(new BigDecimal("120.00"), ordem.totalPendente());
-
         ordem.gerarOrcamento();
         ordem.aprovarOrcamento();
+        assertEquals(new BigDecimal("120.00"), ordem.totalAprovado());
+        assertEquals(BigDecimal.ZERO, ordem.totalPendente());
+
+        ordem.iniciarExecucao();
+        ordem.iniciarDiagnostico();
+        ServicoDaOS adicional = ordem.adicionarServicoAdicional(UUID.randomUUID(), "Correia", new BigDecimal("50.00"));
+        ordem.adicionarItem(adicional.id(), UUID.randomUUID(), 1, new BigDecimal("5.00"));
+        assertEquals(new BigDecimal("55.00"), ordem.totalPendente());
+        ordem.gerarOrcamento();
+        ordem.recusarServicoAdicional(adicional.id());
 
         assertEquals(new BigDecimal("120.00"), ordem.totalAprovado());
         assertEquals(BigDecimal.ZERO, ordem.totalPendente());
