@@ -32,8 +32,7 @@ class ConfiguracaoOrdemDeServicoEEstoque {
 
     @Bean
     GestaoPedidosDeCompra gestaoPedidosDeCompra(RepositorioOrdensDeServico ordens,
-                                                RepositorioItensEstoque estoque,
-                                                UnidadeDeTrabalho unidadeDeTrabalho) {
-        return new GestaoPedidosDeCompraCoordenacao(ordens, estoque, unidadeDeTrabalho);
+                                                RepositorioItensEstoque estoque) {
+        return new GestaoPedidosDeCompraCoordenacao(ordens, estoque);
     }
 }

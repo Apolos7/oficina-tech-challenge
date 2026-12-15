@@ -2,6 +2,7 @@ package br.com.fiap.oficina;
 
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.ordemservico.DadosPendenciaEstoque;
 import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
@@ -325,13 +326,14 @@ class PersistenciaOrdemServicoEstoqueIT {
         OrdemDeServico ordem = ordemEmDiagnostico(dados, 0);
         var item = gestaoItens.adicionar(ordem.id(), ordem.servicos().getFirst().id(),
                 dados.itemEstoqueId(), 3, BigDecimal.ONE);
-        assertEquals(Map.of(item.id(), 3), gestaoPedidos.consultarPendencias(dados.itemEstoqueId()));
+        assertEquals(List.of(new DadosPendenciaEstoque(item.id(), 3)),
+                gestaoPedidos.consultarPendencias(dados.itemEstoqueId()));
         assertThrows(IllegalStateException.class, () -> gestaoPedidos.gerar(item.id()));
 
         OrdemDeServico aprovada = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
         aprovada.gerarOrcamento();
         aprovada.aprovarOrcamento();
-        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aprovada));
+        executarEmTransacao(() -> repositorioOrdens.salvar(aprovada));
         var pedido = gestaoPedidos.gerar(item.id());
         assertEquals(3, pedido.quantidade());
         assertEquals(item.id(), pedido.itemDoServicoId());
@@ -355,11 +357,11 @@ class PersistenciaOrdemServicoEstoqueIT {
         ordem.iniciarExecucao();
         ordem.iniciarDiagnosticoAdicional();
         var adicional = ordem.adicionarServicoAdicional(dados.servicoCatalogoId(), "Descoberta", BigDecimal.TEN);
-        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(ordem));
+        executarEmTransacao(() -> repositorioOrdens.salvar(ordem));
         var item = gestaoItens.adicionar(ordem.id(), adicional.id(), dados.itemEstoqueId(), 2, BigDecimal.ONE);
         OrdemDeServico aguardando = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
         aguardando.gerarOrcamento();
-        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aguardando));
+        executarEmTransacao(() -> repositorioOrdens.salvar(aguardando));
 
         assertThrows(IllegalStateException.class, () -> gestaoPedidos.gerar(item.id()));
         assertTrue(repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().pedidosDeCompra().isEmpty());
@@ -374,7 +376,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         OrdemDeServico aprovada = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
         aprovada.gerarOrcamento();
         aprovada.aprovarOrcamento();
-        unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(aprovada));
+        executarEmTransacao(() -> repositorioOrdens.salvar(aprovada));
         var pedido = gestaoPedidos.gerar(item.id());
         GestaoPedidosDeCompra coordenacaoComFalha = new GestaoPedidosDeCompraCoordenacao(repositorioOrdens,
                 new RepositorioItensEstoque() {
@@ -388,13 +390,14 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public void salvar(ItemEstoque itemEstoque) {
                         throw new IllegalStateException("Falha simulada ao salvar recebimento");
                     }
-                }, unidadeDeTrabalho);
+                });
 
-        assertThrows(IllegalStateException.class, () -> coordenacaoComFalha.registrarRecebimento(pedido.id()));
+        assertThrows(IllegalStateException.class, () -> executarEmTransacao(
+                () -> coordenacaoComFalha.registrarRecebimento(pedido.id())));
         assertEquals(ItemDoServico.Status.PENDENTE, repositorioOrdens.buscarPorId(ordem.id()).orElseThrow()
                 .servicos().getFirst().itens().getFirst().status());
         ItemEstoque estoque = repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow();
-        assertEquals(Map.of(item.id(), 2), estoque.pendencias());
+        assertEquals(List.of(new PendenciaDeEstoque(item.id(), 2)), estoque.pendencias());
         assertEquals(PedidoDeCompra.Status.AGUARDANDO_RECEBIMENTO, estoque.pedidosDeCompra().getFirst().status());
     }
 
