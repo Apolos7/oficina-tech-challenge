@@ -5,6 +5,9 @@ import br.com.fiap.oficina.domain.ItemEstoque;
 import br.com.fiap.oficina.domain.PedidoDeCompra;
 import br.com.fiap.oficina.domain.PendenciaDeEstoque;
 import org.springframework.jdbc.core.JdbcTemplate;
+import jakarta.persistence.EntityManager;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,9 +15,11 @@ import java.util.UUID;
 
 public final class RepositorioItensEstoquePostgresql implements RepositorioItensEstoque {
     private final JdbcTemplate jdbc;
+    private final EntityManager entityManager;
 
-    public RepositorioItensEstoquePostgresql(JdbcTemplate jdbc) {
+    public RepositorioItensEstoquePostgresql(JdbcTemplate jdbc, EntityManager entityManager) {
         this.jdbc = jdbc;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -39,26 +44,49 @@ public final class RepositorioItensEstoquePostgresql implements RepositorioItens
 
     @Override
     public void salvar(ItemEstoque itemEstoque) {
-        int atualizada = jdbc.update("UPDATE item_estoque SET descricao = ?, tipo = ?, quantidade_disponivel = ?, "
-                        + "versao = versao + 1 WHERE id = ?", itemEstoque.descricao(), itemEstoque.tipo().name(),
-                itemEstoque.quantidadeDisponivel(), itemEstoque.id());
-        if (atualizada == 0) jdbc.update("INSERT INTO item_estoque (id, descricao, tipo, quantidade_disponivel) "
-                        + "VALUES (?, ?, ?, ?)", itemEstoque.id(), itemEstoque.descricao(), itemEstoque.tipo().name(),
-                itemEstoque.quantidadeDisponivel());
+        ItemEstoqueAuditoriaJpa entidade = entityManager.find(ItemEstoqueAuditoriaJpa.class, itemEstoque.id());
+        boolean nova = entidade == null;
+        if (nova) {
+            entidade = new ItemEstoqueAuditoriaJpa();
+            entidade.id = itemEstoque.id();
+        }
+        entidade.descricao = itemEstoque.descricao();
+        entidade.tipo = itemEstoque.tipo().name();
+        entidade.quantidadeDisponivel = itemEstoque.quantidadeDisponivel();
+        if (nova) entityManager.persist(entidade);
+        entityManager.flush();
 
-        jdbc.update("DELETE FROM pendencia_estoque WHERE item_estoque_id = ?", itemEstoque.id());
-        itemEstoque.pendencias().forEach(pendencia -> jdbc.update(
-                "INSERT INTO pendencia_estoque (item_estoque_id, item_do_servico_id, quantidade) VALUES (?, ?, ?)",
-                itemEstoque.id(), pendencia.itemDoServicoId(), pendencia.quantidade()));
+        Set<UUID> atuais = itemEstoque.pendencias().stream().map(PendenciaDeEstoque::itemDoServicoId).collect(Collectors.toSet());
+        List<PendenciaEstoqueJpa> anteriores = entityManager.createQuery(
+                "select p from PendenciaEstoqueJpa p where p.itemEstoqueId = :id", PendenciaEstoqueJpa.class)
+                .setParameter("id", itemEstoque.id()).getResultList();
+        anteriores.stream().filter(p -> !atuais.contains(p.itemDoServicoId)).forEach(entityManager::remove);
+        for (PendenciaDeEstoque pendencia : itemEstoque.pendencias()) {
+            PendenciaEstoqueJpa registro = entityManager.find(PendenciaEstoqueJpa.class, pendencia.itemDoServicoId());
+            boolean novo = registro == null;
+            if (novo) {
+                registro = new PendenciaEstoqueJpa();
+                registro.itemDoServicoId = pendencia.itemDoServicoId();
+            }
+            registro.itemEstoqueId = itemEstoque.id();
+            registro.quantidade = pendencia.quantidade();
+            if (novo) entityManager.persist(registro);
+        }
         for (PedidoDeCompra pedido : itemEstoque.pedidosDeCompra()) salvarPedido(itemEstoque.id(), pedido);
+        entityManager.flush();
     }
 
     private void salvarPedido(UUID itemEstoqueId, PedidoDeCompra pedido) {
-        int atualizada = jdbc.update("UPDATE pedido_compra SET item_estoque_id = ?, item_do_servico_id = ?, "
-                        + "quantidade = ?, status = ? WHERE id = ?", itemEstoqueId, pedido.itemDoServicoId(),
-                pedido.quantidade(), pedido.status().name(), pedido.id());
-        if (atualizada == 0) jdbc.update("INSERT INTO pedido_compra (id, item_estoque_id, item_do_servico_id, "
-                        + "quantidade, status) VALUES (?, ?, ?, ?, ?)", pedido.id(), itemEstoqueId,
-                pedido.itemDoServicoId(), pedido.quantidade(), pedido.status().name());
+        PedidoCompraAuditoriaJpa registro = entityManager.find(PedidoCompraAuditoriaJpa.class, pedido.id());
+        boolean novo = registro == null;
+        if (novo) {
+            registro = new PedidoCompraAuditoriaJpa();
+            registro.id = pedido.id();
+        }
+        registro.itemEstoqueId = itemEstoqueId;
+        registro.itemDoServicoId = pedido.itemDoServicoId();
+        registro.quantidade = pedido.quantidade();
+        registro.status = pedido.status().name();
+        if (novo) entityManager.persist(registro);
     }
 }

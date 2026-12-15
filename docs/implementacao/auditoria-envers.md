@@ -18,6 +18,8 @@ A resposta inclui ID do registro, revisão, instante, tipo de operação, autor 
 
 Não existe política de expurgo aprovada. Até que uma regra de retenção seja definida, as revisões são preservadas sem expurgo automático. A remoção manual ou automática de dados de auditoria não faz parte desta entrega.
 
-## Limite de ordens de serviço
+## Ordens de serviço e estoque
 
-A ordem de serviço, o estoque e os pedidos ainda não têm adaptadores de persistência integrados; a persistência está na issue [#73](https://github.com/Apolos7/oficina-tech-challenge/issues/73). Por isso, esta etapa não cria um esquema paralelo para a OS. A consulta tipa a OS como não disponível até sua persistência e suas entidades auditadas serem entregues; a integração final das escritas e da consulta histórica deve ocorrer junto à #73.
+As escritas de OS, serviços da OS, itens do serviço, itens de estoque, pendências e pedidos passam por entidades JPA auditadas. As revisões são gravadas na transação de negócio; operações JDBC externas ou em lote não são capturadas. As migrations criam as tabelas de histórico correspondentes. As raízes de OS e estoque possuem controle otimista por versão.
+
+A consulta protegida suporta revisões dos campos da própria OS, incluindo status e forma de encerramento. A apresentação consolidada de serviços, itens, estoque e fatos provenientes dos logs, assim como os atendimentos anteriores por cliente e veículo, ainda precisa ser definida e implementada. A cobertura de tabelas técnicas e alterações externas ao Hibernate permanece pendente conforme a ADR-005.

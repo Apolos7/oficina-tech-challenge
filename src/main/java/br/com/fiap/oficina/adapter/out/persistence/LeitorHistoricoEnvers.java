@@ -61,7 +61,7 @@ public class LeitorHistoricoEnvers implements LeitorHistoricoAuditoria {
             case CLIENTE -> ClienteJpa.class;
             case VEICULO -> VeiculoJpa.class;
             case SERVICO -> ServicoJpa.class;
-            case ORDEM_DE_SERVICO -> throw new HistoricoAindaIndisponivelException();
+            case ORDEM_DE_SERVICO -> OrdemServicoAuditoriaJpa.class;
         };
     }
 
@@ -88,7 +88,16 @@ public class LeitorHistoricoEnvers implements LeitorHistoricoAuditoria {
                 estado.put("descricao", servico.descricao);
                 estado.put("preco", servico.preco);
             }
-            case ORDEM_DE_SERVICO -> throw new HistoricoAindaIndisponivelException();
+            case ORDEM_DE_SERVICO -> {
+                OrdemServicoAuditoriaJpa ordem = (OrdemServicoAuditoriaJpa) entidade;
+                estado.put("clienteId", ordem.clienteId);
+                estado.put("veiculoId", ordem.veiculoId);
+                estado.put("status", ordem.status);
+                estado.put("formaEncerramento", ordem.formaEncerramento);
+                estado.put("orcamentoEnviado", ordem.orcamentoEnviado);
+                estado.put("decisaoInicialRegistrada", ordem.decisaoInicialRegistrada);
+                estado.put("rodadaAdicionalEmAvaliacao", ordem.rodadaAdicionalEmAvaliacao);
+            }
         }
         return estado;
     }

@@ -3,6 +3,12 @@ package br.com.fiap.oficina;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.UnidadeDeTrabalho;
+import br.com.fiap.oficina.application.auditoria.ConsultarHistoricoAuditoria;
+import br.com.fiap.oficina.application.auditoria.IdentificadorUsuarioAutenticado;
+import br.com.fiap.oficina.application.auditoria.TipoRegistroAuditoria;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
@@ -30,6 +36,31 @@ class PersistenciaOrdemServicoEstoqueIT {
     @Autowired private RepositorioItensEstoque repositorioEstoque;
     @Autowired private UnidadeDeTrabalho unidadeDeTrabalho;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private ConsultarHistoricoAuditoria historico;
+
+    private record UsuarioTeste(String idUsuario) implements IdentificadorUsuarioAutenticado { }
+
+    @Test
+    void consultaHistoricoDaOrdemComResponsavelEAlteracaoDeStatus() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemComServico(dados);
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                new UsuarioTeste("auditor-os"), "", List.of(new SimpleGrantedAuthority("AUDITORIA_CONSULTAR"))));
+        SecurityContextHolder.setContext(contexto);
+        try {
+            unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(ordem));
+            ordem.iniciarDiagnostico();
+            unidadeDeTrabalho.executar(() -> repositorioOrdens.salvar(ordem));
+            var eventos = historico.consultar(TipoRegistroAuditoria.ORDEM_DE_SERVICO, ordem.id());
+            assertEquals(2, eventos.size());
+            assertEquals("auditor-os", eventos.get(1).usuarioId());
+            assertEquals("RECEBIDA", eventos.get(1).alteracoes().get("status").anterior());
+            assertEquals("EM_DIAGNOSTICO", eventos.get(1).alteracoes().get("status").atual());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
 
     @Test
     void restauraVinculosDecisoesPendenciasEPedidosDeCompra() {
@@ -47,6 +78,13 @@ class PersistenciaOrdemServicoEstoqueIT {
             repositorioOrdens.salvar(ordem);
             repositorioEstoque.salvar(estoque);
         });
+
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM ordem_servico_AUD WHERE id = ?", Integer.class, ordem.id()));
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM servico_os_AUD WHERE ordem_servico_id = ?", Integer.class, ordem.id()));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM item_do_servico_AUD WHERE id = ?", Integer.class, adicional.itemId()));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM item_estoque_AUD WHERE id = ?", Integer.class, dados.itemEstoqueId()));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM pendencia_estoque_AUD WHERE item_do_servico_id = ?", Integer.class, adicional.itemId()));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM pedido_compra_AUD WHERE item_do_servico_id = ?", Integer.class, adicional.itemId()));
 
         OrdemDeServico recuperada = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
         assertEquals(OrdemDeServico.Status.AGUARDANDO_APROVACAO, recuperada.status());
@@ -84,6 +122,8 @@ class PersistenciaOrdemServicoEstoqueIT {
 
         assertTrue(repositorioOrdens.buscarPorId(ordem.id()).isEmpty());
         assertTrue(repositorioEstoque.buscarPorId(dados.itemEstoqueId()).isEmpty());
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM ordem_servico_AUD WHERE id = ?", Integer.class, ordem.id()));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM item_estoque_AUD WHERE id = ?", Integer.class, dados.itemEstoqueId()));
     }
 
     @Test

@@ -6,6 +6,7 @@ import br.com.fiap.oficina.adapter.out.persistence.UnidadeDeTrabalhoSpring;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.UnidadeDeTrabalho;
+import jakarta.persistence.EntityManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -15,13 +16,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Configuration
 class ConfiguracaoOrdemDeServicoEEstoque {
     @Bean
-    RepositorioOrdensDeServico repositorioOrdensDeServico(JdbcTemplate jdbc) {
-        return new RepositorioOrdensDeServicoPostgresql(jdbc);
+    RepositorioOrdensDeServico repositorioOrdensDeServico(JdbcTemplate jdbc, EntityManager entityManager) {
+        return new RepositorioOrdensDeServicoPostgresql(jdbc, entityManager);
     }
 
     @Bean
-    RepositorioItensEstoque repositorioItensEstoque(JdbcTemplate jdbc) {
-        return new RepositorioItensEstoquePostgresql(jdbc);
+    RepositorioItensEstoque repositorioItensEstoque(JdbcTemplate jdbc, EntityManager entityManager) {
+        return new RepositorioItensEstoquePostgresql(jdbc, entityManager);
     }
 
     @Bean

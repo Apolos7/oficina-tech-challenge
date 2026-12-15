@@ -101,8 +101,7 @@ class ConsultaHistoricoAuditoriaIT {
     void sinalizaQueHistoricoDeOsDependeDaPersistenciaDaOs() {
         autenticar("auditor", "AUDITORIA_CONSULTAR");
 
-        assertThrows(HistoricoAindaIndisponivelException.class,
-                () -> consulta.consultar(TipoRegistroAuditoria.ORDEM_DE_SERVICO, UUID.randomUUID()));
+        assertTrue(consulta.consultar(TipoRegistroAuditoria.ORDEM_DE_SERVICO, UUID.randomUUID()).isEmpty());
     }
 
     private static void autenticar(String usuario, String autoridade) {

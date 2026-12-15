@@ -5,6 +5,7 @@ import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.ServicoDaOS;
 import org.springframework.jdbc.core.JdbcTemplate;
+import jakarta.persistence.EntityManager;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,9 +13,11 @@ import java.util.UUID;
 
 public final class RepositorioOrdensDeServicoPostgresql implements RepositorioOrdensDeServico {
     private final JdbcTemplate jdbc;
+    private final EntityManager entityManager;
 
-    public RepositorioOrdensDeServicoPostgresql(JdbcTemplate jdbc) {
+    public RepositorioOrdensDeServicoPostgresql(JdbcTemplate jdbc, EntityManager entityManager) {
         this.jdbc = jdbc;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -52,41 +55,56 @@ public final class RepositorioOrdensDeServicoPostgresql implements RepositorioOr
 
     @Override
     public void salvar(OrdemDeServico ordem) {
-        int atualizada = jdbc.update("UPDATE ordem_servico SET cliente_id = ?, veiculo_id = ?, status = ?, "
-                        + "forma_encerramento = ?, orcamento_enviado = ?, decisao_inicial_registrada = ?, "
-                        + "rodada_adicional_em_avaliacao = ?, versao = versao + 1 WHERE id = ?",
-                ordem.clienteId(), ordem.veiculoId(), ordem.status().name(), nome(ordem.formaEncerramento()),
-                ordem.enviado(), ordem.decisaoInicialRegistrada(), ordem.rodadaAdicionalEmAvaliacao(), ordem.id());
-        if (atualizada == 0) {
-            jdbc.update("INSERT INTO ordem_servico (id, cliente_id, veiculo_id, status, forma_encerramento, "
-                            + "orcamento_enviado, decisao_inicial_registrada, rodada_adicional_em_avaliacao) "
-                            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", ordem.id(), ordem.clienteId(), ordem.veiculoId(),
-                    ordem.status().name(), nome(ordem.formaEncerramento()), ordem.enviado(),
-                    ordem.decisaoInicialRegistrada(), ordem.rodadaAdicionalEmAvaliacao());
+        OrdemServicoAuditoriaJpa entidade = entityManager.find(OrdemServicoAuditoriaJpa.class, ordem.id());
+        boolean nova = entidade == null;
+        if (nova) {
+            entidade = new OrdemServicoAuditoriaJpa();
+            entidade.id = ordem.id();
         }
+        entidade.clienteId = ordem.clienteId();
+        entidade.veiculoId = ordem.veiculoId();
+        entidade.status = ordem.status().name();
+        entidade.formaEncerramento = ordem.formaEncerramento() == null ? null : ordem.formaEncerramento().name();
+        entidade.orcamentoEnviado = ordem.enviado();
+        entidade.decisaoInicialRegistrada = ordem.decisaoInicialRegistrada();
+        entidade.rodadaAdicionalEmAvaliacao = ordem.rodadaAdicionalEmAvaliacao();
+        if (nova) entityManager.persist(entidade);
+        entityManager.flush();
         for (ServicoDaOS servico : ordem.servicos()) salvarServico(ordem.id(), servico);
+        entityManager.flush();
     }
 
     private void salvarServico(UUID ordemId, ServicoDaOS servico) {
-        int atualizada = jdbc.update("UPDATE servico_os SET ordem_servico_id = ?, servico_id = ?, descricao = ?, "
-                        + "preco_aplicado = ?, adicional = ?, situacao_orcamentaria = ?, situacao_execucao = ? WHERE id = ?",
-                ordemId, servico.servicoId(), servico.descricao(), servico.precoAplicado(), servico.adicional(),
-                servico.situacaoOrcamentaria().name(), servico.situacaoExecucao().name(), servico.id());
-        if (atualizada == 0) jdbc.update("INSERT INTO servico_os (id, ordem_servico_id, servico_id, descricao, "
-                        + "preco_aplicado, adicional, situacao_orcamentaria, situacao_execucao) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                servico.id(), ordemId, servico.servicoId(), servico.descricao(), servico.precoAplicado(),
-                servico.adicional(), servico.situacaoOrcamentaria().name(), servico.situacaoExecucao().name());
+        ServicoOsAuditoriaJpa entidade = entityManager.find(ServicoOsAuditoriaJpa.class, servico.id());
+        boolean nova = entidade == null;
+        if (nova) {
+            entidade = new ServicoOsAuditoriaJpa();
+            entidade.id = servico.id();
+        }
+        entidade.ordemServicoId = ordemId;
+        entidade.servicoId = servico.servicoId();
+        entidade.descricao = servico.descricao();
+        entidade.precoAplicado = servico.precoAplicado();
+        entidade.adicional = servico.adicional();
+        entidade.situacaoOrcamentaria = servico.situacaoOrcamentaria().name();
+        entidade.situacaoExecucao = servico.situacaoExecucao().name();
+        if (nova) entityManager.persist(entidade);
+        entityManager.flush();
         for (ItemDoServico item : servico.itens()) salvarItem(servico.id(), item);
     }
 
     private void salvarItem(UUID servicoId, ItemDoServico item) {
-        int atualizada = jdbc.update("UPDATE item_do_servico SET servico_os_id = ?, item_estoque_id = ?, "
-                        + "quantidade = ?, preco_unitario_aplicado = ?, status = ? WHERE id = ?",
-                servicoId, item.itemEstoqueId(), item.quantidade(), item.precoUnitarioAplicado(), item.status().name(), item.id());
-        if (atualizada == 0) jdbc.update("INSERT INTO item_do_servico (id, servico_os_id, item_estoque_id, quantidade, "
-                        + "preco_unitario_aplicado, status) VALUES (?, ?, ?, ?, ?, ?)", item.id(), servicoId,
-                item.itemEstoqueId(), item.quantidade(), item.precoUnitarioAplicado(), item.status().name());
+        ItemServicoAuditoriaJpa entidade = entityManager.find(ItemServicoAuditoriaJpa.class, item.id());
+        boolean nova = entidade == null;
+        if (nova) {
+            entidade = new ItemServicoAuditoriaJpa();
+            entidade.id = item.id();
+        }
+        entidade.servicoOsId = servicoId;
+        entidade.itemEstoqueId = item.itemEstoqueId();
+        entidade.quantidade = item.quantidade();
+        entidade.precoUnitarioAplicado = item.precoUnitarioAplicado();
+        entidade.status = item.status().name();
+        if (nova) entityManager.persist(entidade);
     }
-
-    private String nome(OrdemDeServico.FormaEncerramento forma) { return forma == null ? null : forma.name(); }
 }
