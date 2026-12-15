@@ -1,20 +1,24 @@
 package br.com.fiap.oficina.domain;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;
-import java.math.BigDecimal;
 
 public final class ItemDoServico {
-    public enum Status { PREVISTO, RESERVADO, UTILIZADO, CANCELADO }
+    public enum Status { RESERVADO, PENDENTE, UTILIZADO, CANCELADO }
 
     private final UUID id;
     private final UUID itemEstoqueId;
     private final int quantidade;
     private final BigDecimal precoUnitarioAplicado;
-    private Status status = Status.PREVISTO;
+    private Status status = Status.PENDENTE;
 
     ItemDoServico(UUID itemEstoqueId, int quantidade, BigDecimal precoUnitarioAplicado) {
-        this.id = UUID.randomUUID();
+        this(UUID.randomUUID(), itemEstoqueId, quantidade, precoUnitarioAplicado, Status.PENDENTE);
+    }
+
+    private ItemDoServico(UUID id, UUID itemEstoqueId, int quantidade, BigDecimal precoUnitarioAplicado, Status status) {
+        this.id = Objects.requireNonNull(id, "Identificador é obrigatório");
         this.itemEstoqueId = Objects.requireNonNull(itemEstoqueId, "Item de estoque é obrigatório");
         if (quantidade <= 0) {
             throw new IllegalArgumentException("Quantidade deve ser positiva");
@@ -24,6 +28,12 @@ public final class ItemDoServico {
         if (precoUnitarioAplicado.signum() < 0) {
             throw new IllegalArgumentException("Preço aplicado não pode ser negativo");
         }
+        this.status = Objects.requireNonNull(status, "Status é obrigatório");
+    }
+
+    public static ItemDoServico restaurar(UUID id, UUID itemEstoqueId, int quantidade,
+                                          BigDecimal precoUnitarioAplicado, Status status) {
+        return new ItemDoServico(id, itemEstoqueId, quantidade, precoUnitarioAplicado, status);
     }
 
     public UUID id() { return id; }
@@ -32,10 +42,12 @@ public final class ItemDoServico {
     public BigDecimal precoUnitarioAplicado() { return precoUnitarioAplicado; }
     public BigDecimal valorTotal() { return precoUnitarioAplicado.multiply(BigDecimal.valueOf(quantidade)); }
     public Status status() { return status; }
-    boolean estaPrevisto() { return status == Status.PREVISTO; }
+    boolean estaCancelado() { return status == Status.CANCELADO; }
+    boolean estaPendente() { return status == Status.PENDENTE; }
+    boolean estaReservado() { return status == Status.RESERVADO; }
 
-    void reservar() {
-        exigirStatus(Status.PREVISTO);
+    void registrarReserva() {
+        exigirStatus(Status.PENDENTE);
         status = Status.RESERVADO;
     }
 
@@ -45,7 +57,9 @@ public final class ItemDoServico {
     }
 
     void cancelar() {
-        exigirStatus(Status.PREVISTO);
+        if (status != Status.PENDENTE && status != Status.RESERVADO) {
+            throw new IllegalStateException("Somente item pendente ou reservado pode ser cancelado");
+        }
         status = Status.CANCELADO;
     }
 

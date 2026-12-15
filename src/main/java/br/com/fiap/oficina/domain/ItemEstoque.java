@@ -1,5 +1,8 @@
 package br.com.fiap.oficina.domain;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -8,6 +11,8 @@ public final class ItemEstoque {
 
     private final UUID id;
     private final Tipo tipo;
+    private final Map<UUID, PendenciaDeEstoque> pendencias = new HashMap<>();
+    private final Map<UUID, PedidoDeCompra> pedidosDeCompra = new HashMap<>();
     private String descricao;
     private int quantidadeDisponivel;
 
@@ -17,10 +22,37 @@ public final class ItemEstoque {
         atualizarDescricao(descricao);
     }
 
+    private ItemEstoque(UUID id, String descricao, Tipo tipo, int quantidadeDisponivel,
+                        List<PendenciaDeEstoque> pendencias, List<PedidoDeCompra> pedidosDeCompra) {
+        this.id = Objects.requireNonNull(id, "Identificador é obrigatório");
+        this.tipo = Objects.requireNonNull(tipo, "Tipo é obrigatório");
+        atualizarDescricao(descricao);
+        if (quantidadeDisponivel < 0) throw new IllegalArgumentException("Quantidade disponível não pode ser negativa");
+        this.quantidadeDisponivel = quantidadeDisponivel;
+        for (PendenciaDeEstoque pendencia : pendencias) {
+            if (this.pendencias.putIfAbsent(pendencia.itemDoServicoId(), pendencia) != null) {
+                throw new IllegalArgumentException("Pendência de estoque duplicada");
+            }
+        }
+        for (PedidoDeCompra pedido : pedidosDeCompra) {
+            if (this.pedidosDeCompra.putIfAbsent(pedido.id(), pedido) != null) {
+                throw new IllegalArgumentException("Pedido de compra duplicado");
+            }
+        }
+    }
+
+    public static ItemEstoque restaurar(UUID id, String descricao, Tipo tipo, int quantidadeDisponivel,
+                                        List<PendenciaDeEstoque> pendencias, List<PedidoDeCompra> pedidosDeCompra) {
+        return new ItemEstoque(id, descricao, tipo, quantidadeDisponivel, List.copyOf(pendencias),
+                List.copyOf(pedidosDeCompra));
+    }
+
     public UUID id() { return id; }
     public Tipo tipo() { return tipo; }
     public String descricao() { return descricao; }
     public int quantidadeDisponivel() { return quantidadeDisponivel; }
+    public List<PendenciaDeEstoque> pendencias() { return List.copyOf(pendencias.values()); }
+    public List<PedidoDeCompra> pedidosDeCompra() { return List.copyOf(pedidosDeCompra.values()); }
 
     public void atualizarDescricao(String descricao) {
         if (descricao == null || descricao.isBlank()) {
@@ -40,6 +72,27 @@ public final class ItemEstoque {
             throw new IllegalStateException("Saldo disponível insuficiente");
         }
         quantidadeDisponivel -= quantidade;
+    }
+
+    public void devolverReserva(int quantidade) {
+        validarQuantidade(quantidade);
+        quantidadeDisponivel = Math.addExact(quantidadeDisponivel, quantidade);
+    }
+
+    public void registrarPendencia(PendenciaDeEstoque pendencia) {
+        Objects.requireNonNull(pendencia, "Pendência de estoque é obrigatória");
+        if (pendencias.putIfAbsent(pendencia.itemDoServicoId(), pendencia) != null) {
+            throw new IllegalStateException("Item do serviço já está pendente neste item de estoque");
+        }
+    }
+
+    public PendenciaDeEstoque removerPendencia(UUID itemDoServicoId) {
+        Objects.requireNonNull(itemDoServicoId, "Item do serviço é obrigatório");
+        PendenciaDeEstoque pendencia = pendencias.remove(itemDoServicoId);
+        if (pendencia == null) {
+            throw new IllegalArgumentException("Item do serviço não possui pendência neste item de estoque");
+        }
+        return pendencia;
     }
 
     private static void validarQuantidade(int quantidade) {

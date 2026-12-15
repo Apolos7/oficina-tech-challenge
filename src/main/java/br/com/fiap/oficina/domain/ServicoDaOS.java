@@ -7,14 +7,27 @@ import java.util.Objects;
 import java.util.UUID;
 
 public final class ServicoDaOS {
+    public enum SituacaoOrcamentaria { PENDENTE, APROVADO, RECUSADO }
+    public enum SituacaoExecucao { NAO_INICIADO, EM_EXECUCAO, CONCLUIDO }
+
     private final UUID id;
     private final UUID servicoId;
     private final String descricao;
     private final BigDecimal precoAplicado;
+    private final boolean adicional;
     private final List<ItemDoServico> itens = new ArrayList<>();
+    private SituacaoOrcamentaria situacaoOrcamentaria = SituacaoOrcamentaria.PENDENTE;
+    private SituacaoExecucao situacaoExecucao = SituacaoExecucao.NAO_INICIADO;
 
-    ServicoDaOS(UUID servicoId, String descricao, BigDecimal precoAplicado) {
-        this.id = UUID.randomUUID();
+    ServicoDaOS(UUID servicoId, String descricao, BigDecimal precoAplicado, boolean adicional) {
+        this(UUID.randomUUID(), servicoId, descricao, precoAplicado, adicional,
+                SituacaoOrcamentaria.PENDENTE, SituacaoExecucao.NAO_INICIADO, List.of());
+    }
+
+    private ServicoDaOS(UUID id, UUID servicoId, String descricao, BigDecimal precoAplicado, boolean adicional,
+                        SituacaoOrcamentaria situacaoOrcamentaria, SituacaoExecucao situacaoExecucao,
+                        List<ItemDoServico> itens) {
+        this.id = Objects.requireNonNull(id, "Identificador é obrigatório");
         this.servicoId = Objects.requireNonNull(servicoId, "Serviço do catálogo é obrigatório");
         if (descricao == null || descricao.isBlank()) {
             throw new IllegalArgumentException("Descrição é obrigatória");
@@ -24,18 +37,74 @@ public final class ServicoDaOS {
         if (precoAplicado.signum() < 0) {
             throw new IllegalArgumentException("Preço aplicado não pode ser negativo");
         }
+        this.adicional = adicional;
+        this.situacaoOrcamentaria = Objects.requireNonNull(situacaoOrcamentaria, "Situação orçamentária é obrigatória");
+        this.situacaoExecucao = Objects.requireNonNull(situacaoExecucao, "Situação de execução é obrigatória");
+        this.itens.addAll(itens);
+    }
+
+    public static ServicoDaOS restaurar(UUID id, UUID servicoId, String descricao, BigDecimal precoAplicado,
+                                        boolean adicional, SituacaoOrcamentaria situacaoOrcamentaria,
+                                        SituacaoExecucao situacaoExecucao, List<ItemDoServico> itens) {
+        return new ServicoDaOS(id, servicoId, descricao, precoAplicado, adicional,
+                situacaoOrcamentaria, situacaoExecucao, itens);
     }
 
     public UUID id() { return id; }
     public UUID servicoId() { return servicoId; }
     public String descricao() { return descricao; }
     public BigDecimal precoAplicado() { return precoAplicado; }
+    public boolean adicional() { return adicional; }
+    public SituacaoOrcamentaria situacaoOrcamentaria() { return situacaoOrcamentaria; }
+    public boolean estaAprovado() { return situacaoOrcamentaria == SituacaoOrcamentaria.APROVADO; }
+    public boolean estaPendente() { return situacaoOrcamentaria == SituacaoOrcamentaria.PENDENTE; }
+    public SituacaoExecucao situacaoExecucao() { return situacaoExecucao; }
+    public boolean estaConcluido() { return situacaoExecucao == SituacaoExecucao.CONCLUIDO; }
     public List<ItemDoServico> itens() { return List.copyOf(itens); }
 
     BigDecimal valorTotal() {
         return itens.stream()
+                .filter(item -> !item.estaCancelado())
                 .map(ItemDoServico::valorTotal)
                 .reduce(precoAplicado, BigDecimal::add);
+    }
+
+    void aprovarOrcamento() {
+        exigirSituacaoOrcamentaria(SituacaoOrcamentaria.PENDENTE);
+        situacaoOrcamentaria = SituacaoOrcamentaria.APROVADO;
+    }
+
+    void recusarOrcamento() {
+        exigirSituacaoOrcamentaria(SituacaoOrcamentaria.PENDENTE);
+        situacaoOrcamentaria = SituacaoOrcamentaria.RECUSADO;
+    }
+
+    void iniciarExecucao() {
+        if (!estaAprovado() || situacaoExecucao != SituacaoExecucao.NAO_INICIADO) {
+            throw new IllegalStateException("Somente serviço aprovado pode iniciar execução");
+        }
+        situacaoExecucao = SituacaoExecucao.EM_EXECUCAO;
+    }
+
+    void concluirExecucao() {
+        if (!estaAprovado() || situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
+            throw new IllegalStateException("Somente serviço aprovado em execução pode ser concluído");
+        }
+        if (itens.stream().anyMatch(ItemDoServico::estaPendente)) {
+            throw new IllegalStateException("Serviço depende de item de estoque ainda não reservado");
+        }
+        situacaoExecucao = SituacaoExecucao.CONCLUIDO;
+    }
+
+    void reservarItem(UUID itemId) {
+        item(itemId).registrarReserva();
+    }
+
+    void utilizarItem(UUID itemId) {
+        if (situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
+            throw new IllegalStateException("Item só pode ser utilizado durante execução do serviço");
+        }
+        item(itemId).utilizar();
     }
 
     ItemDoServico adicionarItem(UUID itemEstoqueId, int quantidade, BigDecimal precoUnitarioAplicado) {
@@ -44,16 +113,15 @@ public final class ServicoDaOS {
         return item;
     }
 
-    void excluirItemPrevisto(UUID itemId) {
+    void cancelarItem(UUID itemId) {
         ItemDoServico item = item(itemId);
-        if (!item.estaPrevisto()) {
-            throw new IllegalStateException("Somente item previsto pode ser excluído");
-        }
-        itens.remove(item);
+        item.cancelar();
     }
 
-    void cancelarItensPrevistos() {
-        itens.stream().filter(ItemDoServico::estaPrevisto).forEach(ItemDoServico::cancelar);
+    void cancelarItensAtivos() {
+        itens.stream()
+                .filter(item -> item.estaPendente() || item.estaReservado())
+                .forEach(ItemDoServico::cancelar);
     }
 
     ItemDoServico item(UUID itemId) {
@@ -62,5 +130,11 @@ public final class ServicoDaOS {
                 .filter(item -> item.id().equals(itemId))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Item não pertence ao serviço da OS"));
+    }
+
+    private void exigirSituacaoOrcamentaria(SituacaoOrcamentaria esperada) {
+        if (situacaoOrcamentaria != esperada) {
+            throw new IllegalStateException("O serviço já recebeu uma decisão de orçamento");
+        }
     }
 }
