@@ -8,6 +8,7 @@ import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.PedidoDeCompra;
+import br.com.fiap.oficina.domain.PendenciaDeEstoque;
 import br.com.fiap.oficina.domain.ServicoDaOS;
 import br.com.fiap.oficina.domain.ValidacaoCpfCnpj;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,10 +37,10 @@ class PersistenciaOrdemServicoEstoqueIT {
         OrdemDeServico ordem = criarOrdem(dados);
         ServicoDaOSAdicional adicional = adicionarServicoAdicional(ordem, dados.servicoCatalogoId(), dados.itemEstoqueId());
         ItemEstoque estoque = ItemEstoque.restaurar(dados.itemEstoqueId(), "Filtro", ItemEstoque.Tipo.PECA, 2,
-                Map.of(adicional.itemId(), 3), List.of(PedidoDeCompra.restaurar(UUID.randomUUID(),
+                List.of(new PendenciaDeEstoque(adicional.itemId(), 3)), List.of(PedidoDeCompra.restaurar(UUID.randomUUID(),
                         adicional.itemId(), 3, PedidoDeCompra.Status.AGUARDANDO_RECEBIMENTO)));
         ItemEstoque estoqueSemVinculos = ItemEstoque.restaurar(dados.itemEstoqueId(), "Filtro",
-                ItemEstoque.Tipo.PECA, 2, Map.of(), List.of());
+                ItemEstoque.Tipo.PECA, 2, List.of(), List.of());
 
         unidadeDeTrabalho.executar(() -> {
             repositorioEstoque.salvar(estoqueSemVinculos);
@@ -62,7 +62,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         assertEquals(dados.itemEstoqueId(), servicoAdicionalRecuperado.itens().getFirst().itemEstoqueId());
 
         ItemEstoque estoqueRecuperado = repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow();
-        assertEquals(Map.of(adicional.itemId(), 3), estoqueRecuperado.pendencias());
+        assertEquals(List.of(new PendenciaDeEstoque(adicional.itemId(), 3)), estoqueRecuperado.pendencias());
         assertEquals(1, estoqueRecuperado.pedidosDeCompra().size());
         assertEquals(adicional.itemId(), estoqueRecuperado.pedidosDeCompra().getFirst().itemDoServicoId());
         assertEquals(0, recuperada.orcamento().valorAprovado().compareTo(new BigDecimal("100")));
@@ -74,7 +74,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         Dados dados = prepararDados();
         OrdemDeServico ordem = criarOrdem(dados);
         ItemEstoque estoque = ItemEstoque.restaurar(dados.itemEstoqueId(), "Filtro", ItemEstoque.Tipo.PECA, 0,
-                Map.of(), List.of());
+                List.of(), List.of());
 
         assertThrows(IllegalStateException.class, () -> unidadeDeTrabalho.executar(() -> {
             repositorioEstoque.salvar(estoque);
@@ -147,9 +147,9 @@ class PersistenciaOrdemServicoEstoqueIT {
         var servico = ordem.servicos().getFirst();
         ItemDoServico item = ordem.adicionarItem(servico.id(), dados.itemEstoqueId(), 1, BigDecimal.ONE);
         ItemEstoque estoque = ItemEstoque.restaurar(dados.itemEstoqueId(), "Filtro", ItemEstoque.Tipo.PECA, 0,
-                Map.of(), List.of());
+                List.of(), List.of());
         ItemEstoque outroEstoque = ItemEstoque.restaurar(outroItemEstoqueId, "Óleo", ItemEstoque.Tipo.INSUMO, 0,
-                Map.of(), List.of());
+                List.of(), List.of());
         unidadeDeTrabalho.executar(() -> {
             repositorioEstoque.salvar(estoque);
             repositorioEstoque.salvar(outroEstoque);

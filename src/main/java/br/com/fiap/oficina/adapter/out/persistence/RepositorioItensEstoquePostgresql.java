@@ -3,13 +3,12 @@ package br.com.fiap.oficina.adapter.out.persistence;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.domain.ItemEstoque;
 import br.com.fiap.oficina.domain.PedidoDeCompra;
+import br.com.fiap.oficina.domain.PendenciaDeEstoque;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public final class RepositorioItensEstoquePostgresql implements RepositorioItensEstoque {
     private final JdbcTemplate jdbc;
@@ -22,11 +21,11 @@ public final class RepositorioItensEstoquePostgresql implements RepositorioItens
     public Optional<ItemEstoque> buscarPorId(UUID id) {
         return jdbc.query("SELECT id, descricao, tipo, quantidade_disponivel FROM item_estoque WHERE id = ? FOR UPDATE",
                 (rs, row) -> {
-                    Map<UUID, Integer> pendencias = jdbc.query("SELECT item_do_servico_id, quantidade "
+                    List<PendenciaDeEstoque> pendencias = jdbc.query("SELECT item_do_servico_id, quantidade "
                                     + "FROM pendencia_estoque WHERE item_estoque_id = ?",
-                            (pendencia, pendenciaRow) -> Map.entry(pendencia.getObject("item_do_servico_id", UUID.class),
-                                    pendencia.getInt("quantidade")), id)
-                            .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+                            (pendencia, pendenciaRow) -> new PendenciaDeEstoque(
+                                    pendencia.getObject("item_do_servico_id", UUID.class),
+                                    pendencia.getInt("quantidade")), id);
                     List<PedidoDeCompra> pedidos = jdbc.query("SELECT id, item_do_servico_id, quantidade, status "
                                     + "FROM pedido_compra WHERE item_estoque_id = ? ORDER BY id",
                             (pedido, pedidoRow) -> PedidoDeCompra.restaurar(pedido.getObject("id", UUID.class),
@@ -48,9 +47,9 @@ public final class RepositorioItensEstoquePostgresql implements RepositorioItens
                 itemEstoque.quantidadeDisponivel());
 
         jdbc.update("DELETE FROM pendencia_estoque WHERE item_estoque_id = ?", itemEstoque.id());
-        itemEstoque.pendencias().forEach((itemDoServicoId, quantidade) -> jdbc.update(
+        itemEstoque.pendencias().forEach(pendencia -> jdbc.update(
                 "INSERT INTO pendencia_estoque (item_estoque_id, item_do_servico_id, quantidade) VALUES (?, ?, ?)",
-                itemEstoque.id(), itemDoServicoId, quantidade));
+                itemEstoque.id(), pendencia.itemDoServicoId(), pendencia.quantidade()));
         for (PedidoDeCompra pedido : itemEstoque.pedidosDeCompra()) salvarPedido(itemEstoque.id(), pedido);
     }
 
