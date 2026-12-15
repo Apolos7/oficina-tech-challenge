@@ -5,7 +5,6 @@ import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
-import br.com.fiap.oficina.application.port.out.UnidadeDeTrabalho;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
@@ -17,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -36,7 +37,7 @@ class ConcorrenciaPostgresIT {
     @Autowired private RepositorioItensEstoque estoques;
     @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
     @Autowired private GestaoPedidosDeCompra gestaoPedidos;
-    @Autowired private UnidadeDeTrabalho transacoes;
+    @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private JdbcTemplate jdbc;
 
     @Test
@@ -84,7 +85,7 @@ class ConcorrenciaPostgresIT {
         OrdemDeServico aguardando = ordens.buscarPorId(ordem.id()).orElseThrow();
         aguardando.gerarOrcamento();
         aguardando.aprovarOrcamento();
-        transacoes.executar(() -> ordens.salvar(aguardando));
+        executarEmTransacao(() -> ordens.salvar(aguardando));
         CountDownLatch prontas = new CountDownLatch(2);
         CountDownLatch inicio = new CountDownLatch(1);
 
@@ -111,7 +112,7 @@ class ConcorrenciaPostgresIT {
         OrdemDeServico aguardando = ordens.buscarPorId(ordem.id()).orElseThrow();
         aguardando.gerarOrcamento();
         aguardando.aprovarOrcamento();
-        transacoes.executar(() -> ordens.salvar(aguardando));
+        executarEmTransacao(() -> ordens.salvar(aguardando));
         var pedido = gestaoPedidos.gerar(item.id());
         GestaoPedidosDeCompraCoordenacao comFalha = new GestaoPedidosDeCompraCoordenacao(ordens,
                 new RepositorioItensEstoque() {
@@ -125,9 +126,10 @@ class ConcorrenciaPostgresIT {
                     @Override public void salvar(ItemEstoque estoque) {
                         throw new IllegalStateException("Falha simulada na persistência do recebimento");
                     }
-                }, transacoes);
+                });
 
-        assertThrows(IllegalStateException.class, () -> comFalha.registrarRecebimento(pedido.id()));
+        assertThrows(IllegalStateException.class, () -> executarEmTransacao(
+                () -> comFalha.registrarRecebimento(pedido.id())));
         assertEquals(ItemDoServico.Status.PENDENTE, ordens.buscarPorId(ordem.id()).orElseThrow()
                 .servicos().getFirst().itens().getFirst().status());
         ItemEstoque estoque = estoques.buscarPorId(itemEstoqueId).orElseThrow();
@@ -151,7 +153,7 @@ class ConcorrenciaPostgresIT {
     private UUID criarEstoque(int quantidade) {
         ItemEstoque estoque = new ItemEstoque("Peça de teste " + UUID.randomUUID(), ItemEstoque.Tipo.PECA);
         if (quantidade > 0) estoque.registrarEntrada(quantidade);
-        transacoes.executar(() -> estoques.salvar(estoque));
+        executarEmTransacao(() -> estoques.salvar(estoque));
         return estoque.id();
     }
 
@@ -173,8 +175,12 @@ class ConcorrenciaPostgresIT {
         OrdemDeServico ordem = OrdemDeServico.receber(cliente, veiculoId);
         ordem.adicionarServico(servicoCatalogoId, "Serviço de teste", BigDecimal.TEN);
         ordem.iniciarDiagnostico();
-        transacoes.executar(() -> ordens.salvar(ordem));
+        executarEmTransacao(() -> ordens.salvar(ordem));
         return ordem;
+    }
+
+    private void executarEmTransacao(Runnable operacao) {
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> operacao.run());
     }
 
     private String documentoValido() {
