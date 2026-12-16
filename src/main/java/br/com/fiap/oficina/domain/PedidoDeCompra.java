@@ -33,6 +33,7 @@ public final class PedidoDeCompra {
     public UUID itemDoServicoId() { return itemDoServicoId; }
     public int quantidade() { return quantidade; }
     public Status status() { return status; }
+    boolean estaAguardandoRecebimento() { return status == Status.AGUARDANDO_RECEBIMENTO; }
 
     void registrarRecebimento() {
         if (status != Status.AGUARDANDO_RECEBIMENTO) {

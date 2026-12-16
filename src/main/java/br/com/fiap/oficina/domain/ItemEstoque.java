@@ -54,6 +54,38 @@ public final class ItemEstoque {
     public List<PendenciaDeEstoque> pendencias() { return List.copyOf(pendencias.values()); }
     public List<PedidoDeCompra> pedidosDeCompra() { return List.copyOf(pedidosDeCompra.values()); }
 
+    public PedidoDeCompra gerarPedidoDeCompra(UUID itemDoServicoId) {
+        Objects.requireNonNull(itemDoServicoId, "Item do serviço é obrigatório");
+        PendenciaDeEstoque pendencia = pendencias.get(itemDoServicoId);
+        if (pendencia == null) {
+            throw new IllegalStateException("Pedido de compra exige uma pendência de estoque");
+        }
+        if (pedidosDeCompra.values().stream().anyMatch(pedido -> pedido.itemDoServicoId().equals(itemDoServicoId))) {
+            throw new IllegalStateException("Já existe pedido de compra para o Item do Serviço");
+        }
+        PedidoDeCompra pedido = new PedidoDeCompra(itemDoServicoId, pendencia.quantidade());
+        pedidosDeCompra.put(pedido.id(), pedido);
+        return pedido;
+    }
+
+    public PedidoDeCompra registrarRecebimento(UUID pedidoDeCompraId) {
+        PedidoDeCompra pedido = pedidosDeCompra.get(Objects.requireNonNull(pedidoDeCompraId,
+                "Pedido de compra é obrigatório"));
+        if (pedido == null) throw new IllegalArgumentException("Pedido de compra não pertence ao Item de Estoque");
+        if (!pedido.estaAguardandoRecebimento()) {
+            throw new IllegalStateException("Pedido de compra já foi recebido");
+        }
+        PendenciaDeEstoque pendencia = pendencias.get(pedido.itemDoServicoId());
+        if (pendencia == null || pendencia.quantidade() != pedido.quantidade()) {
+            throw new IllegalStateException("Pedido não corresponde à pendência integral do Item do Serviço");
+        }
+        registrarEntrada(pedido.quantidade());
+        pendencias.remove(pedido.itemDoServicoId());
+        reservar(pedido.quantidade());
+        pedido.registrarRecebimento();
+        return pedido;
+    }
+
     public void atualizarDescricao(String descricao) {
         if (descricao == null || descricao.isBlank()) {
             throw new IllegalArgumentException("Descrição é obrigatória");

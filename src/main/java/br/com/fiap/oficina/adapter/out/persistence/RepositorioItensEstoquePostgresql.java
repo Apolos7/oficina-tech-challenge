@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.adapter.out.persistence;
 
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
+import br.com.fiap.oficina.application.ordemservico.ReferenciaPedidoDeCompra;
 import br.com.fiap.oficina.domain.ItemEstoque;
 import br.com.fiap.oficina.domain.PedidoDeCompra;
 import br.com.fiap.oficina.domain.PendenciaDeEstoque;
@@ -35,6 +36,13 @@ public final class RepositorioItensEstoquePostgresql implements RepositorioItens
                             ItemEstoque.Tipo.valueOf(rs.getString("tipo")), rs.getInt("quantidade_disponivel"),
                             pendencias, pedidos);
                 }, id).stream().findFirst();
+    }
+
+    @Override
+    public Optional<ReferenciaPedidoDeCompra> buscarReferenciaDoPedido(UUID pedidoDeCompraId) {
+        return jdbc.query("SELECT item_estoque_id, item_do_servico_id FROM pedido_compra WHERE id = ?",
+                (rs, row) -> new ReferenciaPedidoDeCompra(rs.getObject("item_estoque_id", UUID.class),
+                        rs.getObject("item_do_servico_id", UUID.class)), pedidoDeCompraId).stream().findFirst();
     }
 
     @Override

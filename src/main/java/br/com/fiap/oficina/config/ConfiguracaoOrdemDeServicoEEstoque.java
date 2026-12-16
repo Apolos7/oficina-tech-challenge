@@ -6,6 +6,8 @@ import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
+import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
+import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,5 +28,11 @@ class ConfiguracaoOrdemDeServicoEEstoque {
     GestaoItensDaOrdemDeServico gestaoItensDaOrdemDeServico(RepositorioOrdensDeServico ordens,
                                                            RepositorioItensEstoque estoque) {
         return new CoordenacaoEstoqueDaOrdemDeServico(ordens, estoque);
+    }
+
+    @Bean
+    GestaoPedidosDeCompra gestaoPedidosDeCompra(RepositorioOrdensDeServico ordens,
+                                                RepositorioItensEstoque estoque) {
+        return new GestaoPedidosDeCompraCoordenacao(ordens, estoque);
     }
 }

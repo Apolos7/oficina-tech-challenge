@@ -133,6 +133,14 @@ public final class ServicoDaOS {
                 .orElseThrow(() -> new IllegalArgumentException("Item não pertence ao serviço da OS"));
     }
 
+    boolean possuiItem(UUID itemId) {
+        return itens.stream().anyMatch(item -> item.id().equals(itemId));
+    }
+
+    boolean itemPendente(UUID itemId) {
+        return item(itemId).estaPendente();
+    }
+
     private void exigirSituacaoOrcamentaria(SituacaoOrcamentaria esperada) {
         if (situacaoOrcamentaria != esperada) {
             throw new IllegalStateException("O serviço já recebeu uma decisão de orçamento");
