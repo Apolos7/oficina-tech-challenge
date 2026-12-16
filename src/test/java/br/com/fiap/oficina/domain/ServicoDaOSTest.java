@@ -24,10 +24,11 @@ class ServicoDaOSTest {
     void calculaTotaisAprovadoEPendentePelosServicosAtivosEItens() {
         OrdemDeServico ordem = criarOrdem();
         ServicoDaOS aprovado = ordem.adicionarServico(UUID.randomUUID(), "Revisão", new BigDecimal("100.00"));
+        ServicoDaOS pendente = ordem.adicionarServico(UUID.randomUUID(), "Alinhamento", new BigDecimal("80.00"));
+        ordem.iniciarDiagnostico();
         ordem.adicionarItem(aprovado.id(), UUID.randomUUID(), 2, new BigDecimal("5.00"));
         ItemDoServico cancelado = ordem.adicionarItem(aprovado.id(), UUID.randomUUID(), 1, new BigDecimal("7.00"));
         cancelado.cancelar();
-        ServicoDaOS pendente = ordem.adicionarServico(UUID.randomUUID(), "Alinhamento", new BigDecimal("80.00"));
         aprovado.aprovarOrcamento();
 
         Orcamento orcamento = ordem.orcamento();
@@ -68,7 +69,7 @@ class ServicoDaOSTest {
         servico.iniciarExecucao();
         servico.concluirExecucao();
 
-        assertEquals(ServicoDaOS.SituacaoExecucao.CONCLUIDO, servico.situacaoExecucao());
+        assertTrue(servico.estaConcluido());
         assertThrows(IllegalStateException.class, servico::iniciarExecucao);
         assertThrows(IllegalStateException.class, servico::concluirExecucao);
     }
