@@ -9,6 +9,14 @@
 - Preserve os limites dos agregados e prefira referências por identificador entre eles. Adaptadores, persistência e frameworks não devem vazar para o domínio.
 - Cubra regras e invariantes com testes de comportamento, incluindo operações inválidas e garantia de que elas não alteram o estado. Consultas, DTOs e acesso a valores não precisam ser transformados artificialmente em comportamento.
 
+## Transações
+
+- Marque casos de uso de escrita com `@TransacaoDeEscrita` e consultas com `@TransacaoDeLeitura` na camada de aplicação. Preserve a propagação transacional entre repositórios e casos de uso coordenados; não substitua essa política por transações declaradas diretamente nos adaptadores.
+
+## Testes de integração
+
+- Escreva testes de integração como `*IT` e execute-os com `mvn verify`, usando H2 e as migrations da aplicação. Os testes não devem exigir uma instância PostgreSQL local; isole o schema quando houver concorrência ou compartilhamento de estado entre cenários.
+
 ## Comentários no código
 
 - Não adicione comentários no código, incluindo Javadoc, a menos que sejam solicitados explicitamente. Prefira nomes claros e comportamentos que expressem sua intenção.
