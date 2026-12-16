@@ -56,11 +56,13 @@ public final class ItemDoServico {
         status = Status.UTILIZADO;
     }
 
-    void cancelar() {
+    ResultadoDoCancelamentoDoItemDoServico cancelar() {
         if (status != Status.PENDENTE && status != Status.RESERVADO) {
             throw new IllegalStateException("Somente item pendente ou reservado pode ser cancelado");
         }
+        Status anterior = status;
         status = Status.CANCELADO;
+        return new ResultadoDoCancelamentoDoItemDoServico(itemEstoqueId, id, quantidade, anterior);
     }
 
     private void exigirStatus(Status esperado) {

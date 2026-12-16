@@ -2,6 +2,8 @@ package br.com.fiap.oficina;
 
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
+import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
@@ -19,7 +21,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,6 +36,7 @@ class PersistenciaOrdemServicoEstoqueIT {
     @Autowired private RepositorioOrdensDeServico repositorioOrdens;
     @Autowired private RepositorioItensEstoque repositorioEstoque;
     @Autowired private PlatformTransactionManager transactionManager;
+    @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
     @Autowired private JdbcTemplate jdbc;
 
     @Test
@@ -166,6 +173,145 @@ class PersistenciaOrdemServicoEstoqueIT {
                 PedidoDeCompra.Status.AGUARDANDO_RECEBIMENTO.name()));
     }
 
+    @Test
+    void reservaSaldoOuRegistraPendenciaEPermiteLiberacaoAoCancelar() {
+        Dados dados = prepararDados();
+        OrdemDeServico primeira = ordemEmDiagnostico(dados, 1);
+        OrdemDeServico segunda = ordemEmDiagnostico(dados, 1);
+
+        var reservado = gestaoItens.adicionar(primeira.id(), primeira.servicos().getFirst().id(),
+                dados.itemEstoqueId(), 1, BigDecimal.TEN);
+        var pendente = gestaoItens.adicionar(segunda.id(), segunda.servicos().getFirst().id(),
+                dados.itemEstoqueId(), 1, BigDecimal.TEN);
+
+        assertEquals(ItemDoServico.Status.RESERVADO, reservado.status());
+        assertEquals(ItemDoServico.Status.PENDENTE, pendente.status());
+        assertEquals(0, repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
+        assertEquals(List.of(new PendenciaDeEstoque(pendente.id(), 1)),
+                repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().pendencias());
+
+        gestaoItens.cancelar(primeira.id(), primeira.servicos().getFirst().id(), reservado.id());
+        gestaoItens.cancelar(segunda.id(), segunda.servicos().getFirst().id(), pendente.id());
+
+        ItemEstoque estoque = repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow();
+        assertEquals(1, estoque.quantidadeDisponivel());
+        assertTrue(estoque.pendencias().isEmpty());
+        assertEquals(ItemDoServico.Status.CANCELADO, repositorioOrdens.buscarPorId(primeira.id()).orElseThrow()
+                .servicos().getFirst().itens().getFirst().status());
+    }
+
+    @Test
+    void serializaOrdensConcorrentesParaNaoReservarMaisQueOSaldoDisponivel() throws Exception {
+        Dados dados = prepararDados();
+        OrdemDeServico primeira = ordemEmDiagnostico(dados, 1);
+        OrdemDeServico segunda = ordemEmDiagnostico(dados, 1);
+        CountDownLatch prontas = new CountDownLatch(2);
+        CountDownLatch inicio = new CountDownLatch(1);
+
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var uma = executor.submit(() -> {
+                prontas.countDown();
+                if (!inicio.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Timeout");
+                return gestaoItens.adicionar(primeira.id(), primeira.servicos().getFirst().id(),
+                        dados.itemEstoqueId(), 1, BigDecimal.ONE);
+            });
+            var outra = executor.submit(() -> {
+                prontas.countDown();
+                if (!inicio.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Timeout");
+                return gestaoItens.adicionar(segunda.id(), segunda.servicos().getFirst().id(),
+                        dados.itemEstoqueId(), 1, BigDecimal.ONE);
+            });
+            assertTrue(prontas.await(10, TimeUnit.SECONDS));
+            inicio.countDown();
+            List<ItemDoServico.Status> status = List.of(uma.get(10, TimeUnit.SECONDS).status(),
+                    outra.get(10, TimeUnit.SECONDS).status());
+            assertEquals(1, status.stream().filter(s -> s == ItemDoServico.Status.RESERVADO).count());
+            assertEquals(1, status.stream().filter(s -> s == ItemDoServico.Status.PENDENTE).count());
+        }
+        assertEquals(0, repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
+    }
+
+    @Test
+    void rollbackEvitaAlteracaoParcialQuandoGravacaoDaOsFalha() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 1);
+        GestaoItensDaOrdemDeServico coordenacaoComFalha = new CoordenacaoEstoqueDaOrdemDeServico(
+                new RepositorioOrdensDeServico() {
+                    @Override public Optional<OrdemDeServico> buscarPorId(UUID id) {
+                        return repositorioOrdens.buscarPorId(id);
+                    }
+                    @Override public void salvar(OrdemDeServico ordemAtualizada) {
+                        throw new IllegalStateException("Falha simulada na gravação da OS");
+                    }
+                }, repositorioEstoque);
+
+        assertThrows(IllegalStateException.class, () -> executarEmTransacao(() -> coordenacaoComFalha.adicionar(
+                ordem.id(), ordem.servicos().getFirst().id(), dados.itemEstoqueId(), 1, BigDecimal.ONE)));
+        assertEquals(1, repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
+        assertTrue(repositorioOrdens.buscarPorId(ordem.id()).orElseThrow().servicos().getFirst().itens().isEmpty());
+    }
+
+    @Test
+    void rejeicoesELiberacaoDoAtendenteAtualizamEstoqueComAOrdem() {
+        Dados dados = prepararDados();
+        OrdemDeServico reprovada = ordemEmDiagnostico(dados, 1);
+        UUID servicoReprovado = reprovada.servicos().getFirst().id();
+        gestaoItens.adicionar(reprovada.id(), servicoReprovado, dados.itemEstoqueId(), 1, BigDecimal.ONE);
+        gestaoItens.adicionar(reprovada.id(), servicoReprovado, dados.itemEstoqueId(), 2, BigDecimal.ONE);
+        OrdemDeServico reprovadaAguardando = repositorioOrdens.buscarPorId(reprovada.id()).orElseThrow();
+        reprovadaAguardando.gerarOrcamento();
+        executarEmTransacao(() -> repositorioOrdens.salvar(reprovadaAguardando));
+        gestaoItens.reprovarOrcamento(reprovadaAguardando.id());
+        assertEquals(1, repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
+        assertTrue(repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().pendencias().isEmpty());
+
+        Dados dadosAtendente = prepararDados();
+        OrdemDeServico encerrada = ordemEmDiagnostico(dadosAtendente, 1);
+        gestaoItens.adicionar(encerrada.id(), encerrada.servicos().getFirst().id(),
+                dadosAtendente.itemEstoqueId(), 1, BigDecimal.ONE);
+        OrdemDeServico encerradaAguardando = repositorioOrdens.buscarPorId(encerrada.id()).orElseThrow();
+        encerradaAguardando.gerarOrcamento();
+        executarEmTransacao(() -> repositorioOrdens.salvar(encerradaAguardando));
+        gestaoItens.finalizarPeloAtendente(encerradaAguardando.id());
+        assertEquals(1, repositorioEstoque.buscarPorId(dadosAtendente.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
+        assertEquals(ItemDoServico.Status.CANCELADO, repositorioOrdens.buscarPorId(encerradaAguardando.id()).orElseThrow()
+                .servicos().getFirst().itens().getFirst().status());
+    }
+
+    @Test
+    void recusaDeServicoAdicionalLiberaSomenteOsItensDaqueleServico() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 2);
+        UUID servicoInicialId = ordem.servicos().getFirst().id();
+        gestaoItens.adicionar(ordem.id(), servicoInicialId, dados.itemEstoqueId(), 1, BigDecimal.ONE);
+        OrdemDeServico ordemComComposicaoInicial = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        ordemComComposicaoInicial.gerarOrcamento();
+        ordemComComposicaoInicial.aprovarOrcamento();
+        ordemComComposicaoInicial.iniciarExecucao();
+        executarEmTransacao(() -> repositorioOrdens.salvar(ordemComComposicaoInicial));
+
+        OrdemDeServico ordemEmExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        ordemEmExecucao.iniciarDiagnosticoAdicional();
+        var adicional = ordemEmExecucao.adicionarServicoAdicional(dados.servicoCatalogoId(), "Reparo adicional", BigDecimal.TEN);
+        executarEmTransacao(() -> repositorioOrdens.salvar(ordemEmExecucao));
+        var itemAdicional = gestaoItens.adicionar(ordem.id(), adicional.id(), dados.itemEstoqueId(), 1, BigDecimal.ONE);
+        OrdemDeServico aguardando = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        aguardando.gerarOrcamento();
+        executarEmTransacao(() -> repositorioOrdens.salvar(aguardando));
+
+        gestaoItens.recusarServicoAdicional(ordem.id(), adicional.id());
+
+        OrdemDeServico recuperada = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, recuperada.status());
+        assertEquals(ItemDoServico.Status.CANCELADO, recuperada.servicos().stream()
+                .filter(ServicoDaOS::adicional).findFirst().orElseThrow().itens().getFirst().status());
+        assertEquals(ItemDoServico.Status.RESERVADO, recuperada.servicos().stream()
+                .filter(servico -> !servico.adicional()).findFirst().orElseThrow().itens().getFirst().status());
+        assertEquals(1, repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
+        assertEquals(itemAdicional.id(), recuperada.servicos().stream().filter(ServicoDaOS::adicional)
+                .findFirst().orElseThrow().itens().getFirst().id());
+    }
+
     private Dados prepararDados() {
         UUID clienteId = UUID.randomUUID();
         UUID veiculoId = UUID.randomUUID();
@@ -210,6 +356,18 @@ class PersistenciaOrdemServicoEstoqueIT {
     private OrdemDeServico ordemComServico(Dados dados) {
         OrdemDeServico ordem = OrdemDeServico.receber(dados.cliente(), dados.cliente().veiculos().getFirst().id());
         ordem.adicionarServico(dados.servicoCatalogoId(), "Reparo", new BigDecimal("100"));
+        return ordem;
+    }
+
+    private OrdemDeServico ordemEmDiagnostico(Dados dados, int quantidadeDisponivel) {
+        OrdemDeServico ordem = ordemComServico(dados);
+        ordem.iniciarDiagnostico();
+        ItemEstoque estoque = ItemEstoque.restaurar(dados.itemEstoqueId(), "Filtro", ItemEstoque.Tipo.PECA,
+                quantidadeDisponivel, List.of(), List.of());
+        executarEmTransacao(() -> {
+            repositorioEstoque.salvar(estoque);
+            repositorioOrdens.salvar(ordem);
+        });
         return ordem;
     }
 

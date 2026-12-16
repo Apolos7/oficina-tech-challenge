@@ -94,13 +94,13 @@ public final class OrdemDeServico {
         return servico.adicionarItem(itemEstoqueId, quantidade, precoUnitarioAplicado);
     }
 
-    public void cancelarItem(UUID servicoDaOsId, UUID itemDoServicoId) {
+    public ResultadoDoCancelamentoDoItemDoServico cancelarItem(UUID servicoDaOsId, UUID itemDoServicoId) {
         validarDiagnostico();
         ServicoDaOS servico = buscarServico(servicoDaOsId);
         if (!servico.estaPendente()) {
             throw new IllegalStateException("Item só pode ser excluído de serviço ainda não aprovado");
         }
-        servico.cancelarItem(itemDoServicoId);
+        return servico.cancelarItem(itemDoServicoId);
     }
 
     public void registrarItemReservado(UUID servicoDaOsId, UUID itemDoServicoId) {
@@ -152,17 +152,19 @@ public final class OrdemDeServico {
         return orcamento();
     }
 
-    public void reprovarOrcamento() {
+    public List<ResultadoDoCancelamentoDoItemDoServico> reprovarOrcamento() {
         validarDecisaoInicialDisponivel();
+        List<ResultadoDoCancelamentoDoItemDoServico> resultados = new ArrayList<>();
         servicos.stream()
                 .filter(ServicoDaOS::estaPendente)
                 .forEach(servico -> {
                     servico.recusarOrcamento();
-                    servico.cancelarItensAtivos();
+                    resultados.addAll(servico.cancelarItensAtivos());
                 });
         decisaoInicialRegistrada = true;
         formaEncerramento = FormaEncerramento.REPROVACAO_ORCAMENTO_INICIAL;
         status = Status.FINALIZADA;
+        return List.copyOf(resultados);
     }
 
     public void aprovarOrcamento() {
@@ -179,11 +181,12 @@ public final class OrdemDeServico {
         retornarAExecucaoSeDecisoesAdicionaisConcluidas();
     }
 
-    public void recusarServicoAdicional(UUID servicoDaOsId) {
+    public List<ResultadoDoCancelamentoDoItemDoServico> recusarServicoAdicional(UUID servicoDaOsId) {
         ServicoDaOS servico = validarDecisaoAdicional(servicoDaOsId);
         servico.recusarOrcamento();
-        servico.cancelarItensAtivos();
+        List<ResultadoDoCancelamentoDoItemDoServico> resultados = servico.cancelarItensAtivos();
         retornarAExecucaoSeDecisoesAdicionaisConcluidas();
+        return resultados;
     }
 
     public void iniciarExecucao() {
@@ -219,13 +222,16 @@ public final class OrdemDeServico {
         status = Status.FINALIZADA;
     }
 
-    public void finalizarPeloAtendente() {
+    public List<ResultadoDoCancelamentoDoItemDoServico> finalizarPeloAtendente() {
         if (status != Status.AGUARDANDO_APROVACAO || decisaoInicialRegistrada) {
             throw new IllegalStateException("Atendente só pode finalizar antes da primeira decisão do orçamento");
         }
-        servicos.forEach(ServicoDaOS::cancelarItensAtivos);
+        List<ResultadoDoCancelamentoDoItemDoServico> resultados = servicos.stream()
+                .flatMap(servico -> servico.cancelarItensAtivos().stream())
+                .toList();
         formaEncerramento = FormaEncerramento.ENCERRAMENTO_ATENDENTE;
         status = Status.FINALIZADA;
+        return resultados;
     }
 
     public void registrarEntrega(UUID numeroOrdem, UUID clienteIdentificado) {

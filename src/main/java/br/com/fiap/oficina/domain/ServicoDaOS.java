@@ -113,15 +113,16 @@ public final class ServicoDaOS {
         return item;
     }
 
-    void cancelarItem(UUID itemId) {
+    ResultadoDoCancelamentoDoItemDoServico cancelarItem(UUID itemId) {
         ItemDoServico item = item(itemId);
-        item.cancelar();
+        return item.cancelar();
     }
 
-    void cancelarItensAtivos() {
-        itens.stream()
+    List<ResultadoDoCancelamentoDoItemDoServico> cancelarItensAtivos() {
+        return itens.stream()
                 .filter(item -> item.estaPendente() || item.estaReservado())
-                .forEach(ItemDoServico::cancelar);
+                .map(ItemDoServico::cancelar)
+                .toList();
     }
 
     ItemDoServico item(UUID itemId) {
