@@ -139,32 +139,14 @@ public final class Cliente {
         return veiculo;
     }
 
-    public void atualizarVeiculo(UUID id, String placa, String marca, String modelo, int ano) {
+    public Veiculo atualizarVeiculo(UUID id, String placa, String marca, String modelo, int ano) {
         if (!veiculos.containsKey(id)) {
             throw new IllegalArgumentException("Veículo não vinculado ao cliente");
         }
         Veiculo atualizado = new Veiculo(id, placa, marca, modelo, ano);
         verificarPlacaDisponivel(placa, id);
         veiculos.put(id, atualizado);
-    }
-
-    public AtualizacaoVeiculo prepararAtualizacaoVeiculo(UUID id, String placa, String marca, String modelo, int ano) {
-        Cliente copia = copiar();
-        copia.atualizarVeiculo(id, placa, marca, modelo, ano);
-        return new AtualizacaoVeiculo(this.id, copia.veiculos.get(id));
-    }
-
-    public static final class AtualizacaoVeiculo {
-        private final UUID clienteId;
-        private final Veiculo veiculo;
-
-        private AtualizacaoVeiculo(UUID clienteId, Veiculo veiculo) {
-            this.clienteId = clienteId;
-            this.veiculo = veiculo;
-        }
-
-        public UUID clienteId() { return clienteId; }
-        public Veiculo veiculo() { return veiculo; }
+        return atualizado;
     }
 
     private void verificarPlacaDisponivel(String placa, UUID id) {

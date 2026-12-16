@@ -3,8 +3,8 @@ package br.com.fiap.oficina.adapter.out.persistence;
 import br.com.fiap.oficina.application.port.out.RepositorioVeiculos;
 import br.com.fiap.oficina.application.veiculo.ClienteNaoEncontradoException;
 import br.com.fiap.oficina.application.veiculo.DadosVeiculo;
-import br.com.fiap.oficina.domain.Veiculo;
 import br.com.fiap.oficina.domain.Cliente;
+import br.com.fiap.oficina.domain.Veiculo;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -44,12 +44,11 @@ public final class RepositorioVeiculosPostgresql implements RepositorioVeiculos 
     }
 
     @Override
-    public boolean atualizar(Cliente.AtualizacaoVeiculo atualizacao) {
-        Veiculo veiculo = atualizacao.veiculo();
+    public boolean atualizar(UUID clienteId, Veiculo veiculo) {
         try {
             return jdbc.update("UPDATE veiculo SET placa = ?, marca = ?, modelo = ?, ano = ? "
                             + "WHERE id = ? AND cliente_id = ?", veiculo.placa(), veiculo.marca(), veiculo.modelo(),
-                    veiculo.ano(), veiculo.id(), atualizacao.clienteId()) == 1;
+                    veiculo.ano(), veiculo.id(), clienteId) == 1;
         } catch (DuplicateKeyException exception) {
             return false;
         }

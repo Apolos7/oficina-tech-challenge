@@ -83,7 +83,7 @@ class CadastroVeiculosTest {
         var veiculo = cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);
         when(clientes.buscarPorId(cliente.id())).thenReturn(Optional.of(cliente));
         when(veiculos.buscarPorPlaca("DEF1A23")).thenReturn(Optional.empty());
-        when(veiculos.atualizar(any())).thenReturn(true);
+        when(veiculos.atualizar(any(), any())).thenReturn(true);
 
         DadosVeiculo atualizado = cadastro.atualizar(cliente.id(), veiculo.id(), "DEF1A23", "Ford", "Ka", 2021);
 
@@ -93,9 +93,8 @@ class CadastroVeiculosTest {
         assertEquals("Ford", atualizado.marca());
         assertEquals("Ka", atualizado.modelo());
         assertEquals(2021, atualizado.ano());
-        assertEquals("ABC1234", cliente.veiculos().getFirst().placa());
-        verify(veiculos).atualizar(argThat(atualizacao -> atualizacao.clienteId().equals(cliente.id())
-                && atualizacao.veiculo().id().equals(veiculo.id())
-                && atualizacao.veiculo().placa().equals("DEF1A23")));
+        assertEquals("DEF1A23", cliente.veiculos().getFirst().placa());
+        verify(veiculos).atualizar(eq(cliente.id()), argThat(atualizadoVeiculo -> atualizadoVeiculo.id().equals(veiculo.id())
+                && atualizadoVeiculo.placa().equals("DEF1A23")));
     }
 }

@@ -48,12 +48,11 @@ public final class CadastroVeiculos implements GestaoVeiculos {
         if (cliente.possuiPlacaEmOutroVeiculo(placa, veiculoId)) {
             throw new PlacaJaCadastradaException();
         }
-        Cliente.AtualizacaoVeiculo atualizacao = cliente.prepararAtualizacaoVeiculo(veiculoId, placa, marca, modelo, ano);
-        Veiculo atualizado = atualizacao.veiculo();
+        Veiculo atualizado = cliente.atualizarVeiculo(veiculoId, placa, marca, modelo, ano);
         veiculos.buscarPorPlaca(atualizado.placa())
                 .filter(existente -> !existente.id().equals(veiculoId))
                 .ifPresent(existente -> { throw new PlacaJaCadastradaException(); });
-        if (!veiculos.atualizar(atualizacao)) {
+        if (!veiculos.atualizar(clienteId, atualizado)) {
             veiculos.buscarPorPlaca(atualizado.placa())
                     .filter(existente -> !existente.id().equals(veiculoId))
                     .ifPresent(existente -> { throw new PlacaJaCadastradaException(); });
