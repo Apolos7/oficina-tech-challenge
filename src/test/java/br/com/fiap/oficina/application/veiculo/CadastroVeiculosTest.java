@@ -77,4 +77,25 @@ class CadastroVeiculosTest {
         assertTrue(cadastro.consultar("ABC1234").isEmpty());
         verify(veiculos, never()).inserir(any());
     }
+
+    @Test
+    void atualizaVeiculoPorMeioDaRaizDoCliente() {
+        var veiculo = cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);
+        when(clientes.buscarPorId(cliente.id())).thenReturn(Optional.of(cliente));
+        when(veiculos.buscarPorPlaca("DEF1A23")).thenReturn(Optional.empty());
+        when(veiculos.atualizar(any())).thenReturn(true);
+
+        DadosVeiculo atualizado = cadastro.atualizar(cliente.id(), veiculo.id(), "DEF1A23", "Ford", "Ka", 2021);
+
+        assertEquals(veiculo.id(), atualizado.id());
+        assertEquals(cliente.id(), atualizado.clienteId());
+        assertEquals("DEF1A23", atualizado.placa());
+        assertEquals("Ford", atualizado.marca());
+        assertEquals("Ka", atualizado.modelo());
+        assertEquals(2021, atualizado.ano());
+        assertEquals("ABC1234", cliente.veiculos().getFirst().placa());
+        verify(veiculos).atualizar(argThat(atualizacao -> atualizacao.clienteId().equals(cliente.id())
+                && atualizacao.veiculo().id().equals(veiculo.id())
+                && atualizacao.veiculo().placa().equals("DEF1A23")));
+    }
 }

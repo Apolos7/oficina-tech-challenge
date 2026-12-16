@@ -42,4 +42,16 @@ public final class RepositorioVeiculosPostgresql implements RepositorioVeiculos 
             throw exception;
         }
     }
+
+    @Override
+    public boolean atualizar(Cliente.AtualizacaoVeiculo atualizacao) {
+        Veiculo veiculo = atualizacao.veiculo();
+        try {
+            return jdbc.update("UPDATE veiculo SET placa = ?, marca = ?, modelo = ?, ano = ? "
+                            + "WHERE id = ? AND cliente_id = ?", veiculo.placa(), veiculo.marca(), veiculo.modelo(),
+                    veiculo.ano(), veiculo.id(), atualizacao.clienteId()) == 1;
+        } catch (DuplicateKeyException exception) {
+            return false;
+        }
+    }
 }

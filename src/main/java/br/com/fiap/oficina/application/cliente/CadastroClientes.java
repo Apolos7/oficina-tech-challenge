@@ -8,6 +8,7 @@ import br.com.fiap.oficina.application.TransacaoDeEscrita;
 import br.com.fiap.oficina.application.TransacaoDeLeitura;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public final class CadastroClientes implements GestaoClientes {
     private final RepositorioClientes repositorio;
@@ -34,5 +35,15 @@ public final class CadastroClientes implements GestaoClientes {
     @TransacaoDeLeitura
     public Optional<DadosCliente> consultar(String documento) {
         return repositorio.buscarPorDocumento(ValidacaoCpfCnpj.normalizarParaBusca(documento));
+    }
+
+    @TransacaoDeEscrita
+    public DadosCliente atualizar(UUID id, String nome, String email, String telefone) {
+        Cliente cliente = repositorio.buscarPorId(id).orElseThrow(ClienteNaoEncontradoException::new);
+        cliente.atualizarDados(nome, email, telefone);
+        if (!repositorio.atualizar(cliente)) {
+            throw new ClienteNaoEncontradoException();
+        }
+        return new DadosCliente(cliente.id(), cliente.nome(), cliente.documento(), cliente.email(), cliente.telefone());
     }
 }

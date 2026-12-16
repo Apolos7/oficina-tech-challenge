@@ -27,7 +27,7 @@ public final class RepositorioClientesPostgresql implements RepositorioClientes 
 
     @Override
     public Optional<Cliente> buscarPorId(UUID id) {
-        return jdbc.query("SELECT id, nome, documento, email, telefone FROM cliente WHERE id = ?",
+        return jdbc.query("SELECT id, nome, documento, email, telefone FROM cliente WHERE id = ? FOR UPDATE",
                 (rs, numero) -> new DadosCliente(rs.getObject("id", UUID.class), rs.getString("nome"),
                         rs.getString("documento"), rs.getString("email"), rs.getString("telefone")), id)
                 .stream().findFirst().map(dados -> {
@@ -52,5 +52,11 @@ public final class RepositorioClientesPostgresql implements RepositorioClientes 
         } catch (DuplicateKeyException exception) {
             return false;
         }
+    }
+
+    @Override
+    public boolean atualizar(Cliente cliente) {
+        return jdbc.update("UPDATE cliente SET nome = ?, email = ?, telefone = ? WHERE id = ?",
+                cliente.nome(), cliente.email(), cliente.telefone(), cliente.id()) == 1;
     }
 }

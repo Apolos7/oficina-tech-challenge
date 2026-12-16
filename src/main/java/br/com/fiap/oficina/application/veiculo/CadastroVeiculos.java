@@ -41,4 +41,25 @@ public final class CadastroVeiculos implements GestaoVeiculos {
     public Optional<DadosVeiculo> consultar(String placa) {
         return veiculos.buscarPorPlaca(placa);
     }
+
+    @TransacaoDeEscrita
+    public DadosVeiculo atualizar(UUID clienteId, UUID veiculoId, String placa, String marca, String modelo, int ano) {
+        Cliente cliente = clientes.buscarPorId(clienteId).orElseThrow(ClienteNaoEncontradoException::new);
+        if (cliente.possuiPlacaEmOutroVeiculo(placa, veiculoId)) {
+            throw new PlacaJaCadastradaException();
+        }
+        Cliente.AtualizacaoVeiculo atualizacao = cliente.prepararAtualizacaoVeiculo(veiculoId, placa, marca, modelo, ano);
+        Veiculo atualizado = atualizacao.veiculo();
+        veiculos.buscarPorPlaca(atualizado.placa())
+                .filter(existente -> !existente.id().equals(veiculoId))
+                .ifPresent(existente -> { throw new PlacaJaCadastradaException(); });
+        if (!veiculos.atualizar(atualizacao)) {
+            veiculos.buscarPorPlaca(atualizado.placa())
+                    .filter(existente -> !existente.id().equals(veiculoId))
+                    .ifPresent(existente -> { throw new PlacaJaCadastradaException(); });
+            throw new VeiculoNaoEncontradoException();
+        }
+        return new DadosVeiculo(atualizado.id(), clienteId, atualizado.placa(), atualizado.marca(),
+                atualizado.modelo(), atualizado.ano());
+    }
 }
