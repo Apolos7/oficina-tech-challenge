@@ -3,11 +3,13 @@ package br.com.fiap.oficina;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.ordemservico.DadosPendenciaEstoque;
+import br.com.fiap.oficina.application.ordemservico.DadosOrcamentoDaOS;
 import br.com.fiap.oficina.application.ordemservico.ReferenciaItemDoServico;
 import br.com.fiap.oficina.application.ordemservico.ReferenciaPedidoDeCompra;
 import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
+import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
 import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import br.com.fiap.oficina.application.port.in.ConsultaOrcamentoDaOS;
 import br.com.fiap.oficina.domain.Cliente;
@@ -45,8 +47,31 @@ class PersistenciaOrdemServicoEstoqueIT {
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
     @Autowired private GestaoPedidosDeCompra gestaoPedidos;
+    @Autowired private GestaoOrdensDeServico gestaoOrdens;
     @Autowired private ConsultaOrcamentoDaOS consultaOrcamento;
     @Autowired private JdbcTemplate jdbc;
+
+    @Test
+    void executaCicloPrincipalDaOsPelosCasosDeUsoDaAplicacao() {
+        Dados dados = prepararDados();
+        UUID veiculoId = dados.cliente().veiculos().getFirst().id();
+
+        UUID ordemId = gestaoOrdens.receber(dados.cliente().id(), veiculoId, List.of(dados.servicoCatalogoId()));
+        gestaoOrdens.iniciarDiagnostico(ordemId);
+        DadosOrcamentoDaOS orcamento = gestaoOrdens.enviarOrcamento(ordemId);
+        assertEquals(0, new BigDecimal("100.00").compareTo(orcamento.valorPendente()));
+        gestaoOrdens.aprovarOrcamento(ordemId);
+        gestaoOrdens.iniciarExecucao(ordemId);
+        OrdemDeServico ordem = repositorioOrdens.buscarPorId(ordemId).orElseThrow();
+        UUID servicoDaOsId = ordem.servicos().getFirst().id();
+        gestaoOrdens.iniciarExecucaoServico(ordemId, servicoDaOsId);
+        gestaoOrdens.concluirServico(ordemId, servicoDaOsId);
+        gestaoOrdens.finalizarExecucao(ordemId);
+        gestaoOrdens.registrarEntrega(ordemId, ordemId, dados.cliente().id());
+
+        assertEquals(OrdemDeServico.Status.ENTREGUE,
+                repositorioOrdens.buscarPorId(ordemId).orElseThrow().status());
+    }
 
     @Test
     void restauraVinculosDecisoesPendenciasEPedidosDeCompra() {

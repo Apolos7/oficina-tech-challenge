@@ -1,0 +1,109 @@
+package br.com.fiap.oficina.application.ordemservico;
+
+import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
+import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.port.out.RepositorioServicos;
+import br.com.fiap.oficina.domain.Cliente;
+import br.com.fiap.oficina.domain.OrdemDeServico;
+import br.com.fiap.oficina.domain.Servico;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class GestaoOrdensDeServicoCoordenacaoTest {
+    private final RepositorioOrdensDeServico ordens = mock(RepositorioOrdensDeServico.class);
+    private final RepositorioClientes clientes = mock(RepositorioClientes.class);
+    private final RepositorioServicos servicos = mock(RepositorioServicos.class);
+    private final GestaoItensDaOrdemDeServico itens = mock(GestaoItensDaOrdemDeServico.class);
+    private final AtomicReference<OrdemDeServico> persistida = new AtomicReference<>();
+    private final GestaoOrdensDeServicoCoordenacao gestao =
+            new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, itens);
+    private final Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", null);
+    private final UUID veiculoId = cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020).id();
+    private final Servico servico = new Servico("Revisão", new BigDecimal("150.00"));
+
+    @BeforeEach
+    void preparar() {
+        when(clientes.buscarPorId(cliente.id())).thenReturn(Optional.of(cliente));
+        when(servicos.buscarPorId(servico.id())).thenReturn(Optional.of(servico));
+        when(ordens.buscarPorId(any())).thenAnswer(invocacao -> Optional.ofNullable(persistida.get()));
+        doAnswer(invocacao -> {
+            persistida.set(invocacao.getArgument(0));
+            return null;
+        }).when(ordens).salvar(any());
+    }
+
+    @Test
+    void recebeOSComVeiculoDoClienteESnapshotAtualDoServico() {
+        UUID ordemId = gestao.receber(cliente.id(), veiculoId, List.of(servico.id()));
+
+        OrdemDeServico ordem = persistida.get();
+        assertEquals(ordemId, ordem.id());
+        assertEquals(OrdemDeServico.Status.RECEBIDA, ordem.status());
+        assertEquals(cliente.id(), ordem.clienteId());
+        assertEquals(veiculoId, ordem.veiculoId());
+        assertEquals("Revisão", ordem.servicos().getFirst().descricao());
+        assertEquals(new BigDecimal("150.00"), ordem.servicos().getFirst().precoAplicado());
+        assertThrows(IllegalArgumentException.class, () -> gestao.receber(cliente.id(), UUID.randomUUID(), List.of(servico.id())));
+        assertThrows(IllegalArgumentException.class, () -> gestao.receber(cliente.id(), veiculoId, List.of()));
+    }
+
+    @Test
+    void coordenaCicloDoOrcamentoExecucaoEEntrega() {
+        UUID ordemId = gestao.receber(cliente.id(), veiculoId, List.of(servico.id()));
+        UUID servicoDaOsId = persistida.get().servicos().getFirst().id();
+
+        gestao.iniciarDiagnostico(ordemId);
+        DadosOrcamentoDaOS orcamento = gestao.enviarOrcamento(ordemId);
+        assertEquals(new BigDecimal("150.00"), orcamento.valorPendente());
+        gestao.aprovarOrcamento(ordemId);
+        assertEquals(OrdemDeServico.Status.AGUARDANDO_APROVACAO, persistida.get().status());
+        gestao.iniciarExecucao(ordemId);
+        gestao.iniciarExecucaoServico(ordemId, servicoDaOsId);
+        gestao.concluirServico(ordemId, servicoDaOsId);
+        gestao.finalizarExecucao(ordemId);
+        assertThrows(IllegalArgumentException.class,
+                () -> gestao.registrarEntrega(ordemId, ordemId, UUID.randomUUID()));
+        gestao.registrarEntrega(ordemId, ordemId, cliente.id());
+
+        assertEquals(OrdemDeServico.Status.ENTREGUE, persistida.get().status());
+    }
+
+    @Test
+    void encaminhaRejeicaoEEncerramentoParaCoordenacaoTransacionalDoEstoque() {
+        UUID ordemId = gestao.receber(cliente.id(), veiculoId, List.of(servico.id()));
+        gestao.iniciarDiagnostico(ordemId);
+        gestao.enviarOrcamento(ordemId);
+
+        gestao.reprovarOrcamento(ordemId);
+        gestao.finalizarPeloAtendente(ordemId);
+        verify(itens).reprovarOrcamento(ordemId);
+        verify(itens).finalizarPeloAtendente(ordemId);
+    }
+
+    @Test
+    void coordenaRodadaDeAdicionalAprovadaAntesDeRetomarExecucao() {
+        Servico adicional = new Servico("Freios", new BigDecimal("80.00"));
+        when(servicos.buscarPorId(adicional.id())).thenReturn(Optional.of(adicional));
+        UUID ordemId = gestao.receber(cliente.id(), veiculoId, List.of(servico.id()));
+        gestao.iniciarDiagnostico(ordemId);
+        gestao.enviarOrcamento(ordemId);
+        gestao.aprovarOrcamento(ordemId);
+        gestao.iniciarExecucao(ordemId);
+        gestao.iniciarDiagnosticoAdicional(ordemId);
+        DadosServicoDaOS adicionado = gestao.adicionarServicoAdicional(ordemId, adicional.id());
+        gestao.enviarOrcamento(ordemId);
+        gestao.aprovarServicoAdicional(ordemId, adicionado.id());
+
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, persistida.get().status());
+        assertTrue(persistida.get().servicos().getLast().adicional());
+    }
+}
