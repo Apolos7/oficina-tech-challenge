@@ -26,7 +26,7 @@ class OrdemDeServicoItensTest {
         assertEquals(2, item.quantidade());
         assertEquals(new BigDecimal("4.50"), item.precoUnitarioAplicado());
         assertEquals(new BigDecimal("9.00"), item.valorTotal());
-        assertEquals(ItemDoServico.Status.PREVISTO, item.status());
+        assertEquals(ItemDoServico.Status.PENDENTE, item.status());
     }
 
     @Test
@@ -46,19 +46,36 @@ class OrdemDeServicoItensTest {
     }
 
     @Test
-    void excluiItemPrevistoSomenteDuranteDiagnosticoEAntesDoEnvio() {
+    void cancelaItemPendenteDuranteDiagnosticoEAntesDoEnvioMantendoRastreio() {
         OrdemDeServico ordem = criarOrdem();
         ServicoDaOS servico = ordem.adicionarServico(UUID.randomUUID(), "Revisão", BigDecimal.TEN);
         ordem.iniciarDiagnostico();
         ItemDoServico previsto = ordem.adicionarItem(servico.id(), UUID.randomUUID(), 1, BigDecimal.ONE);
         ordem.adicionarItem(servico.id(), UUID.randomUUID(), 1, BigDecimal.ONE);
 
-        ordem.excluirItemPrevisto(servico.id(), previsto.id());
+        ordem.cancelarItem(servico.id(), previsto.id());
 
-        assertEquals(1, servico.itens().size());
+        assertEquals(2, servico.itens().size());
+        assertEquals(ItemDoServico.Status.CANCELADO, previsto.status());
         ordem.gerarOrcamento();
-        assertThrows(IllegalStateException.class, () -> ordem.excluirItemPrevisto(servico.id(), servico.itens().get(0).id()));
-        assertThrows(IllegalStateException.class, () -> ordem.excluirItemPrevisto(UUID.randomUUID(), previsto.id()));
+        assertThrows(IllegalStateException.class, () -> ordem.cancelarItem(servico.id(), servico.itens().get(1).id()));
+        assertThrows(IllegalStateException.class, () -> ordem.cancelarItem(UUID.randomUUID(), previsto.id()));
+    }
+
+    @Test
+    void reservaNaInclusaoDuranteDiagnosticoEPermiteCancelarComRastreio() {
+        OrdemDeServico ordem = criarOrdem();
+        ServicoDaOS servico = ordem.adicionarServico(UUID.randomUUID(), "Revisão", BigDecimal.TEN);
+        ordem.iniciarDiagnostico();
+        ItemDoServico item = ordem.adicionarItem(servico.id(), UUID.randomUUID(), 2, BigDecimal.ONE);
+
+        assertEquals(ItemDoServico.Status.PENDENTE, item.status());
+        ordem.registrarItemReservado(servico.id(), item.id());
+        assertEquals(ItemDoServico.Status.RESERVADO, item.status());
+        ordem.cancelarItem(servico.id(), item.id());
+
+        assertEquals(ItemDoServico.Status.CANCELADO, item.status());
+        assertEquals(1, servico.itens().size());
     }
 
     @Test

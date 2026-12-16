@@ -70,21 +70,25 @@ public final class OrdemDeServico {
         return servico.adicionarItem(itemEstoqueId, quantidade, precoUnitarioAplicado);
     }
 
-    public void excluirItemPrevisto(UUID servicoDaOsId, UUID itemDoServicoId) {
+    public void cancelarItem(UUID servicoDaOsId, UUID itemDoServicoId) {
         validarDiagnostico();
         ServicoDaOS servico = buscarServico(servicoDaOsId);
         if (!servico.estaPendente()) {
             throw new IllegalStateException("Item só pode ser excluído de serviço ainda não aprovado");
         }
-        servico.excluirItemPrevisto(itemDoServicoId);
+        servico.cancelarItem(itemDoServicoId);
     }
 
     public void registrarItemReservado(UUID servicoDaOsId, UUID itemDoServicoId) {
-        if ((status != Status.AGUARDANDO_APROVACAO && status != Status.EM_EXECUCAO)
-                || !buscarServico(servicoDaOsId).estaAprovado()) {
-            throw new IllegalStateException("Reserva exige serviço da OS aprovado");
+        ServicoDaOS servico = buscarServico(servicoDaOsId);
+        boolean reservaDuranteDiagnostico = status == Status.EM_DIAGNOSTICO
+                && servico.estaPendente();
+        boolean reservaDeServicoAprovado = (status == Status.AGUARDANDO_APROVACAO || status == Status.EM_EXECUCAO)
+                && servico.estaAprovado();
+        if (!reservaDuranteDiagnostico && !reservaDeServicoAprovado) {
+            throw new IllegalStateException("Reserva exige diagnóstico ativo ou serviço da OS aprovado");
         }
-        buscarServico(servicoDaOsId).reservarItem(itemDoServicoId);
+        servico.reservarItem(itemDoServicoId);
     }
 
     public void registrarItemUtilizado(UUID servicoDaOsId, UUID itemDoServicoId) {
@@ -130,7 +134,7 @@ public final class OrdemDeServico {
                 .filter(ServicoDaOS::estaPendente)
                 .forEach(servico -> {
                     servico.recusarOrcamento();
-                    servico.cancelarItensPrevistos();
+                    servico.cancelarItensAtivos();
                 });
         decisaoInicialRegistrada = true;
         formaEncerramento = FormaEncerramento.REPROVACAO_ORCAMENTO_INICIAL;
@@ -154,7 +158,7 @@ public final class OrdemDeServico {
     public void recusarServicoAdicional(UUID servicoDaOsId) {
         ServicoDaOS servico = validarDecisaoAdicional(servicoDaOsId);
         servico.recusarOrcamento();
-        servico.cancelarItensPrevistos();
+        servico.cancelarItensAtivos();
         retornarAExecucaoSeDecisoesAdicionaisConcluidas();
     }
 
@@ -195,7 +199,7 @@ public final class OrdemDeServico {
         if (status != Status.AGUARDANDO_APROVACAO || decisaoInicialRegistrada) {
             throw new IllegalStateException("Atendente só pode finalizar antes da primeira decisão do orçamento");
         }
-        servicos.forEach(ServicoDaOS::cancelarItensPrevistos);
+        servicos.forEach(ServicoDaOS::cancelarItensAtivos);
         formaEncerramento = FormaEncerramento.ENCERRAMENTO_ATENDENTE;
         status = Status.FINALIZADA;
     }

@@ -47,18 +47,21 @@ class OrdemDeServicoFluxoTest {
         ordem.iniciarDiagnosticoAdicional();
         ServicoDaOS aprovado = ordem.adicionarServicoAdicional(UUID.randomUUID(), "Troca de correia", new BigDecimal("50.00"));
         ServicoDaOS recusado = ordem.adicionarServicoAdicional(UUID.randomUUID(), "Troca de bomba", new BigDecimal("75.00"));
+        ItemDoServico itemRecusado = ordem.adicionarItem(recusado.id(), UUID.randomUUID(), 1, BigDecimal.ONE);
+        ordem.registrarItemReservado(recusado.id(), itemRecusado.id());
         ordem.gerarOrcamento();
 
         ordem.aprovarServicoAdicional(aprovado.id());
 
         assertEquals(OrdemDeServico.Status.AGUARDANDO_APROVACAO, ordem.status());
         assertEquals(new BigDecimal("150.00"), ordem.orcamento().valorAprovado());
-        assertEquals(new BigDecimal("75.00"), ordem.orcamento().valorPendente());
+        assertEquals(new BigDecimal("76.00"), ordem.orcamento().valorPendente());
 
         ordem.recusarServicoAdicional(recusado.id());
 
         assertEquals(OrdemDeServico.Status.EM_EXECUCAO, ordem.status());
         assertEquals(ServicoDaOS.SituacaoOrcamentaria.RECUSADO, recusado.situacaoOrcamentaria());
+        assertEquals(ItemDoServico.Status.CANCELADO, itemRecusado.status());
         assertEquals(BigDecimal.ZERO, ordem.orcamento().valorPendente());
         assertThrows(IllegalStateException.class, () -> ordem.aprovarServicoAdicional(recusado.id()));
     }
