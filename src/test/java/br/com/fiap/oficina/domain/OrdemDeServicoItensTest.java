@@ -23,6 +23,8 @@ class OrdemDeServicoItensTest {
         assertEquals(2, item.quantidade());
         assertEquals(new BigDecimal("4.50"), item.precoUnitarioAplicado());
         assertEquals(new BigDecimal("9.00"), item.valorTotal());
+        assertFalse(servico.adicional());
+        assertEquals(ServicoDaOS.SituacaoOrcamentaria.PENDENTE, servico.situacaoOrcamentaria());
         assertEquals(ItemDoServico.Status.PREVISTO, item.status());
         assertEquals(1, ordem.servicos().size());
         assertEquals(1, servico.itens().size());
@@ -100,7 +102,8 @@ class OrdemDeServicoItensTest {
         ordem.reprovarOrcamento();
 
         assertEquals(OrdemDeServico.Status.FINALIZADA, ordem.status());
-        assertEquals(Orcamento.Status.REPROVADO, ordem.orcamento().status());
+        assertEquals(ServicoDaOS.SituacaoOrcamentaria.RECUSADO, servico.situacaoOrcamentaria());
+        assertEquals(BigDecimal.ZERO, ordem.orcamento().valorPendente());
         assertEquals(ItemDoServico.Status.CANCELADO, previsto.status());
         assertThrows(IllegalStateException.class, () -> ordem.adicionarServico(UUID.randomUUID(), "Outro", BigDecimal.ONE));
         assertThrows(IllegalStateException.class, () -> ordem.registrarItemUtilizado(servico.id(), previsto.id()));
@@ -129,9 +132,10 @@ class OrdemDeServicoItensTest {
         ordem.iniciarDiagnostico();
         Orcamento orcamento = ordem.gerarOrcamento();
 
-        assertEquals(new BigDecimal("131.00"), orcamento.valorTotal());
+        assertEquals(BigDecimal.ZERO, orcamento.valorAprovado());
+        assertEquals(new BigDecimal("131.00"), orcamento.valorPendente());
         assertEquals(OrdemDeServico.Status.AGUARDANDO_APROVACAO, ordem.status());
-        assertSame(orcamento, ordem.orcamento());
+        assertEquals(orcamento, ordem.orcamento());
         assertThrows(IllegalStateException.class, ordem::gerarOrcamento);
         assertThrows(IllegalStateException.class, () -> ordem.adicionarItem(servico.id(), UUID.randomUUID(), 1, BigDecimal.ONE));
     }
@@ -146,7 +150,9 @@ class OrdemDeServicoItensTest {
         ordem.iniciarDiagnostico();
         ordem.gerarOrcamento();
         ordem.aprovarOrcamento();
-        assertEquals(Orcamento.Status.APROVADO, ordem.orcamento().status());
+        assertEquals(ServicoDaOS.SituacaoOrcamentaria.APROVADO, servico.situacaoOrcamentaria());
+        assertEquals(new BigDecimal("11"), ordem.orcamento().valorAprovado());
+        assertEquals(BigDecimal.ZERO, ordem.orcamento().valorPendente());
         ordem.iniciarExecucao();
         assertEquals(OrdemDeServico.Status.EM_EXECUCAO, ordem.status());
         assertThrows(IllegalStateException.class, ordem::reprovarOrcamento);
