@@ -20,7 +20,21 @@ public final class RepositorioItensEstoquePostgresql implements RepositorioItens
 
     @Override
     public Optional<ItemEstoque> buscarPorId(UUID id) {
-        return jdbc.query("SELECT id, descricao, tipo, quantidade_disponivel FROM item_estoque WHERE id = ? FOR UPDATE",
+        return buscar(id, true);
+    }
+
+    @Override
+    public List<ItemEstoque> listar() {
+        return jdbc.query("SELECT id FROM item_estoque ORDER BY descricao, id",
+                (rs, row) -> rs.getObject("id", UUID.class)).stream()
+                .map(id -> buscar(id, false).orElseThrow())
+                .toList();
+    }
+
+    private Optional<ItemEstoque> buscar(UUID id, boolean bloquear) {
+        String consulta = "SELECT id, descricao, tipo, quantidade_disponivel FROM item_estoque WHERE id = ?"
+                + (bloquear ? " FOR UPDATE" : "");
+        return jdbc.query(consulta,
                 (rs, row) -> {
                     List<PendenciaDeEstoque> pendencias = jdbc.query("SELECT item_do_servico_id, quantidade "
                                     + "FROM pendencia_estoque WHERE item_estoque_id = ?",
@@ -59,6 +73,12 @@ public final class RepositorioItensEstoquePostgresql implements RepositorioItens
                 "INSERT INTO pendencia_estoque (item_estoque_id, item_do_servico_id, quantidade) VALUES (?, ?, ?)",
                 itemEstoque.id(), pendencia.itemDoServicoId(), pendencia.quantidade()));
         for (PedidoDeCompra pedido : itemEstoque.pedidosDeCompra()) salvarPedido(itemEstoque.id(), pedido);
+    }
+
+    @Override
+    public boolean excluir(UUID id) {
+        return jdbc.update("DELETE FROM item_estoque WHERE id = ? AND NOT EXISTS "
+                + "(SELECT 1 FROM item_do_servico WHERE item_estoque_id = ?)", id, id) == 1;
     }
 
     private void salvarPedido(UUID itemEstoqueId, PedidoDeCompra pedido) {

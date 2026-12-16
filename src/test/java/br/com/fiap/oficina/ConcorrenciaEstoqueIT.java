@@ -140,6 +140,7 @@ class ConcorrenciaEstoqueIT {
                     @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                         return estoques.buscarPorId(id);
                     }
+                    @Override public List<ItemEstoque> listar() { return estoques.listar(); }
                     @Override public Optional<ReferenciaPedidoDeCompra>
                     buscarReferenciaDoPedido(UUID pedidoId) {
                         return estoques.buscarReferenciaDoPedido(pedidoId);
@@ -147,6 +148,7 @@ class ConcorrenciaEstoqueIT {
                     @Override public void salvar(ItemEstoque estoque) {
                         throw new IllegalStateException("Falha simulada na persistência do recebimento");
                     }
+                    @Override public boolean excluir(UUID id) { return estoques.excluir(id); }
                 });
 
         assertThrows(IllegalStateException.class, () -> executarEmTransacao(

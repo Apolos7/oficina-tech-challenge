@@ -54,6 +54,10 @@ public final class ItemEstoque {
     public List<PendenciaDeEstoque> pendencias() { return List.copyOf(pendencias.values()); }
     public List<PedidoDeCompra> pedidosDeCompra() { return List.copyOf(pedidosDeCompra.values()); }
 
+    public boolean podeSerExcluido() {
+        return quantidadeDisponivel == 0 && pendencias.isEmpty() && pedidosDeCompra.isEmpty();
+    }
+
     public PedidoDeCompra gerarPedidoDeCompra(UUID itemDoServicoId) {
         Objects.requireNonNull(itemDoServicoId, "Item do serviço é obrigatório");
         PendenciaDeEstoque pendencia = pendencias.get(itemDoServicoId);
