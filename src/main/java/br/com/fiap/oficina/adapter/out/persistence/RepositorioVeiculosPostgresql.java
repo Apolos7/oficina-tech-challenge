@@ -6,6 +6,7 @@ import br.com.fiap.oficina.application.veiculo.DadosVeiculo;
 import br.com.fiap.oficina.domain.Veiculo;
 import br.com.fiap.oficina.domain.Cliente;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import java.sql.SQLException;
 import java.util.Optional;
@@ -28,11 +29,14 @@ public final class RepositorioVeiculosPostgresql implements RepositorioVeiculos 
     public boolean inserir(Cliente.InclusaoVeiculo inclusao) {
         Veiculo veiculo = inclusao.veiculo();
         try {
-            return jdbc.update("INSERT INTO veiculo (id, cliente_id, placa, marca, modelo, ano) VALUES (?, ?, ?, ?, ?, ?) "
-                            + "ON CONFLICT (placa) DO NOTHING", veiculo.id(), inclusao.clienteId(), veiculo.placa(),
+            return jdbc.update("INSERT INTO veiculo (id, cliente_id, placa, marca, modelo, ano) VALUES (?, ?, ?, ?, ?, ?)",
+                    veiculo.id(), inclusao.clienteId(), veiculo.placa(),
                     veiculo.marca(), veiculo.modelo(), veiculo.ano()) == 1;
+        } catch (DuplicateKeyException exception) {
+            return false;
         } catch (DataIntegrityViolationException exception) {
-            if (exception.getMostSpecificCause() instanceof SQLException sql && "23503".equals(sql.getSQLState())) {
+            if (exception.getMostSpecificCause() instanceof SQLException sql
+                    && ("23503".equals(sql.getSQLState()) || "23506".equals(sql.getSQLState()))) {
                 throw new ClienteNaoEncontradoException();
             }
             throw exception;

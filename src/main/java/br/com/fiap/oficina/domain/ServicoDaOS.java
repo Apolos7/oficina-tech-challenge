@@ -20,7 +20,14 @@ public final class ServicoDaOS {
     private SituacaoExecucao situacaoExecucao = SituacaoExecucao.NAO_INICIADO;
 
     ServicoDaOS(UUID servicoId, String descricao, BigDecimal precoAplicado, boolean adicional) {
-        this.id = UUID.randomUUID();
+        this(UUID.randomUUID(), servicoId, descricao, precoAplicado, adicional,
+                SituacaoOrcamentaria.PENDENTE, SituacaoExecucao.NAO_INICIADO, List.of());
+    }
+
+    private ServicoDaOS(UUID id, UUID servicoId, String descricao, BigDecimal precoAplicado, boolean adicional,
+                        SituacaoOrcamentaria situacaoOrcamentaria, SituacaoExecucao situacaoExecucao,
+                        List<ItemDoServico> itens) {
+        this.id = Objects.requireNonNull(id, "Identificador é obrigatório");
         this.servicoId = Objects.requireNonNull(servicoId, "Serviço do catálogo é obrigatório");
         if (descricao == null || descricao.isBlank()) {
             throw new IllegalArgumentException("Descrição é obrigatória");
@@ -31,6 +38,16 @@ public final class ServicoDaOS {
             throw new IllegalArgumentException("Preço aplicado não pode ser negativo");
         }
         this.adicional = adicional;
+        this.situacaoOrcamentaria = Objects.requireNonNull(situacaoOrcamentaria, "Situação orçamentária é obrigatória");
+        this.situacaoExecucao = Objects.requireNonNull(situacaoExecucao, "Situação de execução é obrigatória");
+        this.itens.addAll(itens);
+    }
+
+    public static ServicoDaOS restaurar(UUID id, UUID servicoId, String descricao, BigDecimal precoAplicado,
+                                        boolean adicional, SituacaoOrcamentaria situacaoOrcamentaria,
+                                        SituacaoExecucao situacaoExecucao, List<ItemDoServico> itens) {
+        return new ServicoDaOS(id, servicoId, descricao, precoAplicado, adicional,
+                situacaoOrcamentaria, situacaoExecucao, itens);
     }
 
     public UUID id() { return id; }

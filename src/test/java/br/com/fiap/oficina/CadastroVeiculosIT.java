@@ -21,6 +21,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -35,6 +36,8 @@ class CadastroVeiculosIT {
 
     @DynamicPropertySource
     static void configuraEsquema(DynamicPropertyRegistry properties) {
+        properties.add("spring.datasource.url", () -> "jdbc:h2:mem:oficina_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;"
+                + "DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS " + SCHEMA);
         properties.add("spring.flyway.schemas", () -> SCHEMA);
         properties.add("spring.flyway.default-schema", () -> SCHEMA);
         properties.add("spring.datasource.hikari.schema", () -> SCHEMA);
@@ -132,7 +135,7 @@ class CadastroVeiculosIT {
     private int executarConcorrentes(UUID clienteId, String primeira, String segunda) throws Exception {
         var pronto = new CountDownLatch(2);
         var inicio = new CountDownLatch(1);
-        java.util.function.Function<String, Callable<Boolean>> tarefa = placa -> () -> {
+        Function<String, Callable<Boolean>> tarefa = placa -> () -> {
             pronto.countDown();
             if (!inicio.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Timeout");
             try {

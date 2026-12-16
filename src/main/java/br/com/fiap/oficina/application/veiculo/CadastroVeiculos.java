@@ -3,6 +3,8 @@ package br.com.fiap.oficina.application.veiculo;
 import br.com.fiap.oficina.application.port.in.GestaoVeiculos;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioVeiculos;
+import br.com.fiap.oficina.application.TransacaoDeEscrita;
+import br.com.fiap.oficina.application.TransacaoDeLeitura;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.Veiculo;
 import java.util.Optional;
@@ -17,6 +19,7 @@ public final class CadastroVeiculos implements GestaoVeiculos {
         this.veiculos = veiculos;
     }
 
+    @TransacaoDeEscrita
     public DadosVeiculo cadastrar(UUID clienteId, String placa, String marca, String modelo, int ano) {
         if (veiculos.buscarPorPlaca(placa).isPresent()) {
             throw new PlacaJaCadastradaException();
@@ -34,6 +37,7 @@ public final class CadastroVeiculos implements GestaoVeiculos {
                 veiculo.ano());
     }
 
+    @TransacaoDeLeitura
     public Optional<DadosVeiculo> consultar(String placa) {
         return veiculos.buscarPorPlaca(placa);
     }
