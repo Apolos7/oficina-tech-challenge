@@ -62,6 +62,24 @@ class CadastroClientesIT {
     }
 
     @Test
+    void atualizaNomeEContatoSemAlterarDocumento() {
+        DadosCliente criado = cadastro.cadastrar("Ana", "52998224725", "ana@example.com", null);
+
+        DadosCliente atualizado = cadastro.atualizar(criado.id(), "Ana Martins", "ana.martins@example.com",
+                "71999999999");
+
+        assertEquals(criado.id(), atualizado.id());
+        assertEquals("52998224725", atualizado.documento());
+        assertEquals("Ana Martins", atualizado.nome());
+        assertEquals("ana.martins@example.com", atualizado.email());
+        assertEquals("71999999999", atualizado.telefone());
+        assertEquals(atualizado, cadastro.consultar(criado.documento()).orElseThrow());
+        assertThrows(IllegalArgumentException.class,
+                () -> cadastro.atualizar(criado.id(), "", "ana@example.com", null));
+        assertEquals(atualizado, cadastro.consultar(criado.documento()).orElseThrow());
+    }
+
+    @Test
     void recusaPersistirClienteComVeiculoSemCriarCadastro() {
         Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", null);
         cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);

@@ -7,4 +7,5 @@ import java.util.Optional;
 public interface RepositorioVeiculos {
     Optional<DadosVeiculo> buscarPorPlaca(String placa);
     boolean inserir(Cliente.InclusaoVeiculo inclusao);
+    boolean atualizar(Cliente.AtualizacaoVeiculo atualizacao);
 }

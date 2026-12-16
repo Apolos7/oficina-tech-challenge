@@ -73,6 +73,29 @@ class CadastroVeiculosIT {
     }
 
     @Test
+    void atualizaVeiculoPelaRaizPreservandoIdentidadeEVinculo() {
+        UUID clienteId = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        var criado = veiculos.cadastrar(clienteId, "ABC1234", "Fiat", "Uno", 2020);
+        veiculos.cadastrar(clienteId, "GHI1A23", "Chevrolet", "Onix", 2022);
+
+        var atualizado = veiculos.atualizar(clienteId, criado.id(), "DEF1A23", "Ford", "Ka", 2021);
+
+        assertEquals(criado.id(), atualizado.id());
+        assertEquals(clienteId, atualizado.clienteId());
+        assertEquals("DEF1A23", atualizado.placa());
+        assertEquals("Ford", atualizado.marca());
+        assertEquals("Ka", atualizado.modelo());
+        assertEquals(2021, atualizado.ano());
+        assertTrue(veiculos.consultar("ABC1234").isEmpty());
+        assertEquals(atualizado, veiculos.consultar("DEF1A23").orElseThrow());
+        assertThrows(IllegalArgumentException.class,
+                () -> veiculos.atualizar(clienteId, UUID.randomUUID(), "GHI1A23", "Ford", "Ka", 2021));
+        assertThrows(PlacaJaCadastradaException.class,
+                () -> veiculos.atualizar(clienteId, criado.id(), "GHI1A23", "Fiat", "Uno", 2020));
+        assertEquals("DEF1A23", veiculos.consultar("DEF1A23").orElseThrow().placa());
+    }
+
+    @Test
     void chaveEstrangeiraRecusaClienteRemovido() {
         Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", null);
         var inclusao = cliente.prepararInclusaoVeiculo("ABC1234", "Fiat", "Uno", 2020);

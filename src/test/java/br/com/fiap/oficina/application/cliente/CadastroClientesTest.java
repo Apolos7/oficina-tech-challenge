@@ -60,4 +60,24 @@ class CadastroClientesTest {
         cadastro.consultar("529.982.24725");
         verify(repositorio).buscarPorDocumento("529.982.24725");
     }
+
+    @Test
+    void atualizaDadosPreservandoDocumentoERecusaDadosInvalidosSemPersistir() {
+        Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", null);
+        when(repositorio.buscarPorId(cliente.id())).thenReturn(Optional.of(cliente));
+        when(repositorio.atualizar(any())).thenReturn(true);
+
+        DadosCliente atualizado = cadastro.atualizar(cliente.id(), "Ana Martins", "ana.martins@example.com",
+                "71999999999");
+
+        assertEquals(cliente.id(), atualizado.id());
+        assertEquals("52998224725", atualizado.documento());
+        assertEquals("Ana Martins", atualizado.nome());
+        assertEquals("ana.martins@example.com", atualizado.email());
+        assertEquals("71999999999", atualizado.telefone());
+        assertThrows(IllegalArgumentException.class,
+                () -> cadastro.atualizar(cliente.id(), "", "ana@example.com", null));
+        assertEquals("Ana Martins", cliente.nome());
+        verify(repositorio, times(1)).atualizar(any());
+    }
 }

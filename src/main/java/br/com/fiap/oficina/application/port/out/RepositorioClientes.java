@@ -10,4 +10,5 @@ public interface RepositorioClientes {
     Optional<DadosCliente> buscarPorDocumento(String documento);
     boolean inserir(Cliente cliente);
     Optional<Cliente> buscarPorId(UUID id);
+    boolean atualizar(Cliente cliente);
 }
