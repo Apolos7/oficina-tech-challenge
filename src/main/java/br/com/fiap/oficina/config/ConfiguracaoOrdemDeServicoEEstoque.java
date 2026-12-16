@@ -10,6 +10,8 @@ import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
 import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import br.com.fiap.oficina.application.port.in.ConsultaOrcamentoDaOS;
 import br.com.fiap.oficina.application.ordemservico.ConsultaOrcamentoDaOSHandler;
+import br.com.fiap.oficina.application.port.in.GestaoEstoque;
+import br.com.fiap.oficina.application.estoque.GerenciamentoEstoque;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -41,5 +43,10 @@ class ConfiguracaoOrdemDeServicoEEstoque {
     @Bean
     ConsultaOrcamentoDaOS consultaOrcamentoDaOS(RepositorioOrdensDeServico ordens) {
         return new ConsultaOrcamentoDaOSHandler(ordens);
+    }
+
+    @Bean
+    GestaoEstoque gestaoEstoque(RepositorioItensEstoque estoque) {
+        return new GerenciamentoEstoque(estoque);
     }
 }

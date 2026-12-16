@@ -388,6 +388,7 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                         return repositorioEstoque.buscarPorId(id);
                     }
+                    @Override public List<ItemEstoque> listar() { return repositorioEstoque.listar(); }
                     @Override public Optional<ReferenciaPedidoDeCompra>
                     buscarReferenciaDoPedido(UUID pedidoId) {
                         return repositorioEstoque.buscarReferenciaDoPedido(pedidoId);
@@ -395,6 +396,7 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public void salvar(ItemEstoque itemEstoque) {
                         throw new IllegalStateException("Falha simulada ao salvar recebimento");
                     }
+                    @Override public boolean excluir(UUID id) { return repositorioEstoque.excluir(id); }
                 });
 
         assertThrows(IllegalStateException.class, () -> executarEmTransacao(
