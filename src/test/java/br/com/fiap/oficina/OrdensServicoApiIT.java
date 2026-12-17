@@ -45,6 +45,8 @@ class OrdensServicoApiIT {
         UUID servicoOs = jdbc.queryForObject("SELECT id FROM servico_os WHERE ordem_servico_id = ?", UUID.class, ordem);
         String raiz = "/api/ordens-servico/" + ordem;
         mvc.perform(post(raiz + "/execucao")).andExpect(status().isConflict());
+        mvc.perform(post(raiz + "/entrega").contentType("application/json").content("{\"numeroOrdem\":\"" + ordem + "\",\"clienteId\":\"" + cliente + "\"}"))
+                .andExpect(status().isConflict());
         mvc.perform(post(raiz + "/diagnostico")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/servicos/" + servicoOs + "/itens").contentType("application/json")
                 .content("{\"itemEstoqueId\":\"" + estoqueId + "\",\"quantidade\":1,\"precoUnitario\":5}"))
@@ -55,6 +57,8 @@ class OrdensServicoApiIT {
         mvc.perform(post(raiz + "/servicos/" + servicoOs + "/execucao")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/servicos/" + servicoOs + "/conclusao")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/finalizacao")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/entrega").contentType("application/json").content("{\"numeroOrdem\":\"" + ordem + "\",\"clienteId\":\"" + UUID.randomUUID() + "\"}"))
+                .andExpect(status().isBadRequest());
         mvc.perform(post(raiz + "/entrega").contentType("application/json").content("{\"numeroOrdem\":\"" + ordem + "\",\"clienteId\":\"" + cliente + "\"}"))
                 .andExpect(status().isNoContent());
     }
@@ -85,6 +89,36 @@ class OrdensServicoApiIT {
         UUID adicional = jdbc.queryForObject("SELECT id FROM servico_os WHERE ordem_servico_id = ? AND id <> ?", UUID.class, ordem, servicoOs);
         mvc.perform(post(raiz + "/orcamento")).andExpect(status().isOk());
         mvc.perform(post(raiz + "/servicos/" + adicional + "/recusa")).andExpect(status().isNoContent());
+    }
+    @Test
+    void reprovaOrcamentoEAprovaAdicional() throws Exception {
+        UUID cliente = UUID.randomUUID(), veiculo = UUID.randomUUID(), servico = UUID.randomUUID();
+        jdbc.update("INSERT INTO cliente (id,nome,documento,email) VALUES (?,?,?,?)", cliente, "Maria", "11144477735", "maria@example.com");
+        jdbc.update("INSERT INTO veiculo (id,cliente_id,placa,marca,modelo,ano) VALUES (?,?,?,?,?,?)", veiculo, cliente, "DEF1234", "Fiat", "Uno", 2020);
+        jdbc.update("INSERT INTO servico (id,descricao,preco) VALUES (?,?,?)", servico, "Reparo", 10);
+        String corpo = "{\"clienteId\":\"" + cliente + "\",\"veiculoId\":\"" + veiculo + "\",\"servicosSolicitados\":[\"" + servico + "\"]}";
+        mvc.perform(post("/api/ordens-servico").contentType("application/json").content(corpo)).andExpect(status().isCreated());
+        UUID reprovada = jdbc.queryForObject("SELECT id FROM ordem_servico WHERE cliente_id = ?", UUID.class, cliente);
+        String primeira = "/api/ordens-servico/" + reprovada;
+        mvc.perform(post(primeira + "/diagnostico")).andExpect(status().isNoContent());
+        mvc.perform(post(primeira + "/orcamento")).andExpect(status().isOk());
+        mvc.perform(post(primeira + "/orcamento/reprovacao")).andExpect(status().isNoContent());
+        mvc.perform(post(primeira + "/execucao")).andExpect(status().isConflict());
+
+        mvc.perform(post("/api/ordens-servico").contentType("application/json").content(corpo)).andExpect(status().isCreated());
+        UUID ordem = jdbc.queryForObject("SELECT id FROM ordem_servico WHERE cliente_id = ? AND id <> ?", UUID.class, cliente, reprovada);
+        String raiz = "/api/ordens-servico/" + ordem;
+        mvc.perform(post(raiz + "/diagnostico")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/orcamento")).andExpect(status().isOk());
+        mvc.perform(post(raiz + "/orcamento/aprovacao")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/execucao")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/diagnostico-adicional")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/servicos-adicionais").contentType("application/json").content("{\"servicoId\":\"" + servico + "\"}"))
+                .andExpect(status().isCreated());
+        UUID adicional = jdbc.queryForObject("SELECT id FROM servico_os WHERE ordem_servico_id = ? AND adicional = true", UUID.class, ordem);
+        mvc.perform(post(raiz + "/orcamento")).andExpect(status().isOk());
+        mvc.perform(post(raiz + "/servicos/" + adicional + "/aprovacao")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/servicos/" + adicional + "/aprovacao")).andExpect(status().isConflict());
     }
     @Test
     void trataRequisicoesInvalidasEDocumenta() throws Exception {
