@@ -132,11 +132,14 @@ public final class OrdemDeServico {
         servico.reservarItem(itemDoServicoId);
     }
 
-    public void registrarItemUtilizado(UUID servicoDaOsId, UUID itemDoServicoId) {
+    public ResultadoDoConsumoDoItemDoServico registrarItemUtilizado(UUID servicoDaOsId, UUID itemDoServicoId) {
         if (status != Status.EM_EXECUCAO) {
             throw new IllegalStateException("Execução exige orçamento aprovado e OS em execução");
         }
-        buscarServico(servicoDaOsId).utilizarItem(itemDoServicoId);
+        ServicoDaOS servico = buscarServico(servicoDaOsId);
+        ItemDoServico item = servico.item(itemDoServicoId);
+        servico.utilizarItem(itemDoServicoId);
+        return new ResultadoDoConsumoDoItemDoServico(item.itemEstoqueId(), item.id(), item.quantidade());
     }
 
     public void iniciarDiagnostico() {

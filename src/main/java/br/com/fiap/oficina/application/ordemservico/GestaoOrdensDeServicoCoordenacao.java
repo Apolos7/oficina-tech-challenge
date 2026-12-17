@@ -4,10 +4,12 @@ import br.com.fiap.oficina.application.TransacaoDeEscrita;
 import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.OrdemDeServico;
+import br.com.fiap.oficina.domain.ResultadoDoConsumoDoItemDoServico;
 import br.com.fiap.oficina.domain.Servico;
 import br.com.fiap.oficina.domain.ServicoDaOS;
 import java.util.List;
@@ -19,13 +21,16 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     private final RepositorioOrdensDeServico ordens;
     private final RepositorioClientes clientes;
     private final RepositorioServicos servicos;
+    private final RepositorioItensEstoque itensEstoque;
     private final GestaoItensDaOrdemDeServico itens;
 
     public GestaoOrdensDeServicoCoordenacao(RepositorioOrdensDeServico ordens, RepositorioClientes clientes,
-                                            RepositorioServicos servicos, GestaoItensDaOrdemDeServico itens) {
+                                            RepositorioServicos servicos, RepositorioItensEstoque itensEstoque,
+                                            GestaoItensDaOrdemDeServico itens) {
         this.ordens = ordens;
         this.clientes = clientes;
         this.servicos = servicos;
+        this.itensEstoque = itensEstoque;
         this.itens = itens;
     }
 
@@ -99,6 +104,17 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @TransacaoDeEscrita
     public void iniciarExecucaoServico(UUID ordemId, UUID servicoDaOsId) {
         alterar(ordemId, ordem -> ordem.iniciarExecucaoServico(servicoDaOsId));
+    }
+
+    @Override
+    @TransacaoDeEscrita
+    public void registrarConsumoItem(UUID ordemId, UUID servicoDaOsId, UUID itemDoServicoId) {
+        OrdemDeServico ordem = ordem(ordemId);
+        ResultadoDoConsumoDoItemDoServico resultado = ordem.registrarItemUtilizado(servicoDaOsId, itemDoServicoId);
+        var estoque = itensEstoque.buscarPorId(resultado.itemEstoqueId())
+                .orElseThrow(() -> new IllegalArgumentException("Item de Estoque não encontrado"));
+        ordens.salvar(ordem);
+        itensEstoque.salvar(estoque);
     }
 
     @Override
