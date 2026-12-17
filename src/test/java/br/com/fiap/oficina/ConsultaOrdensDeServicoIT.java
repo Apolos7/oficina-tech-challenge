@@ -58,4 +58,38 @@ class ConsultaOrdensDeServicoIT {
         assertTrue(consulta.consultar(UUID.randomUUID()).isEmpty());
         assertEquals(OrdemDeServico.Status.EM_DIAGNOSTICO, repositorio.buscarPorId(ordem).orElseThrow().status());
     }
+
+    @Test
+    void consultaOrdemSemServicosEOrdemComAdicional() {
+        UUID cliente = UUID.randomUUID(), veiculo = UUID.randomUUID(), servico = UUID.randomUUID(), vazia = UUID.randomUUID();
+        jdbc.update("INSERT INTO cliente (id,nome,documento,email) VALUES (?,?,?,?)", cliente, "Empresa", "04252011000110", "empresa@example.com");
+        jdbc.update("INSERT INTO veiculo (id,cliente_id,placa,marca,modelo,ano) VALUES (?,?,?,?,?,?)", veiculo, cliente, "XYZ1234", "Fiat", "Uno", 2020);
+        jdbc.update("INSERT INTO servico (id,descricao,preco) VALUES (?,?,?)", servico, "Reparo", 10);
+        jdbc.update("INSERT INTO ordem_servico (id,cliente_id,veiculo_id,status,orcamento_enviado,decisao_inicial_registrada,rodada_adicional_em_avaliacao) VALUES (?,?,?,'RECEBIDA',false,false,false)", vazia, cliente, veiculo);
+
+        var semServicos = consulta.consultar(vazia).orElseThrow();
+        assertTrue(semServicos.servicos().isEmpty());
+        assertTrue(semServicos.pendencias().isEmpty());
+        assertEquals(0, BigDecimal.ZERO.compareTo(semServicos.orcamento().valorPendente()));
+
+        UUID ordem = ordens.receber(cliente, veiculo, List.of(servico));
+        ordens.iniciarDiagnostico(ordem);
+        ordens.enviarOrcamento(ordem);
+        ordens.aprovarOrcamento(ordem);
+        ordens.iniciarExecucao(ordem);
+        ordens.iniciarDiagnosticoAdicional(ordem);
+        var adicional = ordens.adicionarServicoAdicional(ordem, servico);
+        UUID estoqueId = estoque.cadastrar("Peça adicional", ItemEstoque.Tipo.PECA, 0).id();
+        itens.adicionar(ordem, adicional.id(), estoqueId, 2, BigDecimal.ONE);
+        ordens.enviarOrcamento(ordem);
+
+        var detalhes = consulta.consultar(ordem).orElseThrow();
+        var servicoAdicional = detalhes.servicos().stream().filter(s -> s.id().equals(adicional.id())).findFirst().orElseThrow();
+        assertTrue(servicoAdicional.adicional());
+        assertEquals("PENDENTE", servicoAdicional.situacaoOrcamentaria());
+        assertEquals(2, servicoAdicional.itens().getFirst().quantidade());
+        assertEquals(1, detalhes.pendencias().size());
+        assertEquals(0, new BigDecimal("10").compareTo(detalhes.orcamento().valorAprovado()));
+        assertEquals(0, new BigDecimal("12").compareTo(detalhes.orcamento().valorPendente()));
+    }
 }
