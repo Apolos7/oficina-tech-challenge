@@ -10,11 +10,6 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 - Definir a estratégia de persistência que preserve a integridade dos vínculos impeditivos de exclusão, inclusive diante de operações concorrentes.
 - Documentos: [requisitos funcionais — RF-01 a RF-10](requisitos-funcionais.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [modelo de domínio](ddd/modelo-de-dominio.md).
 
-### Histórico e auditoria
-
-- Detalhar quais fatos estarão disponíveis e como será feita sua consulta. Está definido que o histórico usará dados transacionais armazenados e logs da aplicação; alterações de status, decisões de orçamento e movimentações de estoque são possíveis conteúdos a detalhar.
-- Documentos: [modelo de domínio](ddd/modelo-de-dominio.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [requisitos funcionais — RF-41 e RF-45](requisitos-funcionais.md), [RFC-001](rfc/RFC-001-arquitetura-hexagonal.md).
-
 ## Integração e infraestrutura
 
 ### Autorização e notificações
@@ -26,6 +21,13 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 - Definir como atender ao acompanhamento em tempo real exigido pelo enunciado, incluindo mecanismo e frequência de atualização. A consulta de andamento por API já está prevista nos requisitos.
 - Documentos: [enunciado da fase 1](fase-1-tech-challenge.md), [requisitos funcionais — RF-40](requisitos-funcionais.md).
+
+### Auditoria e histórico
+
+- Implementar a auditoria de todas as tabelas com Hibernate Envers e mecanismos complementares quando necessário; associar o ID do usuário autenticado às revisões e às alterações registradas fora do Envers.
+- Definir como tratar operações sem usuário autenticado, tabelas técnicas e operações em massa não cobertas pelo Envers, sem auditar recursivamente as estruturas de auditoria.
+- Definir retenção, proteção, autorização de acesso e forma de consulta ao histórico; detalhar os fatos de negócio que serão apresentados.
+- Documentos: [ADR-005 — Hibernate Envers](adr/ADR-005-adocao-hibernate-envers.md), [requisitos funcionais — RF-41 e RF-45](requisitos-funcionais.md), [modelo de domínio](ddd/modelo-de-dominio.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md).
 
 ### Banco e ambientes
 

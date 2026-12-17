@@ -226,7 +226,8 @@ A proposta será considerada adequada se:
 
 - Estratégia de autorização dos diferentes perfis de usuário;
 - Definição de canal e integração externa para as notificações ao cliente previstas no fluxo;
-- Detalhamento dos fatos disponíveis e da consulta ao histórico da OS a partir dos dados transacionais e logs da aplicação.
+- Implementação da auditoria de todas as tabelas, incluindo o ID do usuário autenticado, migrations e mecanismos complementares conforme a [ADR-005](../adr/ADR-005-adocao-hibernate-envers.md);
+- Detalhamento dos fatos de negócio apresentados e da consulta ao histórico da OS a partir dos dados transacionais, das revisões de auditoria definidas na [ADR-005](../adr/ADR-005-adocao-hibernate-envers.md) e dos logs da aplicação.
 
 As decisões pendentes e os documentos relacionados estão em [Pontos em aberto](../pontos-abertos.md).
 

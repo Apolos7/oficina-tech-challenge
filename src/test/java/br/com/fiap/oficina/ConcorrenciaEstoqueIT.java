@@ -12,10 +12,14 @@ import br.com.fiap.oficina.domain.ItemEstoque;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.PendenciaDeEstoque;
 import br.com.fiap.oficina.domain.ValidacaoCpfCnpj;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -32,13 +36,30 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ConcorrenciaEstoqueIT {
+    private static final String SCHEMA = "it_" + UUID.randomUUID().toString().replace("-", "");
+
     @Autowired private RepositorioOrdensDeServico ordens;
     @Autowired private RepositorioItensEstoque estoques;
     @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
     @Autowired private GestaoPedidosDeCompra gestaoPedidos;
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private JdbcTemplate jdbc;
+
+    @DynamicPropertySource
+    static void configuraEsquema(DynamicPropertyRegistry properties) {
+        properties.add("spring.datasource.url", () -> "jdbc:h2:mem:oficina_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;"
+                + "DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS " + SCHEMA);
+        properties.add("spring.flyway.schemas", () -> SCHEMA);
+        properties.add("spring.flyway.default-schema", () -> SCHEMA);
+        properties.add("spring.datasource.hikari.schema", () -> SCHEMA);
+    }
+
+    @AfterAll
+    void removeEsquema() {
+        jdbc.execute("DROP SCHEMA IF EXISTS \"" + SCHEMA + "\" CASCADE");
+    }
 
     @Test
     void disputaConcorrentePelaUltimaUnidadeReservaSomenteUmaOrdem() throws Exception {
