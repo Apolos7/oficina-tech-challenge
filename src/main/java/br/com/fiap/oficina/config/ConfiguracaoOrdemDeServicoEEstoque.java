@@ -58,7 +58,8 @@ class ConfiguracaoOrdemDeServicoEEstoque {
     GestaoOrdensDeServico gestaoOrdensDeServico(RepositorioOrdensDeServico ordens,
                                                 RepositorioClientes clientes,
                                                 RepositorioServicos servicos,
+                                                RepositorioItensEstoque estoque,
                                                 GestaoItensDaOrdemDeServico itens) {
-        return new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, itens);
+        return new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, estoque, itens);
     }
 }
