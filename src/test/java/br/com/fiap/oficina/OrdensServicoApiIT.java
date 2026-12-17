@@ -92,5 +92,9 @@ class OrdensServicoApiIT {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("DADOS_INVALIDOS"));
         mvc.perform(post("/api/ordens-servico/invalido/diagnostico")).andExpect(status().isBadRequest());
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("/api/ordens-servico")));
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath("$.paths['/api/ordens-servico'].post.responses['201']").exists())
+                .andExpect(jsonPath("$.paths['/api/ordens-servico/{ordemId}/diagnostico'].post.responses['204']").exists())
+                .andExpect(jsonPath("$.paths['/api/ordens-servico/{ordemId}/diagnostico'].post.responses['409']").exists());
     }
 }
