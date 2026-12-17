@@ -1,5 +1,6 @@
 package br.com.fiap.oficina;
 
+import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.util.UUID;
+import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -21,6 +23,7 @@ class ServicosApiIT {
     private static final String SCHEMA = "api_" + UUID.randomUUID().toString().replace("-", "");
     @Autowired private WebApplicationContext context;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private GestaoOrdensDeServico ordens;
     private MockMvc mvc;
 
     @DynamicPropertySource
@@ -35,6 +38,10 @@ class ServicosApiIT {
     @BeforeEach
     void prepara() {
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        jdbc.update("DELETE FROM servico_os");
+        jdbc.update("DELETE FROM ordem_servico");
+        jdbc.update("DELETE FROM veiculo");
+        jdbc.update("DELETE FROM cliente");
         jdbc.update("DELETE FROM servico");
     }
 
@@ -50,6 +57,22 @@ class ServicosApiIT {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.descricao").value("Revisão"));
         mvc.perform(delete(local)).andExpect(status().isNoContent());
         mvc.perform(get(local)).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("SERVICO_NAO_ENCONTRADO"));
+    }
+
+    @Test
+    void impedeExcluirServicoVinculadoAOrdem() throws Exception {
+        var criado = mvc.perform(post("/api/servicos").contentType("application/json")
+                .content("{\"descricao\":\"Reparo\",\"preco\":50}"))
+                .andExpect(status().isCreated()).andReturn();
+        String local = criado.getResponse().getHeader("Location");
+        UUID servico = jdbc.queryForObject("SELECT id FROM servico", UUID.class);
+        UUID cliente = UUID.randomUUID(), veiculo = UUID.randomUUID();
+        jdbc.update("INSERT INTO cliente (id,nome,documento,email) VALUES (?,?,?,?)", cliente, "Ana", "52998224725", "ana@example.com");
+        jdbc.update("INSERT INTO veiculo (id,cliente_id,placa,marca,modelo,ano) VALUES (?,?,?,?,?,?)", veiculo, cliente, "ABC1234", "Fiat", "Uno", 2020);
+        ordens.receber(cliente, veiculo, List.of(servico));
+
+        mvc.perform(delete(local)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("SERVICO_VINCULADO"));
+        mvc.perform(get(local)).andExpect(status().isOk()).andExpect(jsonPath("$.descricao").value("Reparo"));
     }
 
     @Test
