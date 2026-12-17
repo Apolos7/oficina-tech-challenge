@@ -36,7 +36,6 @@ O agregado Cliente controla seus veículos. A Ordem de Serviço referencia clien
 - [ADR-002 — Arquitetura hexagonal](../../adr/ADR-002-adocao-arquitetura-hexagonal.md)
 - [ADR-003 — PostgreSQL](../../adr/ADR-003-adocao-postgresql.md)
 - [ADR-004 — Migrações](../../adr/ADR-004-migracoes-banco-de-dados.md)
-- [ADR-005 — Auditoria com Hibernate Envers](../../adr/ADR-005-adocao-hibernate-envers.md)
 - [RFC-001 — Arquitetura hexagonal](../../rfc/RFC-001-arquitetura-hexagonal.md)
 - [Modelo de domínio](../../ddd/modelo-de-dominio.md) e [linguagem ubíqua](../../ddd/linguagem-ubiqua.md)
 - [Requisitos funcionais](../../requisitos-funcionais.md) e [pontos em aberto](../../pontos-abertos.md)

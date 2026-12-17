@@ -1,7 +1,7 @@
 # ADR-005 - Adoção do Hibernate Envers para auditoria
 
 - **Data:** 12/12/2026
-- **Status:** Aceita
+- **Status:** Rejeitada em 14/12/2026
 - **Relacionadas:** [ADR-002 - Adoção de arquitetura hexagonal](ADR-002-adocao-arquitetura-hexagonal.md), [ADR-003 - Adoção do PostgreSQL](ADR-003-adocao-postgresql.md) e [ADR-004 - Migrações de banco de dados com Flyway](ADR-004-migracoes-banco-de-dados.md)
 
 ## Contexto
@@ -11,6 +11,8 @@ O histórico de atendimento de clientes, veículos e ordens de serviço deve ser
 O projeto precisa de uma solução para auditar alterações em todas as tabelas e consultar o histórico, preservando a independência do domínio em relação à tecnologia de acesso a dados. O PostgreSQL é o banco principal e o Flyway controla a evolução versionada do esquema.
 
 ## Decisão
+
+**Rejeição:** A proposta abaixo foi rejeitada porque o Hibernate Envers depende de entidades gerenciadas pelo Hibernate/JPA, enquanto o projeto utiliza JDBC Template para persistência. Uma solução compatível para auditoria e histórico será definida posteriormente. O texto original foi mantido para preservar o contexto histórico.
 
 Adotar o **Hibernate Envers** como solução de auditoria do projeto. Todas as tabelas deverão ter suas alterações auditadas, sem seleção por critérios de adoção. Para as entidades de persistência mapeadas pelo Hibernate, o Envers manterá revisões que permitirão consultar seus estados históricos. A implementação deverá contemplar também as tabelas e operações que o Envers não consiga auditar diretamente, com mecanismos complementares quando necessários.
 

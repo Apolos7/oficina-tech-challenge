@@ -4,7 +4,7 @@
 
 Este documento identifica o código que precisa ser alinhado às definições atuais de serviços da OS, orçamento, ciclo dos itens, reserva, pendências e Pedido de Compra. Ele mapeia o estado atual do código e organiza as tasks de implementação; não substitui o [modelo de domínio](../ddd/modelo-de-dominio.md), os [requisitos funcionais](../requisitos-funcionais.md), a [matriz de transições](../matriz-transicoes-os.md) ou o [registro de pontos em aberto](../pontos-abertos.md). Não fixa assinaturas de métodos nem estruturas de persistência.
 
-Revisão de 14/12/2026 sobre `main`, commit `ffd689a`. A matriz de transições e a priorização manual opcional já foram incorporadas à `main`. A única PR aberta identificada nesta revisão é a [#84 — registrar adoção do Hibernate Envers](https://github.com/Apolos7/oficina-tech-challenge/pull/84), documental e fora do escopo desta refatoração. As configurações de H2, Surefire/Failsafe, Flyway e a persistência do catálogo de Serviços já estão na `main`.
+Revisão de 14/12/2026 sobre `main`, commit `ffd689a`. A matriz de transições e a priorização manual opcional já foram incorporadas à `main`. As configurações de H2, Surefire/Failsafe, Flyway e a persistência do catálogo de Serviços já estão na `main`.
 
 ## Comportamento que o código deve refletir
 
@@ -65,4 +65,4 @@ Os testes unitários usam `*Test`; os de integração usam `*IT`, executados em 
 
 ## Fora do escopo deste mapa
 
-A implementação geral de auditoria e consulta de histórico segue as tasks de auditoria e a ADR de Envers; a PR #84 é documental e independente desta stack de refatoração. Pagamentos permanecem fora do escopo. Este mapa não reabre decisões já estabelecidas sobre UUID, limites dos agregados, catálogo de Serviços, priorização manual opcional ou ausência de FIFO.
+A implementação geral de auditoria e consulta de histórico segue as tasks de auditoria e depende da definição de uma estratégia compatível com JDBC Template. Pagamentos permanecem fora do escopo. Este mapa não reabre decisões já estabelecidas sobre UUID, limites dos agregados, catálogo de Serviços, priorização manual opcional ou ausência de FIFO.
