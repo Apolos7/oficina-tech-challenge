@@ -59,6 +59,7 @@ class PedidosCompraApiIT {
         var criado = mvc.perform(post("/api/pedidos-compra").contentType("application/json").content(corpo))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("AGUARDANDO_RECEBIMENTO")).andReturn();
         String local = criado.getResponse().getHeader("Location");
+        mvc.perform(post("/api/pedidos-compra").contentType("application/json").content(corpo)).andExpect(status().isConflict());
         mvc.perform(get(local)).andExpect(status().isOk()).andExpect(jsonPath("$.quantidade").value(3));
         mvc.perform(post(local + "/recebimento")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("RECEBIDO"));
         mvc.perform(get(local)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("RECEBIDO"));
@@ -66,11 +67,36 @@ class PedidosCompraApiIT {
         mvc.perform(get("/api/estoque/" + estoqueId + "/pendencias")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
     }
     @Test
+    void naoGeraCompraParaAdicionalPendenteDeAprovacao() throws Exception {
+        UUID cliente = UUID.randomUUID(), veiculo = UUID.randomUUID(), servico = UUID.randomUUID();
+        jdbc.update("INSERT INTO cliente (id,nome,documento,email) VALUES (?,?,?,?)", cliente, "Empresa", "04252011000110", "empresa@example.com");
+        jdbc.update("INSERT INTO veiculo (id,cliente_id,placa,marca,modelo,ano) VALUES (?,?,?,?,?,?)", veiculo, cliente, "XYZ1234", "Fiat", "Uno", 2020);
+        jdbc.update("INSERT INTO servico (id,descricao,preco) VALUES (?,?,?)", servico, "Reparo", 10);
+        UUID estoqueId = estoque.cadastrar("Peça adicional", ItemEstoque.Tipo.PECA, 0).id();
+        UUID ordem = ordens.receber(cliente, veiculo, List.of(servico));
+        ordens.iniciarDiagnostico(ordem);
+        ordens.enviarOrcamento(ordem);
+        ordens.aprovarOrcamento(ordem);
+        ordens.iniciarExecucao(ordem);
+        ordens.iniciarDiagnosticoAdicional(ordem);
+        UUID adicional = ordens.adicionarServicoAdicional(ordem, servico).id();
+        UUID item = itens.adicionar(ordem, adicional, estoqueId, 2, BigDecimal.ONE).id();
+        ordens.enviarOrcamento(ordem);
+        mvc.perform(post("/api/pedidos-compra").contentType("application/json")
+                .content("{\"itemDoServicoId\":\"" + item + "\"}"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OPERACAO_INVALIDA"));
+        mvc.perform(get("/api/estoque/" + estoqueId + "/pendencias"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].quantidade").value(2));
+    }
+    @Test
     void trataAusenciasEDocumenta() throws Exception {
         mvc.perform(get("/api/pedidos-compra/" + UUID.randomUUID())).andExpect(status().isNotFound());
         mvc.perform(get("/api/estoque/" + UUID.randomUUID() + "/pendencias")).andExpect(status().isNotFound());
         mvc.perform(post("/api/pedidos-compra").contentType("application/json").content("{}"))
                 .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/pedidos-compra").contentType("application/json")
+                .content("{\"itemDoServicoId\":\"" + UUID.randomUUID() + "\"}"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("RECURSO_NAO_ENCONTRADO"));
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("/api/pedidos-compra")));
     }
 }
