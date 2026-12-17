@@ -98,7 +98,7 @@ bash scripts/criar-migration.sh criarTabelaExemplo
 
 O Flyway 12.11.0 avisa que sua última versão de PostgreSQL oficialmente verificada é a 18. A migration mínima foi testada com PostgreSQL 19; mantenha essa compatibilidade sob avaliação ao adicionar migrations.
 
-O controle administrativo por API e o bloqueio automático de tráfego ainda não estão implementados. O processo de implantação deve aguardar a inicialização bem-sucedida antes de liberar tráfego e impedir sua liberação em caso de falha. A compatibilidade com versões anteriores e a recuperação exigem planejamento próprio, conforme a ADR-004.
+O controle administrativo de migrações e o bloqueio automático de tráfego ainda não estão implementados. O processo de implantação deve aguardar a inicialização bem-sucedida antes de liberar tráfego e impedir sua liberação em caso de falha. A compatibilidade com versões anteriores e a recuperação exigem planejamento próprio, conforme a ADR-004.
 
 Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inicialização:
 
@@ -147,13 +147,21 @@ Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.
 - `GET /api/clientes?documento={cpfOuCnpj}` consulta um cliente e retorna `200` ou `404`.
 - `PUT /api/clientes/{id}` atualiza nome, e-mail e telefone de um cliente sem alterar seu CPF ou CNPJ; retorna `200`, `400` ou `404`.
 
-Erros da API de clientes usam os campos `status`, `detail` e `code`. As operações estão disponíveis sem autenticação nesta etapa.
+Erros da API de clientes usam os campos `status`, `detail` e `code`. As APIs administrativas exigem JWT e scope compatível com a operação.
 
 ## Decisão e justificativa do banco de dados
 
 O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando seu modelo relacional, suporte a transações e a experiência da equipe. O contexto e as consequências estão na [ADR-003](docs/adr/ADR-003-adocao-postgresql.md); a estratégia de migrations está na [ADR-004](docs/adr/ADR-004-migracoes-banco-de-dados.md).
 
 ## Autenticação e credenciais de demonstração
+
+Configure `JWT_SECRET` com uma chave aleatória em Base64 de pelo menos 32 bytes. Para criar a primeira conta administrativa na inicialização, configure também `SECURITY_BOOTSTRAP_USERNAME` e `SECURITY_BOOTSTRAP_PASSWORD` (mínimo de 12 caracteres). Remova essas duas variáveis depois que a conta for provisionada. Nenhuma senha ou chave padrão é incluída no repositório.
+
+Profissionais obtêm um token com `POST /api/auth/login`, enviando `username` e `password`. Envie o token nas chamadas protegidas como `Authorization: Bearer <accessToken>`. O token dura 15 minutos por padrão; configure `SECURITY_JWT_VALIDITY_SECONDS` se o ambiente precisar de outra validade.
+
+Contas profissionais podem ser criadas por `POST /api/admin/users`, exigindo o scope `user:create` e a escolha de um ou mais papéis cadastrados (`ADMINISTRADOR`, `ATENDENTE`, `MECANICO`, `ESTOQUISTA`). `GET /api/admin/users` exige `user:read`. As permissões efetivas vêm dos papéis; não são concedidos scopes diretamente às contas. Rotas sem uma regra de autorização explícita são negadas.
+
+As decisões do cliente sobre orçamento e o acompanhamento individual da própria OS não aceitam papéis profissionais. Essas rotas permanecem bloqueadas até a definição de uma forma própria de identificar o cliente.
 
 ## Estrutura dos principais diretórios
 
