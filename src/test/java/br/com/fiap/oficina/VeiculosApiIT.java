@@ -56,6 +56,10 @@ class VeiculosApiIT {
         mvc.perform(post(rota).contentType("application/json").content(VEICULO)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PLACA_DUPLICADA"));
         mvc.perform(post(rota).contentType("application/json").content("{\"placa\":\"invalida\",\"marca\":\"X\",\"modelo\":\"Y\",\"ano\":2020}"))
                 .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/veiculos").param("placa", "invalida"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("DADOS_INVALIDOS"));
+        mvc.perform(get("/api/veiculos").param("placa", "XYZ1234"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("VEICULO_NAO_ENCONTRADO"));
         mvc.perform(post("/api/clientes/" + UUID.randomUUID() + "/veiculos").contentType("application/json").content(VEICULO.replace("ABC1234", "XYZ1234")))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("CLIENTE_NAO_ENCONTRADO"));
         mvc.perform(put(rota + "/" + UUID.randomUUID()).contentType("application/json").content(VEICULO))

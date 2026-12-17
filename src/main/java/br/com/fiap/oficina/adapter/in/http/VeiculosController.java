@@ -3,6 +3,7 @@ package br.com.fiap.oficina.adapter.in.http;
 import br.com.fiap.oficina.application.port.in.GestaoVeiculos;
 import br.com.fiap.oficina.application.veiculo.DadosVeiculo;
 import br.com.fiap.oficina.application.veiculo.VeiculoNaoEncontradoException;
+import br.com.fiap.oficina.domain.ValidacaoPlaca;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.CacheControl;
@@ -32,10 +33,10 @@ public class VeiculosController {
                 .cacheControl(CacheControl.noStore()).body(veiculo);
     }
 
-    @Operation(summary = "Consultar veículo por placa", responses = {@ApiResponse(responseCode = "200", description = "Veículo encontrado"), @ApiResponse(responseCode = "404", description = "Veículo não encontrado")})
+    @Operation(summary = "Consultar veículo por placa", responses = {@ApiResponse(responseCode = "200", description = "Veículo encontrado"), @ApiResponse(responseCode = "400", description = "Placa inválida"), @ApiResponse(responseCode = "404", description = "Veículo não encontrado")})
     @GetMapping("/veiculos")
     public ResponseEntity<DadosVeiculo> consultar(@RequestParam String placa) {
-        if (placa.isBlank()) throw new IllegalArgumentException("Placa é obrigatória");
+        if (!ValidacaoPlaca.placaValida(placa)) throw new IllegalArgumentException("Placa inválida");
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(veiculos.consultar(placa).orElseThrow(VeiculoNaoEncontradoException::new));
     }
