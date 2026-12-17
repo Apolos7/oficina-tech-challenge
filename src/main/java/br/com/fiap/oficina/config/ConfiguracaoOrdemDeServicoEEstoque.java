@@ -2,16 +2,20 @@ package br.com.fiap.oficina.config;
 
 import br.com.fiap.oficina.adapter.out.persistence.RepositorioItensEstoquePostgresql;
 import br.com.fiap.oficina.adapter.out.persistence.RepositorioOrdensDeServicoPostgresql;
-import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
-import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.estoque.GerenciamentoEstoque;
+import br.com.fiap.oficina.application.ordemservico.ConsultaOrcamentoDaOSHandler;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
-import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
-import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
+import br.com.fiap.oficina.application.ordemservico.GestaoOrdensDeServicoCoordenacao;
 import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import br.com.fiap.oficina.application.port.in.ConsultaOrcamentoDaOS;
-import br.com.fiap.oficina.application.ordemservico.ConsultaOrcamentoDaOSHandler;
 import br.com.fiap.oficina.application.port.in.GestaoEstoque;
-import br.com.fiap.oficina.application.estoque.GerenciamentoEstoque;
+import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
+import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
+import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
+import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
+import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.port.out.RepositorioServicos;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -48,5 +52,13 @@ class ConfiguracaoOrdemDeServicoEEstoque {
     @Bean
     GestaoEstoque gestaoEstoque(RepositorioItensEstoque estoque) {
         return new GerenciamentoEstoque(estoque);
+    }
+
+    @Bean
+    GestaoOrdensDeServico gestaoOrdensDeServico(RepositorioOrdensDeServico ordens,
+                                                RepositorioClientes clientes,
+                                                RepositorioServicos servicos,
+                                                GestaoItensDaOrdemDeServico itens) {
+        return new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, itens);
     }
 }
