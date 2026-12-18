@@ -116,7 +116,7 @@ class PersistenciaOrdemServicoEstoqueIT {
     }
 
     @Test
-    void consumoEConclusaoRejeitamServicoPendenteOuItemDeEstoquePendente() {
+    void inicioEConsumoRejeitamServicoPendenteOuItemDeEstoquePendente() {
         Dados dados = prepararDados();
         OrdemDeServico ordem = ordemEmDiagnostico(dados, 0);
         UUID servicoId = ordem.servicos().getFirst().id();
@@ -126,11 +126,17 @@ class PersistenciaOrdemServicoEstoqueIT {
         assertThrows(IllegalStateException.class, () -> gestaoOrdens.iniciarExecucao(ordem.id()));
         gestaoOrdens.aprovarOrcamento(ordem.id());
         gestaoOrdens.iniciarExecucao(ordem.id());
-        gestaoOrdens.iniciarExecucaoServico(ordem.id(), servicoId);
+        assertThrows(IllegalStateException.class,
+                () -> gestaoOrdens.iniciarExecucaoServico(ordem.id(), servicoId));
         assertThrows(IllegalStateException.class,
                 () -> gestaoOrdens.concluirServico(ordem.id(), servicoId));
         assertThrows(IllegalStateException.class,
                 () -> gestaoOrdens.registrarConsumoItem(ordem.id(), servicoId, item.id()));
+
+        OrdemDeServico semAlteracoes = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, semAlteracoes.status());
+        assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO, semAlteracoes.servicos().getFirst().situacaoExecucao());
+        assertEquals(ItemDoServico.Status.PENDENTE, semAlteracoes.servicos().getFirst().itens().getFirst().status());
     }
 
     @Test
@@ -471,6 +477,15 @@ class PersistenciaOrdemServicoEstoqueIT {
         assertEquals(0, estoque.quantidadeDisponivel());
         assertEquals(PedidoDeCompra.Status.RECEBIDO, estoque.pedidosDeCompra().getFirst().status());
         assertEquals(ItemDoServico.Status.RESERVADO, atualizada.servicos().getFirst().itens().getFirst().status());
+
+        UUID servicoDaOsId = atualizada.servicos().getFirst().id();
+        gestaoOrdens.iniciarExecucao(ordem.id());
+        gestaoOrdens.iniciarExecucaoServico(ordem.id(), servicoDaOsId);
+
+        OrdemDeServico emExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, emExecucao.status());
+        assertEquals(ServicoDaOS.SituacaoExecucao.EM_EXECUCAO,
+                emExecucao.servicos().getFirst().situacaoExecucao());
     }
 
     @Test
@@ -652,7 +667,7 @@ class PersistenciaOrdemServicoEstoqueIT {
     }
 
     @Test
-    void mecanicoNaoConcluiServicoComItemPendenteEAtendenteEntregaSomenteOsFinalizados() {
+    void mecanicoNaoIniciaServicoComItemPendenteEAtendenteEntregaSomenteOsFinalizados() {
         Dados dados = prepararDados();
         OrdemDeServico ordem = ordemEmDiagnostico(dados, 0);
         UUID servicoId = ordem.servicos().getFirst().id();
@@ -661,7 +676,11 @@ class PersistenciaOrdemServicoEstoqueIT {
         aguardando.gerarOrcamento();
         aguardando.aprovarOrcamento();
         aguardando.iniciarExecucao();
-        aguardando.iniciarExecucaoServico(servicoId);
+        assertThrows(IllegalStateException.class, () -> aguardando.iniciarExecucaoServico(servicoId));
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, aguardando.status());
+        assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO,
+                aguardando.servicos().getFirst().situacaoExecucao());
+        assertEquals(ItemDoServico.Status.PENDENTE, aguardando.servicos().getFirst().itens().getFirst().status());
         executarEmTransacao(() -> repositorioOrdens.salvar(aguardando));
         OrdemDeServico emExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
         assertThrows(IllegalStateException.class, () -> emExecucao.concluirServico(servicoId));
