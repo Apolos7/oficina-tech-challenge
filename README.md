@@ -137,6 +137,10 @@ Para executar também os testes de integração:
 
 O Surefire executa classes `*Test.java` durante a fase `test`. O Failsafe executa classes `*IT.java` durante `integration-test` e verifica os resultados em `verify`.
 
+O workflow **Testes** executa `./mvnw -B verify` em cada push e na abertura, reabertura ou atualização de pull requests, inclusive de forks. Para investigar uma falha, abra a verificação **Testes completos** no PR ou a execução na aba Actions e consulte os logs e o artefato `relatorios-testes`, quando disponível. Após a correção, um novo push dispara outra execução.
+
+Para impedir o merge com testes pendentes ou com falha, um administrador deve manter **Testes completos** como verificação obrigatória no ruleset de proteção da `main`. A aprovação do PR e as demais regras de proteção continuam necessárias; a configuração do workflow por si só não bloqueia o merge.
+
 Os testes usam H2 em memória, incluindo os testes de integração e de migrations. Não é necessário iniciar o PostgreSQL nem carregar `DATABASE_URL`, `DATABASE_USERNAME` ou `DATABASE_PASSWORD` para executá-los. O PostgreSQL continua sendo o banco da aplicação; H2 é usado apenas no escopo de testes. Os testes de migrations verificam execução fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
 ## Documentação da API
