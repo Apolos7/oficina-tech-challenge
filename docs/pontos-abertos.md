@@ -12,10 +12,10 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ## Integração e infraestrutura
 
-### Autorização e notificações
+### Notificações e autorização do cliente
 
-- Definir a autorização dos diferentes perfis e os canais e integrações das notificações ao cliente; o uso de JWT nas APIs administrativas já está previsto.
-- Documentos: [RFC-001](rfc/RFC-001-arquitetura-hexagonal.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [requisitos funcionais](requisitos-funcionais.md).
+- Definir os canais e integrações das notificações ao cliente e como identificar/autorizá-lo para consultar sua OS e decidir o orçamento. A autorização das APIs está definida pela [ADR-006](adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md); o uso de JWT nas APIs administrativas já está previsto.
+- Documentos: [ADR-006](adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md), [RFC-001](rfc/RFC-001-arquitetura-hexagonal.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [requisitos funcionais](requisitos-funcionais.md).
 
 ### Acompanhamento da OS
 
