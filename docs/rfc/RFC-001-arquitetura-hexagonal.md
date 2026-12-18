@@ -228,7 +228,7 @@ A proposta será considerada adequada se:
 - Definição e implementação da auditoria de todas as tabelas, incluindo a associação do ID do usuário autenticado e as migrations necessárias;
 - Detalhamento dos fatos de negócio apresentados e da consulta ao histórico da OS a partir dos dados transacionais, dos registros de auditoria a serem definidos e dos logs da aplicação.
 
-O modelo de autorização por papéis e scopes está definido na [ADR-005](../adr/ADR-005-autorizacao-baseada-em-papeis-e-scopes.md). As decisões ainda pendentes e seus documentos relacionados estão em [Pontos em aberto](../pontos-abertos.md).
+O modelo de autorização por papéis e escopos está definido na [ADR-006](../adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md). As decisões ainda pendentes e seus documentos relacionados estão em [Pontos em aberto](../pontos-abertos.md).
 
 ## Próximos passos
 

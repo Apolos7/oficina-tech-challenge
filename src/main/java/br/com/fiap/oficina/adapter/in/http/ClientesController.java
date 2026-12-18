@@ -34,7 +34,7 @@ public class ClientesController {
             @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(schema = @Schema(implementation = ErroApi.class))),
             @ApiResponse(responseCode = "409", description = "Documento já cadastrado", content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
-    @Secured("cliente:create")
+    @Secured("cliente:cadastrar")
     @PostMapping
     public ResponseEntity<DadosCliente> cadastrar(@RequestBody CadastroCliente requisicao, UriComponentsBuilder uri) {
         DadosCliente cliente = clientes.cadastrar(requisicao.nome(), requisicao.documento(), requisicao.email(), requisicao.telefone());
@@ -47,7 +47,7 @@ public class ClientesController {
             @ApiResponse(responseCode = "400", description = "Documento não informado", content = @Content(schema = @Schema(implementation = ErroApi.class))),
             @ApiResponse(responseCode = "404", description = "Cliente não encontrado", content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
-    @Secured("cliente:read")
+    @Secured("cliente:consultar")
     @GetMapping
     public ResponseEntity<DadosCliente> consultar(@RequestParam("documento") String documento) {
         if (documento.isBlank()) throw new IllegalArgumentException("Documento é obrigatório");
@@ -60,7 +60,7 @@ public class ClientesController {
             @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(schema = @Schema(implementation = ErroApi.class))),
             @ApiResponse(responseCode = "404", description = "Cliente não encontrado", content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
-    @Secured("cliente:update")
+    @Secured("cliente:atualizar")
     @PutMapping("/{id}")
     public ResponseEntity<DadosCliente> atualizar(@PathVariable UUID id, @RequestBody AtualizacaoCliente requisicao) {
         DadosCliente cliente = clientes.atualizar(id, requisicao.nome(), requisicao.email(), requisicao.telefone());

@@ -147,7 +147,7 @@ Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.
 - `GET /api/clientes?documento={cpfOuCnpj}` consulta um cliente e retorna `200` ou `404`.
 - `PUT /api/clientes/{id}` atualiza nome, e-mail e telefone de um cliente sem alterar seu CPF ou CNPJ; retorna `200`, `400` ou `404`.
 
-Erros da API de clientes usam os campos `status`, `detail` e `code`. As APIs administrativas exigem JWT e scope compatível com a operação.
+Erros da API de clientes usam os campos `status`, `detail` e `code`. As APIs administrativas exigem JWT e escopo compatível com a operação.
 
 ## Decisão e justificativa do banco de dados
 
@@ -155,11 +155,11 @@ O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando s
 
 ## Autenticação e credenciais de demonstração
 
-Configure `JWT_SECRET` com uma chave aleatória em Base64 de pelo menos 32 bytes. Para criar a primeira conta administrativa na inicialização, configure também `SECURITY_BOOTSTRAP_USERNAME` e `SECURITY_BOOTSTRAP_PASSWORD` (mínimo de 12 caracteres). Remova essas duas variáveis depois que a conta for provisionada. Nenhuma senha ou chave padrão é incluída no repositório.
+Configure `SEGREDO_JWT` com uma chave aleatória em Base64 de pelo menos 32 bytes. Para criar a primeira conta administrativa na inicialização, configure também `USUARIO_ADMINISTRADOR_INICIAL` e `SENHA_ADMINISTRADOR_INICIAL` (mínimo de 12 caracteres). Remova essas duas variáveis depois que a conta for provisionada. Nenhuma senha ou chave padrão é incluída no repositório.
 
-Contas obtêm um token com `POST /api/auth/login`, enviando `username` e `password`. Envie o token nas chamadas protegidas como `Authorization: Bearer <accessToken>`. O token dura 15 minutos por padrão; configure `SECURITY_JWT_VALIDITY_SECONDS` se o ambiente precisar de outra validade.
+Contas obtêm um token com `POST /api/autenticacao/login`, enviando `nomeUsuario` e `senha`. A resposta contém `tokenAcesso`, `tipoToken`, `validadeEmSegundos`, `papeis` e `escopos`. Envie `tokenAcesso` nas chamadas protegidas como `Authorization: Bearer <tokenAcesso>`. O token dura 15 minutos por padrão; configure `VALIDADE_JWT_SEGUNDOS` se o ambiente precisar de outra validade.
 
-Contas podem ser criadas por `POST /api/admin/contas`, exigindo o scope `conta:create` e a escolha de um ou mais papéis cadastrados (`ADMINISTRADOR`, `ATENDENTE`, `MECANICO`, `ESTOQUISTA`). `GET /api/admin/contas` exige `conta:read`. Cada método de controller declara o scope exigido com `@Secured`; a configuração HTTP exige autenticação para a API. As permissões efetivas vêm dos papéis; não são concedidos scopes diretamente às contas.
+Contas podem ser criadas por `POST /api/administracao/contas`, enviando `nomeUsuario`, `senhaInicial` e `papeis`. A operação exige o escopo `conta:criar` e papéis cadastrados (`ADMINISTRADOR`, `ATENDENTE`, `MECANICO`, `ESTOQUISTA`). `GET /api/administracao/contas` exige `conta:consultar`. Cada método de controller declara o escopo exigido com `@Secured`; a configuração HTTP exige autenticação para a API. As permissões efetivas vêm dos papéis; não são concedidos escopos diretamente às contas.
 
 As decisões do cliente sobre orçamento e o acompanhamento individual da própria OS não aceitam papéis profissionais. Essas rotas permanecem bloqueadas até a definição de uma forma própria de identificar o cliente.
 

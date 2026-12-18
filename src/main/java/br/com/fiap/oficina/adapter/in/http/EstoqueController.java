@@ -28,7 +28,7 @@ public class EstoqueController {
     public EstoqueController(GestaoEstoque estoque) { this.estoque = estoque; }
 
     @Operation(summary = "Cadastrar item de estoque", responses = {@ApiResponse(responseCode = "201", description = "Item cadastrado"), @ApiResponse(responseCode = "400", description = "Dados inválidos")})
-    @Secured("estoque:create")
+    @Secured("estoque:cadastrar")
     @PostMapping
     public ResponseEntity<DadosItemEstoque> cadastrar(@RequestBody CadastroItem requisicao, UriComponentsBuilder uri) {
         if (requisicao.tipo() == null || requisicao.quantidadeInicial() == null) throw new IllegalArgumentException("Tipo e quantidade inicial são obrigatórios");
@@ -36,30 +36,30 @@ public class EstoqueController {
         return ResponseEntity.created(uri.path("/api/estoque/{id}").buildAndExpand(item.id()).toUri()).cacheControl(CacheControl.noStore()).body(item);
     }
     @Operation(summary = "Consultar item de estoque", responses = {@ApiResponse(responseCode = "200", description = "Item encontrado"), @ApiResponse(responseCode = "404", description = "Item não encontrado")})
-    @Secured("estoque:read")
+    @Secured("estoque:consultar")
     @GetMapping("/{id}")
     public ResponseEntity<DadosItemEstoque> consultar(@PathVariable UUID id) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(estoque.consultar(id).orElseThrow(ItemEstoqueNaoEncontradoException::new));
     }
     @Operation(summary = "Listar itens de estoque")
-    @Secured("estoque:read")
+    @Secured("estoque:consultar")
     @GetMapping
     public ResponseEntity<List<DadosItemEstoque>> listar() { return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(estoque.listar()); }
     @Operation(summary = "Atualizar descrição do item", responses = {@ApiResponse(responseCode = "200", description = "Item atualizado"), @ApiResponse(responseCode = "400", description = "Dados inválidos"), @ApiResponse(responseCode = "404", description = "Item não encontrado")})
-    @Secured("estoque:update")
+    @Secured("estoque:atualizar")
     @PutMapping("/{id}")
     public ResponseEntity<DadosItemEstoque> atualizar(@PathVariable UUID id, @RequestBody AtualizacaoItem requisicao) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(estoque.atualizarDescricao(id, requisicao.descricao()));
     }
     @Operation(summary = "Registrar entrada manual", responses = {@ApiResponse(responseCode = "200", description = "Entrada registrada"), @ApiResponse(responseCode = "400", description = "Quantidade inválida"), @ApiResponse(responseCode = "404", description = "Item não encontrado")})
-    @Secured("estoque:entry")
+    @Secured("estoque:registrar-entrada")
     @PostMapping("/{id}/entradas")
     public ResponseEntity<DadosItemEstoque> entrada(@PathVariable UUID id, @RequestBody Entrada requisicao) {
         if (requisicao.quantidade() == null) throw new IllegalArgumentException("Quantidade é obrigatória");
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(estoque.registrarEntrada(id, requisicao.quantidade()));
     }
     @Operation(summary = "Excluir item de estoque", responses = {@ApiResponse(responseCode = "204", description = "Item excluído"), @ApiResponse(responseCode = "404", description = "Item não encontrado"), @ApiResponse(responseCode = "409", description = "Item possui saldo ou vínculos")})
-    @Secured("estoque:delete")
+    @Secured("estoque:excluir")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable UUID id) { estoque.excluir(id); return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build(); }
     public record CadastroItem(String descricao, ItemEstoque.Tipo tipo, Integer quantidadeInicial) { }

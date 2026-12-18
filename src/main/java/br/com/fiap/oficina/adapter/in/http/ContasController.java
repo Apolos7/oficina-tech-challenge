@@ -17,23 +17,23 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/admin/contas")
+@RequestMapping("/api/administracao/contas")
 public class ContasController {
     private final GestaoContas gestao;
 
     public ContasController(GestaoContas gestao) { this.gestao = gestao; }
 
-    @Secured("conta:create")
+    @Secured("conta:criar")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DadosConta criar(@Valid @RequestBody RequisicaoCriacao requisicao) {
-        return gestao.criar(requisicao.username(), requisicao.initialPassword(), requisicao.roles());
+        return gestao.criar(requisicao.nomeUsuario(), requisicao.senhaInicial(), requisicao.papeis());
     }
 
-    @Secured("conta:read")
+    @Secured("conta:consultar")
     @GetMapping
     public List<DadosConta> listar() { return gestao.listar(); }
 
-    public record RequisicaoCriacao(@NotBlank String username, @NotBlank @Size(min = 12) String initialPassword,
-                                   @NotEmpty List<@NotBlank String> roles) { }
+    public record RequisicaoCriacao(@NotBlank String nomeUsuario, @NotBlank @Size(min = 12) String senhaInicial,
+                                   @NotEmpty List<@NotBlank String> papeis) { }
 }

@@ -123,18 +123,18 @@ class ClientesApiIT {
 
     private MvcResult post(String corpo) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.post("/api/clientes")
-                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:create")))
+                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:cadastrar")))
                 .contentType("application/json").content(corpo)).andReturn();
     }
 
     private MvcResult get(String endereco) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.get(endereco)
-                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:read")))).andReturn();
+                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:consultar")))).andReturn();
     }
 
     private MvcResult put(String endereco, String corpo) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.put(endereco)
-                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:update")))
+                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:atualizar")))
                 .contentType("application/json").content(corpo)).andReturn();
     }
 
