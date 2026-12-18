@@ -24,4 +24,8 @@ public final class ConsultaOrdensDeServicoHandler implements ConsultaOrdensDeSer
         return leitura.resumo(id).map(r -> new DadosConsultaOS(r.id(), r.cliente(), r.veiculo(), r.status(),
                 leitura.servicos(id), orcamentos.consultar(id).orElseThrow(), leitura.pendencias(id)));
     }
+    @Override @TransacaoDeLeitura
+    public Optional<List<DadosVinculoItemEstoque>> consultarVinculosDoItemEstoque(UUID itemEstoqueId) {
+        return leitura.vinculosDoItemEstoque(itemEstoqueId);
+    }
 }
