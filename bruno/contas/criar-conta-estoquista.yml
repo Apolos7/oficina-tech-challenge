@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/api/admin/contas"
+  url: "{{baseUrl}}/api/administracao/contas"
   auth:
     type: bearer
     token: "{{adminAccessToken}}"
@@ -16,7 +16,7 @@ http:
     type: json
     data: |-
       {
-        "username": "{{stockerUsername}}",
-        "initialPassword": "{{operatorInitialPassword}}",
-        "roles": ["ESTOQUISTA"]
+        "nomeUsuario": "{{stockerUsername}}",
+        "senhaInicial": "{{operatorInitialPassword}}",
+        "papeis": ["ESTOQUISTA"]
       }
