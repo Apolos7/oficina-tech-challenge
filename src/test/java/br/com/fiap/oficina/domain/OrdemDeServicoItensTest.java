@@ -90,6 +90,32 @@ class OrdemDeServicoItensTest {
     }
 
     @Test
+    void bloqueiaSomenteServicoComItemPendenteEPermiteIniciarAposReserva() {
+        OrdemDeServico ordem = criarOrdem();
+        ServicoDaOS comItemPendente = ordem.adicionarServico(UUID.randomUUID(), "Revisão", BigDecimal.TEN);
+        ServicoDaOS semItemPendente = ordem.adicionarServico(UUID.randomUUID(), "Alinhamento", BigDecimal.TEN);
+        ordem.iniciarDiagnostico();
+        ItemDoServico item = ordem.adicionarItem(comItemPendente.id(), UUID.randomUUID(), 1, BigDecimal.ONE);
+        ordem.gerarOrcamento();
+        ordem.aprovarOrcamento();
+
+        ordem.iniciarExecucao();
+        ordem.iniciarExecucaoServico(semItemPendente.id());
+        assertThrows(IllegalStateException.class, () -> ordem.iniciarExecucaoServico(comItemPendente.id()));
+
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, ordem.status());
+        assertEquals(ServicoDaOS.SituacaoExecucao.EM_EXECUCAO, semItemPendente.situacaoExecucao());
+        assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO, comItemPendente.situacaoExecucao());
+        assertEquals(ItemDoServico.Status.PENDENTE, item.status());
+
+        ordem.registrarItemReservado(comItemPendente.id(), item.id());
+        ordem.iniciarExecucaoServico(comItemPendente.id());
+
+        assertEquals(ServicoDaOS.SituacaoExecucao.EM_EXECUCAO, comItemPendente.situacaoExecucao());
+        assertEquals(ItemDoServico.Status.RESERVADO, item.status());
+    }
+
+    @Test
     void percorreCicloDoItemReservadoEUtilizadoUmaUnicaVezDuranteExecucaoDoServico() {
         OrdemDeServico ordem = criarOrdem();
         ServicoDaOS servico = ordem.adicionarServico(UUID.randomUUID(), "Revisão", BigDecimal.TEN);
@@ -100,8 +126,12 @@ class OrdemDeServicoItensTest {
         assertThrows(IllegalStateException.class, () -> ordem.registrarItemUtilizado(servico.id(), item.id()));
         assertThrows(IllegalStateException.class, () -> ordem.registrarItemReservado(servico.id(), item.id()));
         ordem.aprovarOrcamento();
-        ordem.registrarItemReservado(servico.id(), item.id());
         ordem.iniciarExecucao();
+        assertThrows(IllegalStateException.class, () -> ordem.iniciarExecucaoServico(servico.id()));
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, ordem.status());
+        assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO, servico.situacaoExecucao());
+        assertEquals(ItemDoServico.Status.PENDENTE, item.status());
+        ordem.registrarItemReservado(servico.id(), item.id());
         ordem.iniciarExecucaoServico(servico.id());
         ordem.registrarItemUtilizado(servico.id(), item.id());
         ordem.concluirServico(servico.id());
