@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/api/auth/login"
+  url: "{{baseUrl}}/api/autenticacao/login"
   headers:
     - name: Content-Type
       value: application/json
@@ -13,8 +13,8 @@ http:
     type: json
     data: |-
       {
-        "username": "{{adminUsername}}",
-        "password": "{{adminPassword}}"
+        "nomeUsuario": "{{adminUsername}}",
+        "senha": "{{adminPassword}}"
       }
 
 runtime:
@@ -22,10 +22,10 @@ runtime:
     - type: after-response
       code: |-
         if (res.status === 200) {
-          bru.setVar("adminAccessToken", res.body.accessToken);
+          bru.setVar("adminAccessToken", res.body.tokenAcesso);
         }
 
         test("retorna um token administrativo", function () {
           expect(res.status).to.equal(200);
-          expect(res.body.accessToken).to.be.a("string");
+          expect(res.body.tokenAcesso).to.be.a("string");
         });

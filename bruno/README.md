@@ -4,7 +4,7 @@ Esta coleção usa OpenCollection em YAML para manter requests, ambientes, exemp
 
 ## Preparar o ambiente
 
-1. Siga as instruções do [README principal](../README.md) para iniciar o PostgreSQL e a aplicação, configurar `JWT_SECRET` e provisionar a primeira conta administrativa.
+1. Siga as instruções do [README principal](../README.md) para iniciar o PostgreSQL e a aplicação, configurar `SEGREDO_JWT` e provisionar a primeira conta administrativa.
 2. Copie `.env.example` para `.env` e substitua as credenciais de desenvolvimento. O `.env` fica ignorado pelo Git.
 3. Mantenha `BRUNO_ADMIN_USERNAME` e `BRUNO_ADMIN_PASSWORD` iguais às credenciais usadas no provisionamento da primeira conta. A senha inicial das contas operacionais deve ter pelo menos 12 caracteres.
 4. Abra `bruno/` como uma coleção no Bruno e ative o ambiente `local`.
@@ -14,7 +14,7 @@ Os tokens e IDs retornados pela API são salvos como variáveis de execução de
 ## Fluxo sugerido
 
 1. Execute `Autenticação / Login como administrador`.
-2. Execute os três requests de criação em `Contas` para preparar as contas de atendente, mecânico e estoquista. A conta administrativa só possui scopes de gestão de contas.
+2. Execute os três requests de criação em `Contas` para preparar as contas de atendente, mecânico e estoquista. A conta administrativa só possui escopos de gestão de contas.
 3. Faça login com cada papel em `Autenticação` para salvar os tokens correspondentes.
 4. Com o token de atendente, cadastre um cliente, veículo e serviço. Os IDs são salvos automaticamente.
 5. Receba uma OS usando o serviço de catálogo cadastrado. Execute `Consultas de OS / Consultar ordem de serviço` para capturar o ID do serviço pertencente à OS.
@@ -24,7 +24,7 @@ O CPF/CNPJ e a placa do ambiente são exemplos; altere-os se já estiverem cadas
 
 ## Acesso de cliente e limites atuais
 
-Os requests de aprovação/reprovação do orçamento e de aprovação/recusa de serviços adicionais estão incluídos. Eles usam `customerAccessToken`, que fica vazio porque a aplicação ainda não emite identidade de cliente nem concede o scope `cliente:decidir-orcamento` a algum papel. Essas chamadas permanecem bloqueadas até essa decisão ser implementada.
+Os requests de aprovação/reprovação do orçamento e de aprovação/recusa de serviços adicionais estão incluídos. Eles usam `customerAccessToken`, que fica vazio porque a aplicação ainda não emite identidade de cliente nem concede o escopo `cliente:decidir-orcamento` a algum papel. Essas chamadas permanecem bloqueadas até essa decisão ser implementada.
 
 A geração de pedido de compra exige uma pendência vinculada a serviço aprovado. Como as decisões de orçamento do cliente ainda estão bloqueadas, esse trecho da coleção está disponível para consulta e para uso quando houver um token de cliente autorizado, mas não forma hoje um fluxo completo executável a partir dos papéis operacionais.
 
