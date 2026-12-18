@@ -1,0 +1,8 @@
+info:
+  name: Consultar documento OpenAPI
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v3/api-docs"

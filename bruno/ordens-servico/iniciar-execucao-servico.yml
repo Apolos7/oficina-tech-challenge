@@ -1,0 +1,11 @@
+info:
+  name: "Iniciar execução de serviço"
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/servicos/{{servicoDaOsId}}/execucao"
+  auth:
+    type: bearer
+    token: "{{mechanicAccessToken}}"

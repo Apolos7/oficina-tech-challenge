@@ -1,0 +1,30 @@
+info:
+  name: "Cadastrar item de estoque"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/estoque"
+  auth:
+    type: bearer
+    token: "{{stockerAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "descricao": "Filtro Bruno",
+        "tipo": "PECA",
+        "quantidadeInicial": 0
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("itemEstoqueId", res.body.id);
+        }

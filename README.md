@@ -163,6 +163,10 @@ Contas podem ser criadas por `POST /api/administracao/contas`, enviando `nomeUsu
 
 As decisões do cliente sobre orçamento e o acompanhamento individual da própria OS não aceitam papéis profissionais. Essas rotas permanecem bloqueadas até a definição de uma forma própria de identificar o cliente.
 
+## Coleção Bruno
+
+A coleção versionável da API fica em [`bruno/`](bruno/README.md). Ela cobre os endpoints atuais, organiza os requests por recurso e inclui ambiente local, autenticação por papel e variáveis de execução para tokens e IDs.
+
 ## Estrutura dos principais diretórios
 
 ```text

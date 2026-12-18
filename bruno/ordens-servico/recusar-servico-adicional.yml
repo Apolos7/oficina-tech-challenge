@@ -1,0 +1,11 @@
+info:
+  name: "Recusar serviço adicional como cliente"
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/servicos/{{servicoDaOsId}}/recusa"
+  auth:
+    type: bearer
+    token: "{{customerAccessToken}}"

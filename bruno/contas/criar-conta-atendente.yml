@@ -1,0 +1,22 @@
+info:
+  name: "Criar conta de atendente"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/admin/contas"
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{attendantUsername}}",
+        "initialPassword": "{{operatorInitialPassword}}",
+        "roles": ["ATENDENTE"]
+      }
