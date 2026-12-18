@@ -9,6 +9,10 @@ spring:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
-security:
+seguranca:
   jwt:
-    secret: ${JWT_SECRET}
+    chave: ${SEGREDO_JWT}
+    validade-segundos: ${VALIDADE_JWT_SEGUNDOS:900}
+  conta-inicial:
+    nome-usuario: ${USUARIO_ADMINISTRADOR_INICIAL:}
+    senha: ${SENHA_ADMINISTRADOR_INICIAL:}

@@ -14,8 +14,8 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ### Notificações e autorização do cliente
 
-- Definir os canais e integrações das notificações ao cliente e como identificar/autorizá-lo para consultar sua OS e decidir o orçamento. A autorização das APIs profissionais está definida pela [ADR-005](adr/ADR-005-autorizacao-baseada-em-papeis-e-scopes.md); o uso de JWT nas APIs administrativas já está previsto.
-- Documentos: [ADR-005](adr/ADR-005-autorizacao-baseada-em-papeis-e-scopes.md), [RFC-001](rfc/RFC-001-arquitetura-hexagonal.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [requisitos funcionais](requisitos-funcionais.md).
+- Definir os canais e integrações das notificações ao cliente e como identificar/autorizá-lo para consultar sua OS e decidir o orçamento. A autorização das APIs está definida pela [ADR-006](adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md); o uso de JWT nas APIs administrativas já está previsto.
+- Documentos: [ADR-006](adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md), [RFC-001](rfc/RFC-001-arquitetura-hexagonal.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [requisitos funcionais](requisitos-funcionais.md).
 
 ### Acompanhamento da OS
 

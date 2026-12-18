@@ -27,7 +27,7 @@ public class VeiculosController {
     public VeiculosController(GestaoVeiculos veiculos) { this.veiculos = veiculos; }
 
     @Operation(summary = "Cadastrar veículo para cliente", responses = {@ApiResponse(responseCode = "201", description = "Veículo cadastrado"), @ApiResponse(responseCode = "400", description = "Dados inválidos"), @ApiResponse(responseCode = "404", description = "Cliente não encontrado"), @ApiResponse(responseCode = "409", description = "Placa já cadastrada")})
-    @Secured("veiculo:create")
+    @Secured("veiculo:cadastrar")
     @PostMapping("/clientes/{clienteId}/veiculos")
     public ResponseEntity<DadosVeiculo> cadastrar(@PathVariable UUID clienteId, @RequestBody RequisicaoVeiculo requisicao, UriComponentsBuilder uri) {
         DadosVeiculo veiculo = veiculos.cadastrar(clienteId, requisicao.placa(), requisicao.marca(), requisicao.modelo(), requisicao.ano());
@@ -36,7 +36,7 @@ public class VeiculosController {
     }
 
     @Operation(summary = "Consultar veículo por placa", responses = {@ApiResponse(responseCode = "200", description = "Veículo encontrado"), @ApiResponse(responseCode = "400", description = "Placa inválida"), @ApiResponse(responseCode = "404", description = "Veículo não encontrado")})
-    @Secured("veiculo:read")
+    @Secured("veiculo:consultar")
     @GetMapping("/veiculos")
     public ResponseEntity<DadosVeiculo> consultar(@RequestParam String placa) {
         if (!ValidacaoPlaca.placaValida(placa)) throw new IllegalArgumentException("Placa inválida");
@@ -45,7 +45,7 @@ public class VeiculosController {
     }
 
     @Operation(summary = "Atualizar veículo do cliente", responses = {@ApiResponse(responseCode = "200", description = "Veículo atualizado"), @ApiResponse(responseCode = "400", description = "Dados inválidos"), @ApiResponse(responseCode = "404", description = "Cliente ou veículo não encontrado"), @ApiResponse(responseCode = "409", description = "Placa já cadastrada")})
-    @Secured("veiculo:update")
+    @Secured("veiculo:atualizar")
     @PutMapping("/clientes/{clienteId}/veiculos/{veiculoId}")
     public ResponseEntity<DadosVeiculo> atualizar(@PathVariable UUID clienteId, @PathVariable UUID veiculoId, @RequestBody RequisicaoVeiculo requisicao) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(veiculos.atualizar(clienteId, veiculoId,

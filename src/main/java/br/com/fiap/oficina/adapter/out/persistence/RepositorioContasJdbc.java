@@ -13,34 +13,34 @@ public final class RepositorioContasJdbc implements RepositorioContas {
     public RepositorioContasJdbc(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     @Override public boolean existeUsuario(String nomeUsuario) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM security_account WHERE lower(username) = lower(?))",
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM conta WHERE lower(nome_usuario) = lower(?))",
                 Boolean.class, nomeUsuario));
     }
 
     @Override public boolean existeAdministrador() {
-        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM security_account_role "
-                + "WHERE role_code = 'ADMINISTRADOR')", Boolean.class));
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM conta_papel "
+                + "WHERE codigo_papel = 'ADMINISTRADOR')", Boolean.class));
     }
 
     @Override public boolean papeisExistem(Set<String> papeis) {
-        Integer quantidade = jdbc.queryForObject("SELECT count(*) FROM access_role WHERE code IN (" +
+        Integer quantidade = jdbc.queryForObject("SELECT count(*) FROM papel_acesso WHERE codigo IN (" +
                 String.join(",", papeis.stream().map(papel -> "?").toList()) + ")", Integer.class, papeis.toArray());
         return quantidade != null && quantidade == papeis.size();
     }
 
     @Override public void salvar(UUID id, String nomeUsuario, String hashSenha, Set<String> papeis) {
-        jdbc.update("INSERT INTO security_account (id, username, password_hash, active) VALUES (?, ?, ?, TRUE)",
+        jdbc.update("INSERT INTO conta (id, nome_usuario, hash_senha, ativa) VALUES (?, ?, ?, TRUE)",
                 id, nomeUsuario, hashSenha);
-        papeis.forEach(papel -> jdbc.update("INSERT INTO security_account_role (account_id, role_code) VALUES (?, ?)",
+        papeis.forEach(papel -> jdbc.update("INSERT INTO conta_papel (conta_id, codigo_papel) VALUES (?, ?)",
                 id, papel));
     }
 
     @Override public List<DadosConta> listar() {
-        return jdbc.query("SELECT u.id, u.username, u.active, r.role_code FROM security_account u "
-                        + "LEFT JOIN security_account_role r ON r.account_id = u.id ORDER BY u.username, r.role_code",
-                (rs, row) -> new DadosConta(rs.getObject("id", UUID.class), rs.getString("username"),
-                        rs.getBoolean("active"), rs.getString("role_code") == null ? List.of()
-                                : List.of(rs.getString("role_code"))))
+        return jdbc.query("SELECT c.id, c.nome_usuario, c.ativa, cp.codigo_papel FROM conta c "
+                        + "LEFT JOIN conta_papel cp ON cp.conta_id = c.id ORDER BY c.nome_usuario, cp.codigo_papel",
+                (rs, row) -> new DadosConta(rs.getObject("id", UUID.class), rs.getString("nome_usuario"),
+                        rs.getBoolean("ativa"), rs.getString("codigo_papel") == null ? List.of()
+                                : List.of(rs.getString("codigo_papel"))))
                 .stream().collect(java.util.stream.Collectors.groupingBy(DadosConta::id,
                         java.util.LinkedHashMap::new, java.util.stream.Collectors.toList()))
                 .values().stream().map(linhas -> new DadosConta(linhas.getFirst().id(),

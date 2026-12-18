@@ -1,7 +1,7 @@
 package br.com.fiap.oficina.config;
 
-import br.com.fiap.oficina.adapter.in.security.TokenIssuer;
-import br.com.fiap.oficina.adapter.out.security.JdbcContaService;
+import br.com.fiap.oficina.adapter.in.security.EmissorDeToken;
+import br.com.fiap.oficina.adapter.out.security.ServicoDeContasJdbc;
 import br.com.fiap.oficina.adapter.out.security.CodificadorDeSenhaBCrypt;
 import br.com.fiap.oficina.adapter.out.persistence.RepositorioContasJdbc;
 import br.com.fiap.oficina.application.port.in.GestaoContas;
@@ -47,87 +47,87 @@ class ConfiguracaoSeguranca {
     }
 
     @Bean
-    CodificadorDeSenha codificadorDeSenha(PasswordEncoder encoder) {
-        return new CodificadorDeSenhaBCrypt(encoder);
+    CodificadorDeSenha codificadorDeSenha(PasswordEncoder codificador) {
+        return new CodificadorDeSenhaBCrypt(codificador);
     }
 
     @Bean
-    GestaoContas gestaoContas(RepositorioContas contas, CodificadorDeSenha codificador) {
-        return new GestaoContasCoordenacao(contas, codificador);
+    GestaoContas gestaoContas(RepositorioContas repositorio, CodificadorDeSenha codificador) {
+        return new GestaoContasCoordenacao(repositorio, codificador);
     }
 
     @Bean
     ApplicationRunner provisionarAdministradorInicial(RepositorioContas contas,
                                                        GestaoContas gestao,
-                                                       @Value("${security.bootstrap.username:}") String username,
-                                                       @Value("${security.bootstrap.password:}") String password) {
-        return args -> {
-            if (username.isBlank() && password.isBlank()) return;
-            if (username.isBlank() || password.isBlank()) {
+                                                       @Value("${seguranca.conta-inicial.nome-usuario:}") String nomeUsuario,
+                                                       @Value("${seguranca.conta-inicial.senha:}") String senha) {
+        return argumentos -> {
+            if (nomeUsuario.isBlank() && senha.isBlank()) return;
+            if (nomeUsuario.isBlank() || senha.isBlank()) {
                 throw new IllegalStateException("Configure o usuário e a senha do administrador inicial juntos");
             }
-            if (!contas.existeAdministrador()) gestao.criar(username, password, List.of("ADMINISTRADOR"));
+            if (!contas.existeAdministrador()) gestao.criar(nomeUsuario, senha, List.of("ADMINISTRADOR"));
         };
     }
 
     @Bean
-    UserDetailsService contas(JdbcTemplate jdbc) {
-        return new JdbcContaService(jdbc);
+    UserDetailsService servicoDeAutenticacaoDeContas(JdbcTemplate jdbc) {
+        return new ServicoDeContasJdbc(jdbc);
     }
 
     @Bean
-    PasswordEncoder passwordEncoder() {
+    PasswordEncoder codificadorDeSenhaDeAcesso() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
-        return configuration.getAuthenticationManager();
+    AuthenticationManager gerenciadorDeAutenticacao(AuthenticationConfiguration configuracao) throws Exception {
+        return configuracao.getAuthenticationManager();
     }
 
     @Bean
-    TokenIssuer tokenIssuer(@Value("${security.jwt.secret}") String secret,
-                            @Value("${security.jwt.validity-seconds:900}") long validitySeconds) {
-        return new TokenIssuer(secret, validitySeconds);
+    EmissorDeToken emissorDeToken(@Value("${seguranca.jwt.chave}") String segredo,
+                                  @Value("${seguranca.jwt.validade-segundos:900}") long validadeEmSegundos) {
+        return new EmissorDeToken(segredo, validadeEmSegundos);
     }
 
     @Bean
-    JwtDecoder jwtDecoder(@Value("${security.jwt.secret}") String encodedSecret) {
-        SecretKey key = new SecretKeySpec(Base64.getDecoder().decode(encodedSecret), "HmacSHA256");
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
-        OAuth2TokenValidator<Jwt> validator =
+    JwtDecoder decodificadorJwt(@Value("${seguranca.jwt.chave}") String segredoCodificado) {
+        SecretKey chave = new SecretKeySpec(Base64.getDecoder().decode(segredoCodificado), "HmacSHA256");
+        NimbusJwtDecoder decodificador = NimbusJwtDecoder.withSecretKey(chave).macAlgorithm(MacAlgorithm.HS256).build();
+        OAuth2TokenValidator<Jwt> validador =
                 new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer("oficina"));
-        decoder.setJwtValidator(validator);
-        return decoder;
+        decodificador.setJwtValidator(validador);
+        return decodificador;
     }
 
     @Bean
-    JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
-        authorities.setAuthorityPrefix("");
-        authorities.setAuthoritiesClaimName("scope");
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authorities);
-        return converter;
+    JwtAuthenticationConverter conversorDeAutenticacaoJwt() {
+        JwtGrantedAuthoritiesConverter conversorDeAutoridades = new JwtGrantedAuthoritiesConverter();
+        conversorDeAutoridades.setAuthorityPrefix("");
+        conversorDeAutoridades.setAuthoritiesClaimName("scope");
+        JwtAuthenticationConverter conversorDeAutenticacao = new JwtAuthenticationConverter();
+        conversorDeAutenticacao.setJwtGrantedAuthoritiesConverter(conversorDeAutoridades);
+        return conversorDeAutenticacao;
     }
 
     @Bean
     @Order(1)
-    SecurityFilterChain apiSecurityFilterChain(HttpSecurity http,
-                                               JwtAuthenticationConverter jwtAuthenticationConverter)
+    SecurityFilterChain cadeiaDeSegurancaDaApi(HttpSecurity http,
+                                               JwtAuthenticationConverter conversorDeAutenticacaoJwt)
             throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/actuator/health/**", "/api/auth/login").permitAll()
+                .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(autorizacao -> autorizacao
+                        .requestMatchers("/actuator/health/**", "/api/autenticacao/login").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
-                .oauth2ResourceServer(resource -> resource.jwt(jwt ->
-                        jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
+                .oauth2ResourceServer(recurso -> recurso.jwt(jwt ->
+                        jwt.jwtAuthenticationConverter(conversorDeAutenticacaoJwt)))
                 .build();
     }
 }
