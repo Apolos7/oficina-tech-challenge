@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class ItemEstoque {
@@ -53,6 +54,7 @@ public final class ItemEstoque {
     public int quantidadeDisponivel() { return quantidadeDisponivel; }
     public List<PendenciaDeEstoque> pendencias() { return List.copyOf(pendencias.values()); }
     public List<PedidoDeCompra> pedidosDeCompra() { return List.copyOf(pedidosDeCompra.values()); }
+    public Optional<PedidoDeCompra> consultarPedido(UUID pedidoId) { return Optional.ofNullable(pedidosDeCompra.get(pedidoId)); }
 
     public boolean podeSerExcluido() {
         return quantidadeDisponivel == 0 && pendencias.isEmpty() && pedidosDeCompra.isEmpty();

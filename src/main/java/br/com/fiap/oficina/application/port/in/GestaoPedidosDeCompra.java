@@ -9,5 +9,6 @@ import java.util.UUID;
 public interface GestaoPedidosDeCompra {
     List<DadosPendenciaEstoque> consultarPendencias(UUID itemEstoqueId);
     DadosPedidoDeCompra gerar(UUID itemDoServicoId);
-    void registrarRecebimento(UUID pedidoDeCompraId);
+    DadosPedidoDeCompra consultarPedido(UUID pedidoDeCompraId);
+    DadosPedidoDeCompra registrarRecebimento(UUID pedidoDeCompraId);
 }

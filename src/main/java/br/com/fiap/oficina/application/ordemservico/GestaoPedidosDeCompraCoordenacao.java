@@ -36,7 +36,7 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
     public DadosPedidoDeCompra gerar(UUID itemDoServicoId) {
         ReferenciaItemDoServico referencia = ordens.buscarReferenciaDoItem(Objects.requireNonNull(
                         itemDoServicoId, "Item do Serviço é obrigatório"))
-                .orElseThrow(() -> new IllegalArgumentException("Item do Serviço não encontrado"));
+                .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Item do Serviço não encontrado"));
         OrdemDeServico ordem = ordem(referencia.ordemDeServicoId());
         if (!ordem.itemPendenteDeServicoAprovado(itemDoServicoId)) {
             throw new IllegalStateException("Compra exige Item do Serviço pendente e Serviço da OS aprovado");
@@ -48,11 +48,17 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
     }
 
     @Override
+    @TransacaoDeLeitura
+    public DadosPedidoDeCompra consultarPedido(UUID pedidoDeCompraId) {
+        ReferenciaPedidoDeCompra referencia = referenciaPedido(pedidoDeCompraId);
+        return dados(estoque(referencia.itemEstoqueId()).consultarPedido(pedidoDeCompraId)
+                .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Pedido de Compra não encontrado")));
+    }
+
+    @Override
     @TransacaoDeEscrita
-    public void registrarRecebimento(UUID pedidoDeCompraId) {
-        ReferenciaPedidoDeCompra referencia = itensEstoque.buscarReferenciaDoPedido(Objects.requireNonNull(
-                        pedidoDeCompraId, "Pedido de Compra é obrigatório"))
-                .orElseThrow(() -> new IllegalArgumentException("Pedido de Compra não encontrado"));
+    public DadosPedidoDeCompra registrarRecebimento(UUID pedidoDeCompraId) {
+        ReferenciaPedidoDeCompra referencia = referenciaPedido(pedidoDeCompraId);
         ReferenciaItemDoServico item = ordens.buscarReferenciaDoItem(referencia.itemDoServicoId())
                 .orElseThrow(() -> new IllegalStateException("Item do Serviço do pedido não foi encontrado"));
         OrdemDeServico ordem = ordem(item.ordemDeServicoId());
@@ -64,6 +70,12 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
         ordem.registrarReservaDePedidoDeCompra(pedido.itemDoServicoId());
         ordens.salvar(ordem);
         itensEstoque.salvar(estoque);
+        return dados(pedido);
+    }
+
+    private ReferenciaPedidoDeCompra referenciaPedido(UUID id) {
+        return itensEstoque.buscarReferenciaDoPedido(Objects.requireNonNull(id, "Pedido de Compra é obrigatório"))
+                .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Pedido de Compra não encontrado"));
     }
 
     private DadosPedidoDeCompra dados(PedidoDeCompra pedido) {
@@ -71,11 +83,11 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
     }
 
     private OrdemDeServico ordem(UUID id) {
-        return ordens.buscarPorId(id).orElseThrow(() -> new IllegalArgumentException("Ordem de Serviço não encontrada"));
+        return ordens.buscarPorId(id).orElseThrow(() -> new RecursoCompraNaoEncontradoException("Ordem de Serviço não encontrada"));
     }
 
     private ItemEstoque estoque(UUID id) {
         return itensEstoque.buscarPorId(Objects.requireNonNull(id, "Item de Estoque é obrigatório"))
-                .orElseThrow(() -> new IllegalArgumentException("Item de Estoque não encontrado"));
+                .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Item de Estoque não encontrado"));
     }
 }
