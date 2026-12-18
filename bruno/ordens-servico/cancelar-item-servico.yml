@@ -1,0 +1,11 @@
+info:
+  name: "Cancelar item do serviço"
+  type: http
+  seq: 18
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/servicos/{{servicoDaOsId}}/itens/{{itemDoServicoId}}"
+  auth:
+    type: bearer
+    token: "{{mechanicAccessToken}}"

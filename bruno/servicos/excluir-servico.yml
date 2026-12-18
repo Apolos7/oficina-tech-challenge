@@ -1,0 +1,11 @@
+info:
+  name: "Excluir serviço"
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/servicos/{{servicoId}}"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"

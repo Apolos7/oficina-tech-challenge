@@ -1,0 +1,28 @@
+info:
+  name: "Gerar pedido integral de compra"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/pedidos-compra"
+  auth:
+    type: bearer
+    token: "{{stockerAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "itemDoServicoId": "{{itemDoServicoId}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("pedidoCompraId", res.body.id);
+        }
