@@ -14,17 +14,17 @@ CREATE TABLE role_scope (
     PRIMARY KEY (role_code, scope_code)
 );
 
-CREATE TABLE professional_user (
+CREATE TABLE security_account (
     id UUID PRIMARY KEY,
     username VARCHAR(120) NOT NULL UNIQUE,
     password_hash VARCHAR(100) NOT NULL,
     active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
-CREATE TABLE professional_user_role (
-    user_id UUID NOT NULL REFERENCES professional_user(id),
+CREATE TABLE security_account_role (
+    account_id UUID NOT NULL REFERENCES security_account(id),
     role_code VARCHAR(40) NOT NULL REFERENCES access_role(code),
-    PRIMARY KEY (user_id, role_code)
+    PRIMARY KEY (account_id, role_code)
 );
 
 INSERT INTO access_role (code, name) VALUES
@@ -34,10 +34,12 @@ INSERT INTO access_role (code, name) VALUES
     ('ESTOQUISTA', 'Estoquista');
 
 INSERT INTO access_scope (code, description) VALUES
-    ('user:create', 'Criar contas profissionais'),
-    ('user:read', 'Consultar contas profissionais'),
+    ('conta:create', 'Criar contas'),
+    ('conta:read', 'Consultar contas'),
     ('cliente:create', 'Cadastrar clientes'),
     ('cliente:read', 'Consultar clientes'),
+    ('cliente:update', 'Atualizar clientes'),
+    ('cliente:decidir-orcamento', 'Decidir orçamento e serviços adicionais como cliente'),
     ('veiculo:create', 'Cadastrar veículos'),
     ('veiculo:read', 'Consultar veículos'),
     ('veiculo:update', 'Atualizar veículos'),
@@ -62,11 +64,12 @@ INSERT INTO access_scope (code, description) VALUES
     ('servico:delete', 'Excluir serviços');
 
 INSERT INTO role_scope (role_code, scope_code)
-SELECT 'ADMINISTRADOR', code FROM access_scope WHERE code LIKE 'user:%';
+SELECT 'ADMINISTRADOR', code FROM access_scope WHERE code LIKE 'conta:%';
 
 INSERT INTO role_scope (role_code, scope_code) VALUES
     ('ATENDENTE', 'cliente:create'),
     ('ATENDENTE', 'cliente:read'),
+    ('ATENDENTE', 'cliente:update'),
     ('ATENDENTE', 'veiculo:create'),
     ('ATENDENTE', 'veiculo:read'),
     ('ATENDENTE', 'veiculo:update'),

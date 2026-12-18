@@ -7,14 +7,14 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-public final class ContaProfissionalAutenticada implements UserDetails {
+public final class ContaAutenticada implements UserDetails {
     private final String username;
     private final String passwordHash;
     private final boolean active;
     private final List<String> roles;
     private final List<String> scopes;
 
-    private ContaProfissionalAutenticada(String username, String passwordHash, boolean active,
+    private ContaAutenticada(String username, String passwordHash, boolean active,
                                          List<String> roles, List<String> scopes) {
         this.username = username;
         this.passwordHash = passwordHash;
@@ -23,9 +23,9 @@ public final class ContaProfissionalAutenticada implements UserDetails {
         this.scopes = List.copyOf(scopes);
     }
 
-    public static ContaProfissionalAutenticada criar(String username, String passwordHash, boolean active,
+    public static ContaAutenticada criar(String username, String passwordHash, boolean active,
                                                      List<String> roles, List<String> scopes) {
-        return new ContaProfissionalAutenticada(username, passwordHash, active, roles, scopes);
+        return new ContaAutenticada(username, passwordHash, active, roles, scopes);
     }
 
     @Override public Collection<? extends GrantedAuthority> getAuthorities() {

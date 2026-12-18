@@ -134,6 +134,7 @@ class ClientesApiIT {
 
     private MvcResult put(String endereco, String corpo) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.put(endereco)
+                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:update")))
                 .contentType("application/json").content(corpo)).andReturn();
     }
 
