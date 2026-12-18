@@ -2,6 +2,8 @@ package br.com.fiap.oficina.adapter.in.http;
 
 import br.com.fiap.oficina.application.estoque.DadosItemEstoque;
 import br.com.fiap.oficina.application.estoque.ItemEstoqueNaoEncontradoException;
+import br.com.fiap.oficina.application.ordemservico.DadosVinculoItemEstoque;
+import br.com.fiap.oficina.application.port.in.ConsultaOrdensDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoEstoque;
 import br.com.fiap.oficina.domain.ItemEstoque;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,7 +27,11 @@ import java.util.UUID;
 @RequestMapping("/api/estoque")
 public class EstoqueController {
     private final GestaoEstoque estoque;
-    public EstoqueController(GestaoEstoque estoque) { this.estoque = estoque; }
+    private final ConsultaOrdensDeServico consultaOrdens;
+    public EstoqueController(GestaoEstoque estoque, ConsultaOrdensDeServico consultaOrdens) {
+        this.estoque = estoque;
+        this.consultaOrdens = consultaOrdens;
+    }
 
     @Operation(summary = "Cadastrar item de estoque", responses = {@ApiResponse(responseCode = "201", description = "Item cadastrado"), @ApiResponse(responseCode = "400", description = "Dados inválidos")})
     @Secured("estoque:cadastrar")
@@ -40,6 +46,18 @@ public class EstoqueController {
     @GetMapping("/{id}")
     public ResponseEntity<DadosItemEstoque> consultar(@PathVariable UUID id) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(estoque.consultar(id).orElseThrow(ItemEstoqueNaoEncontradoException::new));
+    }
+    @Operation(summary = "Consultar ordens e itens de serviço associados ao item de estoque",
+            description = "Retorna um vínculo por item de serviço, inclusive os cancelados. Uma lista vazia indica que o item existe, mas ainda não possui vínculos.",
+            responses = {@ApiResponse(responseCode = "200", description = "Vínculos encontrados ou lista vazia"),
+                    @ApiResponse(responseCode = "403", description = "Conta sem escopo estoque:consultar"),
+                    @ApiResponse(responseCode = "404", description = "Item de estoque não encontrado")})
+    @Secured("estoque:consultar")
+    @GetMapping("/{id}/vinculos")
+    public ResponseEntity<List<DadosVinculoItemEstoque>> consultarVinculos(@PathVariable UUID id) {
+        List<DadosVinculoItemEstoque> vinculos = consultaOrdens.consultarVinculosDoItemEstoque(id)
+                .orElseThrow(ItemEstoqueNaoEncontradoException::new);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(vinculos);
     }
     @Operation(summary = "Listar itens de estoque")
     @Secured("estoque:consultar")
