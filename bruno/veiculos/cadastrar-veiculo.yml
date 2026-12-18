@@ -1,0 +1,31 @@
+info:
+  name: "Cadastrar veículo do cliente"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/clientes/{{clienteId}}/veiculos"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "placa": "{{placaVeiculo}}",
+        "marca": "Fiat",
+        "modelo": "Uno",
+        "ano": 2020
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("veiculoId", res.body.id);
+        }

@@ -1,0 +1,22 @@
+info:
+  name: "Consultar ordem de serviço"
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && Array.isArray(res.body.servicos) && res.body.servicos.length > 0) {
+          bru.setVar("servicoDaOsId", res.body.servicos[0].id);
+          if (Array.isArray(res.body.servicos[0].itens) && res.body.servicos[0].itens.length > 0) {
+            bru.setVar("itemDoServicoId", res.body.servicos[0].itens[0].id);
+          }
+        }

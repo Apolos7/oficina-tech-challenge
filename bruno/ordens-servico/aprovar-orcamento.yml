@@ -1,0 +1,11 @@
+info:
+  name: "Aprovar orçamento inicial como cliente"
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/orcamento/aprovacao"
+  auth:
+    type: bearer
+    token: "{{customerAccessToken}}"

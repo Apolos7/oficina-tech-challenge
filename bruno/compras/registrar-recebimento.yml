@@ -1,0 +1,11 @@
+info:
+  name: "Registrar recebimento integral"
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/pedidos-compra/{{pedidoCompraId}}/recebimento"
+  auth:
+    type: bearer
+    token: "{{stockerAccessToken}}"

@@ -1,0 +1,11 @@
+info:
+  name: "Aprovar serviço adicional como cliente"
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/servicos/{{servicoDaOsId}}/aprovacao"
+  auth:
+    type: bearer
+    token: "{{customerAccessToken}}"

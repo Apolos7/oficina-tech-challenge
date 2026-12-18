@@ -1,0 +1,11 @@
+info:
+  name: "Consultar orçamento atual"
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/orcamento"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"

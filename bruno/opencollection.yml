@@ -1,0 +1,14 @@
+opencollection: 1.0.0
+
+info:
+  name: Oficina Tech Challenge API
+  version: 1.0.0
+
+bundled: false
+
+extensions:
+  bruno:
+    defaultEnvironment: local
+    ignore:
+      - .env
+      - .git

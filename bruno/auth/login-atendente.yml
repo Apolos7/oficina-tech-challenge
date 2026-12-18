@@ -1,0 +1,31 @@
+info:
+  name: "Login como atendente"
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/login"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{attendantUsername}}",
+        "password": "{{operatorInitialPassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setVar("attendantAccessToken", res.body.accessToken);
+        }
+
+        test("retorna um token de atendente", function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.accessToken).to.be.a("string");
+        });
