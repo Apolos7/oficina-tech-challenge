@@ -68,10 +68,44 @@ class ClientesApiIT {
     }
 
     @Test
+    void atualizaClientePreservandoDocumento() throws Exception {
+        post(CLIENTE);
+        UUID id = jdbc.queryForObject("SELECT id FROM cliente WHERE documento = ?", UUID.class, "52998224725");
+        var atualizado = put("/api/clientes/" + id,
+                "{\"nome\":\"Ana Silva\",\"email\":\"silva@example.com\",\"telefone\":null}");
+
+        assertEquals(200, atualizado.getResponse().getStatus());
+        assertEquals("no-store", atualizado.getResponse().getHeader("Cache-Control"));
+        String corpo = atualizado.getResponse().getContentAsString();
+        assertTrue(corpo.contains("\"nome\":\"Ana Silva\""));
+        assertTrue(corpo.contains("\"documento\":\"52998224725\""));
+        assertTrue(corpo.contains("\"email\":\"silva@example.com\""));
+        assertTrue(corpo.contains("\"telefone\":null"));
+        assertEquals(corpo, get("/api/clientes?documento=52998224725").getResponse().getContentAsString());
+    }
+
+    @Test
+    void rejeitaAtualizacaoInvalidaSemAlterarCliente() throws Exception {
+        post(CLIENTE);
+        UUID id = jdbc.queryForObject("SELECT id FROM cliente WHERE documento = ?", UUID.class, "52998224725");
+        String original = get("/api/clientes?documento=52998224725").getResponse().getContentAsString();
+
+        verificaErro(put("/api/clientes/" + id,
+                "{\"nome\":\"Outro nome\",\"email\":\"invalido\",\"telefone\":\"71999999999\"}"), 400, "DADOS_INVALIDOS");
+        verificaErro(put("/api/clientes/" + id, "{"), 400, "REQUISICAO_INVALIDA");
+        verificaErro(put("/api/clientes/invalido", "{}"), 400, "REQUISICAO_INVALIDA");
+        verificaErro(put("/api/clientes/" + UUID.randomUUID(),
+                "{\"nome\":\"Ana\",\"email\":\"ana@example.com\"}"), 404, "CLIENTE_NAO_ENCONTRADO");
+        assertEquals(original, get("/api/clientes?documento=52998224725").getResponse().getContentAsString());
+    }
+
+    @Test
     void publicaContratoOpenApi() throws Exception {
         var resposta = get(url("/v3/api-docs"));
         assertEquals(200, resposta.getResponse().getStatus());
         assertTrue(resposta.getResponse().getContentAsString().contains("/api/clientes"));
+        assertTrue(resposta.getResponse().getContentAsString().contains("/api/clientes/{id}"));
+        assertTrue(resposta.getResponse().getContentAsString().contains("Atualizar cliente"));
         assertTrue(resposta.getResponse().getContentAsString().contains("DOCUMENTO_DUPLICADO") || resposta.getResponse().getContentAsString().contains("ErroApi"));
         assertEquals(200, get(url("/swagger-ui/index.html")).getResponse().getStatus());
     }
@@ -91,6 +125,11 @@ class ClientesApiIT {
 
     private MvcResult get(String endereco) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.get(endereco)).andReturn();
+    }
+
+    private MvcResult put(String endereco, String corpo) throws Exception {
+        return mvc.perform(MockMvcRequestBuilders.put(endereco)
+                .contentType("application/json").content(corpo)).andReturn();
     }
 
     private String url(String caminho) {
