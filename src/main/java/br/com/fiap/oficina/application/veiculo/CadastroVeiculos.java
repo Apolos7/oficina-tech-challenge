@@ -45,6 +45,9 @@ public final class CadastroVeiculos implements GestaoVeiculos {
     @TransacaoDeEscrita
     public DadosVeiculo atualizar(UUID clienteId, UUID veiculoId, String placa, String marca, String modelo, int ano) {
         Cliente cliente = clientes.buscarPorId(clienteId).orElseThrow(ClienteNaoEncontradoException::new);
+        if (!cliente.possuiVeiculo(veiculoId)) {
+            throw new VeiculoNaoEncontradoException();
+        }
         if (cliente.possuiPlacaEmOutroVeiculo(placa, veiculoId)) {
             throw new PlacaJaCadastradaException();
         }
