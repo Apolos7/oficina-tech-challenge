@@ -145,6 +145,7 @@ Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.
 
 - `POST /api/clientes` cadastra um cliente e retorna `201` e os dados cadastrados.
 - `GET /api/clientes?documento={cpfOuCnpj}` consulta um cliente e retorna `200` ou `404`.
+- `PUT /api/clientes/{id}` atualiza nome, e-mail e telefone de um cliente sem alterar seu CPF ou CNPJ; retorna `200`, `400` ou `404`.
 
 Erros da API de clientes usam os campos `status`, `detail` e `code`. As operações estão disponíveis sem autenticação nesta etapa.
 
