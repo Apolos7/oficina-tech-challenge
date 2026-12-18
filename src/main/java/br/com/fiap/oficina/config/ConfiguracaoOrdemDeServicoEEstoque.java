@@ -1,18 +1,22 @@
 package br.com.fiap.oficina.config;
 
 import br.com.fiap.oficina.adapter.out.persistence.RepositorioItensEstoquePostgresql;
+import br.com.fiap.oficina.adapter.out.persistence.LeituraOrdensDeServicoJdbc;
 import br.com.fiap.oficina.adapter.out.persistence.RepositorioOrdensDeServicoPostgresql;
 import br.com.fiap.oficina.application.estoque.GerenciamentoEstoque;
 import br.com.fiap.oficina.application.ordemservico.ConsultaOrcamentoDaOSHandler;
+import br.com.fiap.oficina.application.ordemservico.ConsultaOrdensDeServicoHandler;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.application.ordemservico.GestaoOrdensDeServicoCoordenacao;
 import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import br.com.fiap.oficina.application.port.in.ConsultaOrcamentoDaOS;
+import br.com.fiap.oficina.application.port.in.ConsultaOrdensDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoEstoque;
 import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
+import br.com.fiap.oficina.application.port.out.LeituraOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
@@ -22,6 +26,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @Configuration
 class ConfiguracaoOrdemDeServicoEEstoque {
+    @Bean
+    LeituraOrdensDeServico leituraOrdensDeServico(JdbcTemplate jdbc) { return new LeituraOrdensDeServicoJdbc(jdbc); }
+
+    @Bean
+    ConsultaOrdensDeServico consultaOrdensDeServico(LeituraOrdensDeServico leitura, ConsultaOrcamentoDaOS orcamentos) {
+        return new ConsultaOrdensDeServicoHandler(leitura, orcamentos);
+    }
+
     @Bean
     RepositorioOrdensDeServico repositorioOrdensDeServico(JdbcTemplate jdbc) {
         return new RepositorioOrdensDeServicoPostgresql(jdbc);
