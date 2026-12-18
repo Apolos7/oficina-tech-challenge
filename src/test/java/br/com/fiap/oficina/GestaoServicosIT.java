@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -19,11 +21,22 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class GestaoServicosIT {
+    private static final String SCHEMA = "it_" + UUID.randomUUID().toString().replace("-", "");
+
     @Autowired
     private GestaoServicos gestao;
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @DynamicPropertySource
+    static void configuraEsquema(DynamicPropertyRegistry properties) {
+        properties.add("spring.datasource.url", () -> "jdbc:h2:mem:oficina_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;"
+                + "DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS " + SCHEMA);
+        properties.add("spring.flyway.schemas", () -> SCHEMA);
+        properties.add("spring.flyway.default-schema", () -> SCHEMA);
+        properties.add("spring.datasource.hikari.schema", () -> SCHEMA);
+    }
 
     @BeforeEach
     void limpaServicos() {
