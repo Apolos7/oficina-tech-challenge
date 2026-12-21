@@ -32,9 +32,9 @@ A escolha de linguagem e framework está registrada na [ADR-001](docs/adr/ADR-00
 
 ## Pré-requisitos
 
-- JDK 27 configurado no `JAVA_HOME`. Opcionalmente, use o [SDKMAN!](https://sdkman.io/) para instalar e selecionar o Java do projeto.
-- Acesso às dependências Maven e à distribuição usada pelo Maven Wrapper na primeira execução. Não é necessário instalar Maven separadamente.
-- Docker com Compose para o banco local e, opcionalmente, para criar a imagem da aplicação.
+- Docker com Compose para executar o ambiente completo ou o banco local.
+- Para executar a aplicação ou os testes fora de contêiner, JDK 27 configurado no `JAVA_HOME`. Opcionalmente, use o [SDKMAN!](https://sdkman.io/) para instalar e selecionar o Java do projeto.
+- Acesso às imagens Docker e às dependências Maven na primeira execução. Não é necessário instalar Maven separadamente.
 
 ### Configurando o Java com SDKMAN! no Linux
 
@@ -66,13 +66,34 @@ cp infra/local/.local.example infra/local/.local
 
 O arquivo `infra/local/.local` é ignorado pelo Git e contém as configurações compartilhadas pelo banco, pela aplicação e pelas migrations. Os valores de exemplo são exclusivos para desenvolvimento local. Escreva os valores de forma compatível com Bash e Docker Compose e carregue apenas arquivos confiáveis, pois `source` executa seu conteúdo no shell.
 
-Carregue as variáveis no terminal e inicie o PostgreSQL, aguardando o healthcheck:
+### Aplicação e banco com Docker Compose
+
+Inicie a aplicação e o PostgreSQL a partir da raiz do projeto:
+
+```bash
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --build
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml logs -f aplicacao
+```
+
+O Compose aguarda o PostgreSQL ficar saudável antes de iniciar a aplicação. O Flyway aplica as migrations durante a inicialização; aguarde a mensagem de inicialização concluída nos logs antes de acessar `http://localhost:8080/v3/api-docs` ou `http://localhost:8080/swagger-ui/index.html`. Se `APP_PORT` for alterada em `infra/local/.local`, use a porta configurada. A aplicação e o banco são publicados apenas no endereço local. Dentro da rede do Compose, a aplicação conecta ao host `postgres` na porta 5432; `DATABASE_PORT` é a porta do banco no computador.
+
+Para parar os serviços, preservando os dados do banco:
+
+```bash
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml down
+```
+
+O volume `postgres-data` é mantido no `down` comum; o PostgreSQL aplica usuário, senha e nome do banco somente na criação do volume. Alterar essas variáveis depois não modifica um banco existente.
+
+### Aplicação executada no computador
+
+Como alternativa, carregue as variáveis e inicie somente o PostgreSQL, aguardando o healthcheck:
 
 ```bash
 set -a
 source infra/local/.local
 set +a
-docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --wait
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --wait postgres
 ```
 
 Repita o carregamento das variáveis em novos terminais ou após alterar o arquivo. O PostgreSQL fica acessível somente no endereço local e na porta `DATABASE_PORT`. O volume `postgres-data` preserva os dados entre reinicializações. As variáveis de inicialização do PostgreSQL são aplicadas na criação do volume; alterar usuário, senha ou nome do banco depois disso não modifica o banco existente.
