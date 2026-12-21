@@ -10,7 +10,8 @@ RUN chmod +x mvnw && ./mvnw -q -DskipTests dependency:go-offline
 
 COPY src/ src/
 RUN ./mvnw -q -DskipTests package
-RUN java -Djarmode=tools -jar target/*.jar extract --layers --destination extracted
+RUN java -Djarmode=tools -jar target/*.jar extract --layers --destination extracted \
+    && mv extracted/application/*.jar extracted/application/app.jar
 
 FROM eclipse-temurin:27-jre
 
@@ -23,4 +24,4 @@ COPY --from=build /app/extracted/application/ ./
 
 EXPOSE 8080
 
-ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
