@@ -6,6 +6,7 @@ import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
+import br.com.fiap.oficina.application.port.out.RepositorioPriorizacao;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.Servico;
@@ -20,13 +21,16 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     private final RepositorioClientes clientes;
     private final RepositorioServicos servicos;
     private final GestaoItensDaOrdemDeServico itens;
+    private final RepositorioPriorizacao priorizacao;
 
     public GestaoOrdensDeServicoCoordenacao(RepositorioOrdensDeServico ordens, RepositorioClientes clientes,
-                                            RepositorioServicos servicos, GestaoItensDaOrdemDeServico itens) {
+                                            RepositorioServicos servicos, GestaoItensDaOrdemDeServico itens,
+                                            RepositorioPriorizacao priorizacao) {
         this.ordens = ordens;
         this.clientes = clientes;
         this.servicos = servicos;
         this.itens = itens;
+        this.priorizacao = priorizacao;
     }
 
     @Override
@@ -92,7 +96,9 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public void iniciarExecucao(UUID ordemId) {
+        priorizacao.bloquear();
         alterar(ordemId, OrdemDeServico::iniciarExecucao);
+        priorizacao.remover(ordemId);
     }
 
     @Override

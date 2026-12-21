@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-@RestControllerAdvice(assignableTypes = OrdensServicoController.class)
+@RestControllerAdvice(assignableTypes = {OrdensServicoController.class, PriorizacaoController.class})
 class TratamentoErrosOrdensServico {
     @ExceptionHandler(IllegalStateException.class)
     ResponseEntity<ErroApi> conflito(IllegalStateException erro) { return resposta(HttpStatus.CONFLICT, erro.getMessage(), "OPERACAO_INVALIDA"); }

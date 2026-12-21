@@ -145,6 +145,8 @@ Os testes usam H2 em memória, incluindo os testes de integração e de migratio
 
 ## Documentação da API
 
+A priorização manual é consultada por `GET /api/ordens-servico/priorizacao`, que retorna `versao` e a lista ordenada `ordens`. Para alterá-la, use `PUT` na mesma rota com `{"versao":0,"ordens":["<uuid-da-os>"]}`. A lista substitui a anterior; uma lista vazia remove todas as prioridades. Use a versão obtida na última consulta: alterações concorrentes retornam `409` e exigem nova consulta. Apenas OS prontas para iniciar execução podem entrar na fila; a priorização é opcional e a OS sai da fila quando sua execução começa.
+
 Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.html` para a documentação interativa ou `http://localhost:8080/v3/api-docs` para o documento OpenAPI em JSON.
 
 - `POST /api/clientes` cadastra um cliente e retorna `201` e os dados cadastrados.

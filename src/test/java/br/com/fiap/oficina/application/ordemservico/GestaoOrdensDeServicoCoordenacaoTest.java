@@ -4,6 +4,7 @@ import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
+import br.com.fiap.oficina.application.port.out.RepositorioPriorizacao;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.Servico;
@@ -23,9 +24,10 @@ class GestaoOrdensDeServicoCoordenacaoTest {
     private final RepositorioClientes clientes = mock(RepositorioClientes.class);
     private final RepositorioServicos servicos = mock(RepositorioServicos.class);
     private final GestaoItensDaOrdemDeServico itens = mock(GestaoItensDaOrdemDeServico.class);
+    private final RepositorioPriorizacao priorizacao = mock(RepositorioPriorizacao.class);
     private final AtomicReference<OrdemDeServico> persistida = new AtomicReference<>();
     private final GestaoOrdensDeServicoCoordenacao gestao =
-            new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, itens);
+            new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, itens, priorizacao);
     private final Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", null);
     private final UUID veiculoId = cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020).id();
     private final Servico servico = new Servico("Revisão", new BigDecimal("150.00"));
