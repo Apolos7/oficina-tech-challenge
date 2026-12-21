@@ -46,4 +46,16 @@ public final class CadastroClientes implements GestaoClientes {
         }
         return new DadosCliente(cliente.id(), cliente.nome(), cliente.documento(), cliente.email(), cliente.telefone());
     }
+
+    @Override
+    @TransacaoDeEscrita
+    public void excluir(UUID id) {
+        Cliente cliente = repositorio.buscarPorId(id).orElseThrow(ClienteNaoEncontradoException::new);
+        try {
+            cliente.validarExclusao();
+        } catch (IllegalStateException erro) {
+            throw new CadastroVinculadoException();
+        }
+        if (!repositorio.excluir(id)) throw new ClienteNaoEncontradoException();
+    }
 }

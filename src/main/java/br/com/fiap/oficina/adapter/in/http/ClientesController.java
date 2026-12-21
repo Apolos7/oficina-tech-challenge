@@ -10,6 +10,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -65,6 +66,17 @@ public class ClientesController {
     public ResponseEntity<DadosCliente> atualizar(@PathVariable UUID id, @RequestBody AtualizacaoCliente requisicao) {
         DadosCliente cliente = clientes.atualizar(id, requisicao.nome(), requisicao.email(), requisicao.telefone());
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(cliente);
+    }
+
+    @Operation(summary = "Excluir cliente sem vínculos", responses = {
+            @ApiResponse(responseCode = "204", description = "Cliente excluído"),
+            @ApiResponse(responseCode = "404", description = "Cliente não encontrado"),
+            @ApiResponse(responseCode = "409", description = "Cliente possui vínculos")})
+    @Secured("cliente:excluir")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable UUID id) {
+        clientes.excluir(id);
+        return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
     }
 
     public record CadastroCliente(String nome, String documento, String email, String telefone) { }

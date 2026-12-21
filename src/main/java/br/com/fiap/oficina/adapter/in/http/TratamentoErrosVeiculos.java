@@ -3,6 +3,7 @@ package br.com.fiap.oficina.adapter.in.http;
 import br.com.fiap.oficina.application.veiculo.ClienteNaoEncontradoException;
 import br.com.fiap.oficina.application.veiculo.PlacaJaCadastradaException;
 import br.com.fiap.oficina.application.veiculo.VeiculoNaoEncontradoException;
+import br.com.fiap.oficina.application.cliente.CadastroVinculadoException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice(assignableTypes = VeiculosController.class)
 class TratamentoErrosVeiculos {
+    @ExceptionHandler(CadastroVinculadoException.class)
+    ResponseEntity<ErroApi> vinculado(CadastroVinculadoException erro) { return resposta(HttpStatus.CONFLICT, erro.getMessage(), "CADASTRO_VINCULADO"); }
     @ExceptionHandler(ClienteNaoEncontradoException.class)
     ResponseEntity<ErroApi> clienteAusente(ClienteNaoEncontradoException erro) { return resposta(HttpStatus.NOT_FOUND, erro.getMessage(), "CLIENTE_NAO_ENCONTRADO"); }
     @ExceptionHandler(VeiculoNaoEncontradoException.class)

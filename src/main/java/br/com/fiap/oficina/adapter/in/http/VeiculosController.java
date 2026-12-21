@@ -10,6 +10,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -51,5 +52,16 @@ public class VeiculosController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(veiculos.atualizar(clienteId, veiculoId,
                 requisicao.placa(), requisicao.marca(), requisicao.modelo(), requisicao.ano()));
     }
+    @Operation(summary = "Excluir veículo do cliente sem vínculos", responses = {
+            @ApiResponse(responseCode = "204", description = "Veículo excluído"),
+            @ApiResponse(responseCode = "404", description = "Cliente ou veículo não encontrado"),
+            @ApiResponse(responseCode = "409", description = "Veículo possui vínculos")})
+    @Secured("veiculo:excluir")
+    @DeleteMapping("/clientes/{clienteId}/veiculos/{veiculoId}")
+    public ResponseEntity<Void> excluir(@PathVariable UUID clienteId, @PathVariable UUID veiculoId) {
+        veiculos.excluir(clienteId, veiculoId);
+        return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
+    }
+
     public record RequisicaoVeiculo(String placa, String marca, String modelo, int ano) { }
 }

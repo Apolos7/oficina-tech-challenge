@@ -8,4 +8,5 @@ public interface GestaoClientes {
     DadosCliente cadastrar(String nome, String documento, String email, String telefone);
     Optional<DadosCliente> consultar(String documento);
     DadosCliente atualizar(UUID id, String nome, String email, String telefone);
+    void excluir(UUID id);
 }

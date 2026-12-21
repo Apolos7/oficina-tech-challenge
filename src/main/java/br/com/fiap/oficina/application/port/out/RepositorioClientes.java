@@ -11,4 +11,5 @@ public interface RepositorioClientes {
     boolean inserir(Cliente cliente);
     Optional<Cliente> buscarPorId(UUID id);
     boolean atualizar(Cliente cliente);
+    boolean excluir(UUID id);
 }
