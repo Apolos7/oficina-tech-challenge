@@ -79,6 +79,12 @@ public class OrdensServicoController {
     @Operation(summary = "Iniciar execução de serviço", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
     @PostMapping("/{ordemId}/servicos/{servicoId}/execucao")
     public ResponseEntity<Void> executarServico(@PathVariable UUID ordemId, @PathVariable UUID servicoId) { ordens.iniciarExecucaoServico(ordemId, servicoId); return concluido(); }
+    @Operation(summary = "Registrar consumo de item do serviço", responses = @ApiResponse(responseCode = "204", description = "Consumo registrado"))
+    @PostMapping("/{ordemId}/servicos/{servicoId}/itens/{itemId}/consumo")
+    public ResponseEntity<Void> consumirItem(@PathVariable UUID ordemId, @PathVariable UUID servicoId, @PathVariable UUID itemId) {
+        ordens.registrarConsumoItem(ordemId, servicoId, itemId);
+        return concluido();
+    }
     @Operation(summary = "Concluir serviço", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
     @PostMapping("/{ordemId}/servicos/{servicoId}/conclusao")
     public ResponseEntity<Void> concluirServico(@PathVariable UUID ordemId, @PathVariable UUID servicoId) { ordens.concluirServico(ordemId, servicoId); return concluido(); }
