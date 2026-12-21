@@ -8,9 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -19,6 +21,8 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -46,7 +50,8 @@ class ConsumoItensApiIT {
 
     @Test
     void registraConsumoERecusaOperacoesInvalidasSemAlterarSaldo() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        RequestPostProcessor autorizado = jwt().authorities(new SimpleGrantedAuthority("ordem:executar"));
         UUID cliente = UUID.randomUUID(), veiculo = UUID.randomUUID(), servico = UUID.randomUUID();
         UUID servicoPendente = UUID.randomUUID();
         jdbc.update("INSERT INTO cliente (id,nome,documento,email) VALUES (?,?,?,?)", cliente, "Ana", "52998224725", "ana@example.com");
@@ -65,33 +70,41 @@ class ConsumoItensApiIT {
         String raiz = "/api/ordens-servico/" + ordem + "/servicos/";
         String consumo = raiz + servicoOs + "/itens/" + item + "/consumo";
 
-        mvc.perform(post(consumo)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OPERACAO_INVALIDA"));
+        mvc.perform(post(consumo).with(autorizado)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OPERACAO_INVALIDA"));
         assertEquals("RESERVADO", statusItem(item));
         ordens.enviarOrcamento(ordem);
         ordens.aprovarOrcamento(ordem);
         ordens.iniciarExecucao(ordem);
         ordens.iniciarExecucaoServico(ordem, servicoOs);
 
-        mvc.perform(post(raiz + servicoOs + "/itens/" + itemPendente + "/consumo"))
+        mvc.perform(post(consumo)).andExpect(status().isUnauthorized());
+        mvc.perform(post(consumo).with(jwt().authorities(new SimpleGrantedAuthority("ordem:consultar"))))
+                .andExpect(status().isForbidden());
+        assertEquals("RESERVADO", statusItem(item));
+        assertEquals(1, estoque.consultar(estoqueId).orElseThrow().quantidadeDisponivel());
+
+        mvc.perform(post(raiz + servicoOs + "/itens/" + itemPendente + "/consumo").with(autorizado))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("DADOS_INVALIDOS"));
-        mvc.perform(post(raiz + pendenteOs + "/itens/" + itemPendente + "/consumo"))
+        mvc.perform(post(raiz + pendenteOs + "/itens/" + itemPendente + "/consumo").with(autorizado))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OPERACAO_INVALIDA"));
-        mvc.perform(post(raiz + servicoOs + "/itens/invalido/consumo"))
+        mvc.perform(post(raiz + servicoOs + "/itens/invalido/consumo").with(autorizado))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUISICAO_INVALIDA"));
         assertEquals("RESERVADO", statusItem(item));
         assertEquals("PENDENTE", statusItem(itemPendente));
         assertEquals(1, estoque.consultar(estoqueId).orElseThrow().quantidadeDisponivel());
 
-        mvc.perform(post(consumo)).andExpect(status().isNoContent()).andExpect(header().string("Cache-Control", "no-store"));
+        mvc.perform(post(consumo).with(autorizado)).andExpect(status().isNoContent()).andExpect(header().string("Cache-Control", "no-store"));
         assertEquals("UTILIZADO", statusItem(item));
         assertEquals(1, estoque.consultar(estoqueId).orElseThrow().quantidadeDisponivel());
-        mvc.perform(post(consumo)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OPERACAO_INVALIDA"));
+        mvc.perform(post(consumo).with(autorizado)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OPERACAO_INVALIDA"));
         assertEquals("UTILIZADO", statusItem(item));
         assertEquals(1, estoque.consultar(estoqueId).orElseThrow().quantidadeDisponivel());
 
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(jsonPath("$.paths['/api/ordens-servico/{ordemId}/servicos/{servicoId}/itens/{itemId}/consumo'].post.responses['204']").exists())
                 .andExpect(jsonPath("$.paths['/api/ordens-servico/{ordemId}/servicos/{servicoId}/itens/{itemId}/consumo'].post.responses['400']").exists())
+                .andExpect(jsonPath("$.paths['/api/ordens-servico/{ordemId}/servicos/{servicoId}/itens/{itemId}/consumo'].post.responses['401']").exists())
+                .andExpect(jsonPath("$.paths['/api/ordens-servico/{ordemId}/servicos/{servicoId}/itens/{itemId}/consumo'].post.responses['403']").exists())
                 .andExpect(jsonPath("$.paths['/api/ordens-servico/{ordemId}/servicos/{servicoId}/itens/{itemId}/consumo'].post.responses['409']").exists());
     }
 
