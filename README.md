@@ -145,6 +145,8 @@ Os testes usam H2 em memória, incluindo os testes de integração e de migratio
 
 ## Documentação da API
 
+`GET /api/servicos/{id}/tempo-medio` retorna o UUID do serviço, a quantidade de execuções consideradas e a média em segundos, arredondada a três casas decimais. O tempo é medido entre o início e a conclusão do serviço, incluindo períodos de espera. Somente execuções concluídas com os dois instantes registrados entram no cálculo; dados anteriores sem início conhecido são excluídos. Sem medições, a quantidade é zero e `mediaSegundos` é nulo. Serviço inexistente retorna `404`.
+
 Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.html` para a documentação interativa ou `http://localhost:8080/v3/api-docs` para o documento OpenAPI em JSON.
 
 - `POST /api/clientes` cadastra um cliente e retorna `201` e os dados cadastrados.
