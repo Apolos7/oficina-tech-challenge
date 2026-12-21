@@ -1,0 +1,21 @@
+info:
+  name: "Atualizar serviço"
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/servicos/{{servicoId}}"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "descricao": "Revisão geral Bruno atualizada",
+        "preco": 275.00
+      }

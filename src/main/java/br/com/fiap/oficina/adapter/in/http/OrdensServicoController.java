@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,6 +35,7 @@ public class OrdensServicoController {
     public OrdensServicoController(GestaoOrdensDeServico ordens, GestaoItensDaOrdemDeServico itens) { this.ordens = ordens; this.itens = itens; }
 
     @Operation(summary = "Receber ordem de serviço", responses = @ApiResponse(responseCode = "201", description = "Criado"))
+    @Secured("ordem:receber")
     @PostMapping
     public ResponseEntity<OrdemCriada> receber(@RequestBody Recebimento r) {
         if (r.clienteId() == null || r.veiculoId() == null || r.servicosSolicitados() == null || r.servicosSolicitados().contains(null)) throw new IllegalArgumentException("Cliente, veículo e serviços são obrigatórios");
@@ -41,42 +43,53 @@ public class OrdensServicoController {
         return ResponseEntity.status(201).cacheControl(CacheControl.noStore()).body(new OrdemCriada(id));
     }
     @Operation(summary = "Adicionar serviço solicitado", responses = @ApiResponse(responseCode = "201", description = "Criado"))
+    @Secured("ordem:receber")
     @PostMapping("/{ordemId}/servicos")
     public ResponseEntity<DadosServicoDaOS> adicionarServico(@PathVariable UUID ordemId, @RequestBody Servico r) {
         validarServico(r);
         return ResponseEntity.status(201).cacheControl(CacheControl.noStore()).body(ordens.adicionarServicoSolicitado(ordemId, r.servicoId()));
     }
     @Operation(summary = "Iniciar diagnóstico", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("ordem:diagnosticar")
     @PostMapping("/{ordemId}/diagnostico")
     public ResponseEntity<Void> diagnostico(@PathVariable UUID ordemId) { ordens.iniciarDiagnostico(ordemId); return concluido(); }
     @Operation(summary = "Iniciar diagnóstico adicional", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("ordem:diagnosticar")
     @PostMapping("/{ordemId}/diagnostico-adicional")
     public ResponseEntity<Void> diagnosticoAdicional(@PathVariable UUID ordemId) { ordens.iniciarDiagnosticoAdicional(ordemId); return concluido(); }
     @Operation(summary = "Adicionar serviço adicional", responses = @ApiResponse(responseCode = "201", description = "Criado"))
+    @Secured("ordem:diagnosticar")
     @PostMapping("/{ordemId}/servicos-adicionais")
     public ResponseEntity<DadosServicoDaOS> adicional(@PathVariable UUID ordemId, @RequestBody Servico r) {
         validarServico(r);
         return ResponseEntity.status(201).cacheControl(CacheControl.noStore()).body(ordens.adicionarServicoAdicional(ordemId, r.servicoId()));
     }
     @Operation(summary = "Enviar orçamento", responses = @ApiResponse(responseCode = "200", description = "Orçamento enviado"))
+    @Secured("ordem:diagnosticar")
     @PostMapping("/{ordemId}/orcamento")
     public ResponseEntity<DadosOrcamentoDaOS> orcamento(@PathVariable UUID ordemId) { return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ordens.enviarOrcamento(ordemId)); }
     @Operation(summary = "Aprovar orçamento inicial", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("cliente:decidir-orcamento")
     @PostMapping("/{ordemId}/orcamento/aprovacao")
     public ResponseEntity<Void> aprovar(@PathVariable UUID ordemId) { ordens.aprovarOrcamento(ordemId); return concluido(); }
     @Operation(summary = "Reprovar orçamento inicial", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("cliente:decidir-orcamento")
     @PostMapping("/{ordemId}/orcamento/reprovacao")
     public ResponseEntity<Void> reprovar(@PathVariable UUID ordemId) { ordens.reprovarOrcamento(ordemId); return concluido(); }
     @Operation(summary = "Aprovar serviço adicional", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("cliente:decidir-orcamento")
     @PostMapping("/{ordemId}/servicos/{servicoId}/aprovacao")
     public ResponseEntity<Void> aprovarAdicional(@PathVariable UUID ordemId, @PathVariable UUID servicoId) { ordens.aprovarServicoAdicional(ordemId, servicoId); return concluido(); }
     @Operation(summary = "Recusar serviço adicional", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("cliente:decidir-orcamento")
     @PostMapping("/{ordemId}/servicos/{servicoId}/recusa")
     public ResponseEntity<Void> recusarAdicional(@PathVariable UUID ordemId, @PathVariable UUID servicoId) { ordens.recusarServicoAdicional(ordemId, servicoId); return concluido(); }
     @Operation(summary = "Iniciar ou retomar execução", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("ordem:executar")
     @PostMapping("/{ordemId}/execucao")
     public ResponseEntity<Void> executar(@PathVariable UUID ordemId) { ordens.iniciarExecucao(ordemId); return concluido(); }
     @Operation(summary = "Iniciar execução de serviço", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("ordem:executar")
     @PostMapping("/{ordemId}/servicos/{servicoId}/execucao")
     public ResponseEntity<Void> executarServico(@PathVariable UUID ordemId, @PathVariable UUID servicoId) { ordens.iniciarExecucaoServico(ordemId, servicoId); return concluido(); }
     @Operation(summary = "Registrar consumo de item do serviço", responses = @ApiResponse(responseCode = "204", description = "Consumo registrado"))
@@ -86,27 +99,33 @@ public class OrdensServicoController {
         return concluido();
     }
     @Operation(summary = "Concluir serviço", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("ordem:finalizar")
     @PostMapping("/{ordemId}/servicos/{servicoId}/conclusao")
     public ResponseEntity<Void> concluirServico(@PathVariable UUID ordemId, @PathVariable UUID servicoId) { ordens.concluirServico(ordemId, servicoId); return concluido(); }
     @Operation(summary = "Finalizar execução pelo mecânico", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("ordem:finalizar")
     @PostMapping("/{ordemId}/finalizacao")
     public ResponseEntity<Void> finalizar(@PathVariable UUID ordemId) { ordens.finalizarExecucao(ordemId); return concluido(); }
     @Operation(summary = "Encerrar ordem pelo atendente", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("ordem:encerrar")
     @PostMapping("/{ordemId}/encerramento")
     public ResponseEntity<Void> encerrar(@PathVariable UUID ordemId) { ordens.finalizarPeloAtendente(ordemId); return concluido(); }
     @Operation(summary = "Registrar entrega", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("ordem:registrar-entrega")
     @PostMapping("/{ordemId}/entrega")
     public ResponseEntity<Void> entregar(@PathVariable UUID ordemId, @RequestBody Entrega r) {
         if (r.numeroOrdem() == null || r.clienteId() == null) throw new IllegalArgumentException("Número da ordem e cliente são obrigatórios");
         ordens.registrarEntrega(ordemId, r.numeroOrdem(), r.clienteId()); return concluido();
     }
     @Operation(summary = "Adicionar item ao serviço", responses = @ApiResponse(responseCode = "201", description = "Criado"))
+    @Secured("ordem:diagnosticar")
     @PostMapping("/{ordemId}/servicos/{servicoId}/itens")
     public ResponseEntity<DadosItemDoServico> adicionarItem(@PathVariable UUID ordemId, @PathVariable UUID servicoId, @RequestBody Item r) {
         if (r.itemEstoqueId() == null || r.quantidade() == null || r.precoUnitario() == null) throw new IllegalArgumentException("Item de estoque, quantidade e preço são obrigatórios");
         return ResponseEntity.status(201).cacheControl(CacheControl.noStore()).body(itens.adicionar(ordemId, servicoId, r.itemEstoqueId(), r.quantidade(), r.precoUnitario()));
     }
     @Operation(summary = "Cancelar item do serviço", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
+    @Secured("ordem:diagnosticar")
     @DeleteMapping("/{ordemId}/servicos/{servicoId}/itens/{itemId}")
     public ResponseEntity<Void> cancelarItem(@PathVariable UUID ordemId, @PathVariable UUID servicoId, @PathVariable UUID itemId) { itens.cancelar(ordemId, servicoId, itemId); return concluido(); }
     private void validarServico(Servico r) { if (r.servicoId() == null) throw new IllegalArgumentException("Serviço é obrigatório"); }

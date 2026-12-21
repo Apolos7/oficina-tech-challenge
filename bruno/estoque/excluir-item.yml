@@ -1,0 +1,11 @@
+info:
+  name: "Excluir item de estoque"
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/estoque/{{itemEstoqueId}}"
+  auth:
+    type: bearer
+    token: "{{stockerAccessToken}}"

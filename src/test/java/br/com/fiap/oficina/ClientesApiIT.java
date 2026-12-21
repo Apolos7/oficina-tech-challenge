@@ -10,12 +10,15 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
 @SpringBootTest
 class ClientesApiIT {
@@ -39,7 +42,7 @@ class ClientesApiIT {
 
     @BeforeEach
     void limpaClientes() {
-        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         jdbc.update("DELETE FROM cliente");
     }
 
@@ -120,15 +123,18 @@ class ClientesApiIT {
 
     private MvcResult post(String corpo) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.post("/api/clientes")
+                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:cadastrar")))
                 .contentType("application/json").content(corpo)).andReturn();
     }
 
     private MvcResult get(String endereco) throws Exception {
-        return mvc.perform(MockMvcRequestBuilders.get(endereco)).andReturn();
+        return mvc.perform(MockMvcRequestBuilders.get(endereco)
+                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:consultar")))).andReturn();
     }
 
     private MvcResult put(String endereco, String corpo) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.put(endereco)
+                .with(jwt().authorities(new SimpleGrantedAuthority("cliente:atualizar")))
                 .contentType("application/json").content(corpo)).andReturn();
     }
 

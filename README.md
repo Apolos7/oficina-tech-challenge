@@ -32,9 +32,9 @@ A escolha de linguagem e framework está registrada na [ADR-001](docs/adr/ADR-00
 
 ## Pré-requisitos
 
-- JDK 27 configurado no `JAVA_HOME`. Opcionalmente, use o [SDKMAN!](https://sdkman.io/) para instalar e selecionar o Java do projeto.
-- Acesso às dependências Maven e à distribuição usada pelo Maven Wrapper na primeira execução. Não é necessário instalar Maven separadamente.
-- Docker com Compose para o banco local e, opcionalmente, para criar a imagem da aplicação.
+- Docker com Compose para executar o ambiente completo ou o banco local.
+- Para executar a aplicação ou os testes fora de contêiner, JDK 27 configurado no `JAVA_HOME`. Opcionalmente, use o [SDKMAN!](https://sdkman.io/) para instalar e selecionar o Java do projeto.
+- Acesso às imagens Docker e às dependências Maven na primeira execução. Não é necessário instalar Maven separadamente.
 
 ### Configurando o Java com SDKMAN! no Linux
 
@@ -66,13 +66,34 @@ cp infra/local/.local.example infra/local/.local
 
 O arquivo `infra/local/.local` é ignorado pelo Git e contém as configurações compartilhadas pelo banco, pela aplicação e pelas migrations. Os valores de exemplo são exclusivos para desenvolvimento local. Escreva os valores de forma compatível com Bash e Docker Compose e carregue apenas arquivos confiáveis, pois `source` executa seu conteúdo no shell.
 
-Carregue as variáveis no terminal e inicie o PostgreSQL, aguardando o healthcheck:
+### Aplicação e banco com Docker Compose
+
+Inicie a aplicação e o PostgreSQL a partir da raiz do projeto:
+
+```bash
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --build
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml logs -f aplicacao
+```
+
+O Compose aguarda o PostgreSQL ficar saudável antes de iniciar a aplicação. O Flyway aplica as migrations durante a inicialização; aguarde a mensagem de inicialização concluída nos logs antes de acessar `http://localhost:8080/v3/api-docs` ou `http://localhost:8080/swagger-ui/index.html`. Se `APP_PORT` for alterada em `infra/local/.local`, use a porta configurada. A aplicação e o banco são publicados apenas no endereço local. Dentro da rede do Compose, a aplicação conecta ao host `postgres` na porta 5432; `DATABASE_PORT` é a porta do banco no computador.
+
+Para parar os serviços, preservando os dados do banco:
+
+```bash
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml down
+```
+
+O volume `postgres-data` é mantido no `down` comum; o PostgreSQL aplica usuário, senha e nome do banco somente na criação do volume. Alterar essas variáveis depois não modifica um banco existente.
+
+### Aplicação executada no computador
+
+Como alternativa, carregue as variáveis e inicie somente o PostgreSQL, aguardando o healthcheck:
 
 ```bash
 set -a
 source infra/local/.local
 set +a
-docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --wait
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --wait postgres
 ```
 
 Repita o carregamento das variáveis em novos terminais ou após alterar o arquivo. O PostgreSQL fica acessível somente no endereço local e na porta `DATABASE_PORT`. O volume `postgres-data` preserva os dados entre reinicializações. As variáveis de inicialização do PostgreSQL são aplicadas na criação do volume; alterar usuário, senha ou nome do banco depois disso não modifica o banco existente.
@@ -98,7 +119,7 @@ bash scripts/criar-migration.sh criarTabelaExemplo
 
 O Flyway 12.11.0 avisa que sua última versão de PostgreSQL oficialmente verificada é a 18. A migration mínima foi testada com PostgreSQL 19; mantenha essa compatibilidade sob avaliação ao adicionar migrations.
 
-O controle administrativo por API e o bloqueio automático de tráfego ainda não estão implementados. O processo de implantação deve aguardar a inicialização bem-sucedida antes de liberar tráfego e impedir sua liberação em caso de falha. A compatibilidade com versões anteriores e a recuperação exigem planejamento próprio, conforme a ADR-004.
+O controle administrativo de migrações e o bloqueio automático de tráfego ainda não estão implementados. O processo de implantação deve aguardar a inicialização bem-sucedida antes de liberar tráfego e impedir sua liberação em caso de falha. A compatibilidade com versões anteriores e a recuperação exigem planejamento próprio, conforme a ADR-004.
 
 Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inicialização:
 
@@ -151,13 +172,25 @@ Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.
 - `GET /api/clientes?documento={cpfOuCnpj}` consulta um cliente e retorna `200` ou `404`.
 - `PUT /api/clientes/{id}` atualiza nome, e-mail e telefone de um cliente sem alterar seu CPF ou CNPJ; retorna `200`, `400` ou `404`.
 
-Erros da API de clientes usam os campos `status`, `detail` e `code`. As operações estão disponíveis sem autenticação nesta etapa.
+Erros da API de clientes usam os campos `status`, `detail` e `code`. As APIs administrativas exigem JWT e escopo compatível com a operação.
 
 ## Decisão e justificativa do banco de dados
 
 O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando seu modelo relacional, suporte a transações e a experiência da equipe. O contexto e as consequências estão na [ADR-003](docs/adr/ADR-003-adocao-postgresql.md); a estratégia de migrations está na [ADR-004](docs/adr/ADR-004-migracoes-banco-de-dados.md).
 
 ## Autenticação e credenciais de demonstração
+
+Configure `SEGREDO_JWT` com uma chave aleatória em Base64 de pelo menos 32 bytes. Para criar a primeira conta administrativa na inicialização, configure também `USUARIO_ADMINISTRADOR_INICIAL` e `SENHA_ADMINISTRADOR_INICIAL` (mínimo de 12 caracteres). Remova essas duas variáveis depois que a conta for provisionada. Nenhuma senha ou chave padrão é incluída no repositório.
+
+Contas obtêm um token com `POST /api/autenticacao/login`, enviando `nomeUsuario` e `senha`. A resposta contém `tokenAcesso`, `tipoToken`, `validadeEmSegundos`, `papeis` e `escopos`. Envie `tokenAcesso` nas chamadas protegidas como `Authorization: Bearer <tokenAcesso>`. O token dura 15 minutos por padrão; configure `VALIDADE_JWT_SEGUNDOS` se o ambiente precisar de outra validade.
+
+Contas podem ser criadas por `POST /api/administracao/contas`, enviando `nomeUsuario`, `senhaInicial` e `papeis`. A operação exige o escopo `conta:criar` e papéis cadastrados (`ADMINISTRADOR`, `ATENDENTE`, `MECANICO`, `ESTOQUISTA`). `GET /api/administracao/contas` exige `conta:consultar`. Cada método de controller declara o escopo exigido com `@Secured`; a configuração HTTP exige autenticação para a API. As permissões efetivas vêm dos papéis; não são concedidos escopos diretamente às contas.
+
+As decisões do cliente sobre orçamento e o acompanhamento individual da própria OS não aceitam papéis profissionais. Essas rotas permanecem bloqueadas até a definição de uma forma própria de identificar o cliente.
+
+## Coleção Bruno
+
+A coleção versionável da API fica em [`bruno/`](bruno/README.md). Ela cobre os endpoints atuais, organiza os requests por recurso e inclui ambiente local, autenticação por papel e variáveis de execução para tokens e IDs.
 
 ## Estrutura dos principais diretórios
 

@@ -1,8 +1,11 @@
 package br.com.fiap.oficina.adapter.out.persistence;
 
 import br.com.fiap.oficina.application.ordemservico.DadosConsultaOS;
+import br.com.fiap.oficina.application.ordemservico.DadosVinculoItemEstoque;
 import br.com.fiap.oficina.application.port.out.LeituraOrdensDeServico;
+import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.OrdemDeServico;
+import br.com.fiap.oficina.domain.ServicoDaOS;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import java.util.ArrayList;
@@ -40,6 +43,31 @@ public final class LeituraOrdensDeServicoJdbc implements LeituraOrdensDeServico 
     @Override
     public List<DadosConsultaOS.Pendencia> pendencias(UUID id) {
         return jdbc.query("SELECT p.* FROM pendencia_estoque p JOIN item_do_servico i ON i.id = p.item_do_servico_id JOIN servico_os s ON s.id = i.servico_os_id WHERE s.ordem_servico_id = ? ORDER BY p.item_do_servico_id", (rs, n) -> new DadosConsultaOS.Pendencia(rs.getObject("item_estoque_id", UUID.class), rs.getObject("item_do_servico_id", UUID.class), rs.getInt("quantidade")), id);
+    }
+    @Override
+    public Optional<List<DadosVinculoItemEstoque>> vinculosDoItemEstoque(UUID itemEstoqueId) {
+        List<Optional<DadosVinculoItemEstoque>> linhas = jdbc.query("SELECT i.id AS item_do_servico_id, "
+                        + "o.id AS ordem_servico_id, o.status AS status_ordem, s.id AS servico_da_os_id, "
+                        + "s.servico_id, s.descricao AS descricao_servico, s.adicional, s.situacao_orcamentaria, "
+                        + "s.situacao_execucao, i.quantidade, i.status AS status_item "
+                        + "FROM item_estoque e LEFT JOIN item_do_servico i ON i.item_estoque_id = e.id "
+                        + "LEFT JOIN servico_os s ON s.id = i.servico_os_id "
+                        + "LEFT JOIN ordem_servico o ON o.id = s.ordem_servico_id "
+                        + "WHERE e.id = ? ORDER BY o.id, s.id, i.id",
+                (rs, n) -> {
+                    UUID itemDoServicoId = rs.getObject("item_do_servico_id", UUID.class);
+                    if (itemDoServicoId == null) return Optional.empty();
+                    return Optional.of(new DadosVinculoItemEstoque(rs.getObject("ordem_servico_id", UUID.class),
+                            OrdemDeServico.Status.valueOf(rs.getString("status_ordem")),
+                            rs.getObject("servico_da_os_id", UUID.class), rs.getObject("servico_id", UUID.class),
+                            rs.getString("descricao_servico"), rs.getBoolean("adicional"),
+                            ServicoDaOS.SituacaoOrcamentaria.valueOf(rs.getString("situacao_orcamentaria")),
+                            ServicoDaOS.SituacaoExecucao.valueOf(rs.getString("situacao_execucao")),
+                            itemDoServicoId, rs.getInt("quantidade"),
+                            ItemDoServico.Status.valueOf(rs.getString("status_item"))));
+                }, itemEstoqueId);
+        if (linhas.isEmpty()) return Optional.empty();
+        return Optional.of(linhas.stream().flatMap(Optional::stream).toList());
     }
     private record ItemComServico(UUID servicoId, DadosConsultaOS.Item item) { }
 }

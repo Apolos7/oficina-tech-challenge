@@ -1,0 +1,11 @@
+info:
+  name: "Reprovar orçamento inicial como cliente"
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/orcamento/reprovacao"
+  auth:
+    type: bearer
+    token: "{{customerAccessToken}}"

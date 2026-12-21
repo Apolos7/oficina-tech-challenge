@@ -67,7 +67,7 @@ class OrdemDeServicoFluxoTest {
     }
 
     @Test
-    void bloqueiaConclusaoDeServicoComItemAindaNaoReservado() {
+    void bloqueiaInicioDeServicoComItemPendenteEPermiteExecucaoAposReserva() {
         OrdemDeServico ordem = criarOrdem();
         ServicoDaOS servico = ordem.adicionarServico(UUID.randomUUID(), "Revisão", BigDecimal.TEN);
         ordem.iniciarDiagnostico();
@@ -75,10 +75,14 @@ class OrdemDeServicoFluxoTest {
         ordem.gerarOrcamento();
         ordem.aprovarOrcamento();
         ordem.iniciarExecucao();
-        ordem.iniciarExecucaoServico(servico.id());
 
-        assertThrows(IllegalStateException.class, () -> ordem.concluirServico(servico.id()));
+        assertThrows(IllegalStateException.class, () -> ordem.iniciarExecucaoServico(servico.id()));
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, ordem.status());
+        assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO, servico.situacaoExecucao());
+        assertEquals(ItemDoServico.Status.PENDENTE, item.status());
+
         ordem.registrarItemReservado(servico.id(), item.id());
+        ordem.iniciarExecucaoServico(servico.id());
         ordem.concluirServico(servico.id());
         assertEquals(ServicoDaOS.SituacaoExecucao.CONCLUIDO, servico.situacaoExecucao());
     }
