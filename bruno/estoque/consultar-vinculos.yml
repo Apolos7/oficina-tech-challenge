@@ -1,0 +1,11 @@
+info:
+  name: "Consultar ordens e itens associados ao item de estoque"
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/estoque/{{itemEstoqueId}}/vinculos"
+  auth:
+    type: bearer
+    token: "{{stockerAccessToken}}"
