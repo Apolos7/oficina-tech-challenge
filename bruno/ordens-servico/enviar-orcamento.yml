@@ -1,0 +1,11 @@
+info:
+  name: "Enviar orçamento"
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/orcamento"
+  auth:
+    type: bearer
+    token: "{{mechanicAccessToken}}"

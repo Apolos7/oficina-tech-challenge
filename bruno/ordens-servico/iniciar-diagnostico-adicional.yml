@@ -1,0 +1,11 @@
+info:
+  name: "Iniciar diagnóstico adicional"
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/diagnostico-adicional"
+  auth:
+    type: bearer
+    token: "{{mechanicAccessToken}}"

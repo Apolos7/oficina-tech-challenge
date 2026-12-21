@@ -1,0 +1,30 @@
+info:
+  name: "Adicionar item ao serviço da OS"
+  type: http
+  seq: 17
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/servicos/{{servicoDaOsId}}/itens"
+  auth:
+    type: bearer
+    token: "{{mechanicAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "itemEstoqueId": "{{itemEstoqueId}}",
+        "quantidade": 1,
+        "precoUnitario": 45.00
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("itemDoServicoId", res.body.id);
+        }
