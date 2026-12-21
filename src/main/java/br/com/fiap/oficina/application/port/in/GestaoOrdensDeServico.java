@@ -19,6 +19,7 @@ public interface GestaoOrdensDeServico {
     void recusarServicoAdicional(UUID ordemId, UUID servicoDaOsId);
     void iniciarExecucao(UUID ordemId);
     void iniciarExecucaoServico(UUID ordemId, UUID servicoDaOsId);
+    void registrarConsumoItem(UUID ordemId, UUID servicoDaOsId, UUID itemDoServicoId);
     void concluirServico(UUID ordemId, UUID servicoDaOsId);
     void finalizarExecucao(UUID ordemId);
     void registrarEntrega(UUID ordemId, UUID numeroOrdem, UUID clienteIdentificado);
