@@ -224,12 +224,11 @@ A proposta será considerada adequada se:
 
 ## Pendências de implementação
 
-- Estratégia de autorização dos diferentes perfis de usuário;
 - Definição de canal e integração externa para as notificações ao cliente previstas no fluxo;
 - Definição e implementação da auditoria de todas as tabelas, incluindo a associação do ID do usuário autenticado e as migrations necessárias;
 - Detalhamento dos fatos de negócio apresentados e da consulta ao histórico da OS a partir dos dados transacionais, dos registros de auditoria a serem definidos e dos logs da aplicação.
 
-As decisões pendentes e os documentos relacionados estão em [Pontos em aberto](../pontos-abertos.md).
+O modelo de autorização por papéis e escopos está definido na [ADR-006](../adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md). As decisões ainda pendentes e seus documentos relacionados estão em [Pontos em aberto](../pontos-abertos.md).
 
 ## Próximos passos
 
