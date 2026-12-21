@@ -28,7 +28,7 @@ O e-mail aceita a forma não citada com caracteres ASCII, parte local de até 64
 
 No cadastro de veículo, Cliente prepara uma inclusão individual a partir de uma cópia do agregado. A porta de persistência recebe essa inclusão, que contém o vínculo e os dados de um único veículo gerados pela raiz. Ela grava somente essa inclusão. Se a gravação falhar, a instância carregada permanece sem alterações; o resultado persistido pode ser consultado pela placa.
 
-Cliente ou veículo pode ser excluído para corrigir, por exemplo, um cadastro indevido, desde que não participe de uma OS nem possua outros vínculos que precisem ser preservados. Caso contrário, a exclusão é recusada e o cadastro permanece válido para atendimentos futuros. Não há desativação desses cadastros. Os demais vínculos impeditivos ainda precisam ser identificados.
+Cliente ou veículo pode ser excluído para corrigir, por exemplo, um cadastro indevido, desde que não participe de uma OS nem possua outros vínculos que precisem ser preservados. A exclusão de cliente também é recusada enquanto houver veículos vinculados, mesmo sem OS; esses veículos devem ser excluídos separadamente. A exclusão de veículo ocorre pelo cliente proprietário. Não há exclusão em cascata nem desativação desses cadastros. Nas tabelas atuais, os vínculos impeditivos identificados são veículo→cliente e OS→cliente/veículo; contas de acesso não referenciam esses cadastros.
 
 Exemplo de fluxo:
 
@@ -174,7 +174,7 @@ Depois da aprovação do `ServicoDaOS` de origem, o estoquista consulta as pend�
 - Inclusão de serviços, elaboração de orçamento, aprovação/rejeição e mudanças de status ocorrem no agregado Ordem de Serviço.
 - Entrada e reposição de peças e insumos ocorrem no agregado Item de Estoque.
 - Um caso de uso pode coordenar agregados distintos, mas um agregado não altera diretamente o estado interno de outro.
-- Antes de excluir um cadastro, o caso de uso verifica vínculos que impeçam a exclusão. A persistência deve preservar a integridade desses vínculos inclusive diante de operações concorrentes; a estratégia técnica ainda será definida.
+- Antes de excluir um cadastro, o caso de uso verifica os vínculos pertencentes ao agregado. Cliente é bloqueado durante as operações de cadastro de veículo, abertura de OS e exclusão; chaves estrangeiras impedem a remoção de cliente ou veículo referenciado, inclusive em operações concorrentes.
 
 Na inclusão ou cancelamento de um Item do Serviço, na recusa de um serviço adicional e no recebimento integral de um Pedido de Compra, o caso de uso coordena a Ordem de Serviço e o Item de Estoque na mesma transação. Cada raiz aplica e protege a mudança de seu próprio estado. Para gerar um Pedido de Compra, o caso de uso verifica que o `ServicoDaOS` de origem está aprovado antes de solicitar a geração ao agregado Item de Estoque. A rejeição do orçamento inicial finaliza a OS e cancela seus itens ativos; a recusa de um adicional cancela somente aquele serviço e seus itens. O caso de uso libera as quantidades reservadas ou remove as pendências correspondentes, sem gerar pedidos para serviços não aprovados.
 

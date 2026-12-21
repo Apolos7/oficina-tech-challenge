@@ -1,0 +1,11 @@
+info:
+  name: "Excluir veículo sem vínculos"
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/clientes/{{clienteId}}/veiculos/{{veiculoId}}"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"

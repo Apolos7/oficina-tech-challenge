@@ -26,6 +26,8 @@ O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; 
 
 No cadastro de clientes, e-mail é obrigatório e telefone é opcional. Quando informado, o telefone deve conter exatamente 11 dígitos, sem pontuação.
 
+Um cliente que possua veículos não pode ser excluído, mesmo que eles não participem de uma OS; os veículos devem ser excluídos separadamente. Não há exclusão em cascata.
+
 O formato de e-mail atualmente aceito é não citado e usa caracteres ASCII, com parte local de até 64 caracteres e domínio com pelo menos dois rótulos. A validação rejeita pontos consecutivos e não confirma a existência da caixa postal.
 
 ### 3.2 Gestão de veículos

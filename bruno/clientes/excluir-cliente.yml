@@ -1,0 +1,11 @@
+info:
+  name: "Excluir cliente sem vínculos"
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/clientes/{{clienteId}}"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"

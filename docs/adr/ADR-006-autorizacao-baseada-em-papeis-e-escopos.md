@@ -31,7 +31,7 @@ As rotas administrativas de clientes, veículos, catálogo, OS, estoque e pedido
 | Papel | Scopes funcionais iniciais |
 | --- | --- |
 | `ADMINISTRADOR` | `conta:criar`, `conta:consultar` |
-| `ATENDENTE` | `cliente:cadastrar`, `cliente:consultar`, `cliente:atualizar`, `veiculo:cadastrar`, `veiculo:consultar`, `veiculo:atualizar`, `ordem:receber`, `ordem:consultar`, `ordem:registrar-entrega`, `ordem:encerrar`, `servico:cadastrar`, `servico:consultar`, `servico:atualizar`, `servico:excluir` |
+| `ATENDENTE` | `cliente:cadastrar`, `cliente:consultar`, `cliente:atualizar`, `cliente:excluir`, `veiculo:cadastrar`, `veiculo:consultar`, `veiculo:atualizar`, `veiculo:excluir`, `ordem:receber`, `ordem:consultar`, `ordem:registrar-entrega`, `ordem:encerrar`, `servico:cadastrar`, `servico:consultar`, `servico:atualizar`, `servico:excluir` |
 | `MECANICO` | `ordem:consultar`, `ordem:diagnosticar`, `ordem:executar`, `ordem:finalizar` |
 | `ESTOQUISTA` | `estoque:cadastrar`, `estoque:consultar`, `estoque:atualizar`, `estoque:excluir`, `estoque:registrar-entrada`, `pedido-compra:consultar`, `pedido-compra:gerar`, `pedido-compra:registrar-recebimento` |
 
