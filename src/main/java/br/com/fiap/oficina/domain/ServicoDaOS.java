@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.domain;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -18,15 +19,17 @@ public final class ServicoDaOS {
     private final List<ItemDoServico> itens = new ArrayList<>();
     private SituacaoOrcamentaria situacaoOrcamentaria = SituacaoOrcamentaria.PENDENTE;
     private SituacaoExecucao situacaoExecucao = SituacaoExecucao.NAO_INICIADO;
+    private Instant iniciadoEm;
+    private Instant concluidoEm;
 
     ServicoDaOS(UUID servicoId, String descricao, BigDecimal precoAplicado, boolean adicional) {
         this(UUID.randomUUID(), servicoId, descricao, precoAplicado, adicional,
-                SituacaoOrcamentaria.PENDENTE, SituacaoExecucao.NAO_INICIADO, List.of());
+                SituacaoOrcamentaria.PENDENTE, SituacaoExecucao.NAO_INICIADO, List.of(), null, null);
     }
 
     private ServicoDaOS(UUID id, UUID servicoId, String descricao, BigDecimal precoAplicado, boolean adicional,
                         SituacaoOrcamentaria situacaoOrcamentaria, SituacaoExecucao situacaoExecucao,
-                        List<ItemDoServico> itens) {
+                        List<ItemDoServico> itens, Instant iniciadoEm, Instant concluidoEm) {
         this.id = Objects.requireNonNull(id, "Identificador é obrigatório");
         this.servicoId = Objects.requireNonNull(servicoId, "Serviço do catálogo é obrigatório");
         if (descricao == null || descricao.isBlank()) {
@@ -41,13 +44,19 @@ public final class ServicoDaOS {
         this.situacaoOrcamentaria = Objects.requireNonNull(situacaoOrcamentaria, "Situação orçamentária é obrigatória");
         this.situacaoExecucao = Objects.requireNonNull(situacaoExecucao, "Situação de execução é obrigatória");
         this.itens.addAll(itens);
+        if (iniciadoEm != null && concluidoEm != null && concluidoEm.isBefore(iniciadoEm)) {
+            throw new IllegalArgumentException("Conclusão não pode anteceder o início");
+        }
+        this.iniciadoEm = iniciadoEm;
+        this.concluidoEm = concluidoEm;
     }
 
     public static ServicoDaOS restaurar(UUID id, UUID servicoId, String descricao, BigDecimal precoAplicado,
                                         boolean adicional, SituacaoOrcamentaria situacaoOrcamentaria,
-                                        SituacaoExecucao situacaoExecucao, List<ItemDoServico> itens) {
+                                        SituacaoExecucao situacaoExecucao, List<ItemDoServico> itens,
+                                        Instant iniciadoEm, Instant concluidoEm) {
         return new ServicoDaOS(id, servicoId, descricao, precoAplicado, adicional,
-                situacaoOrcamentaria, situacaoExecucao, itens);
+                situacaoOrcamentaria, situacaoExecucao, itens, iniciadoEm, concluidoEm);
     }
 
     public UUID id() { return id; }
@@ -59,6 +68,8 @@ public final class ServicoDaOS {
     public boolean estaAprovado() { return situacaoOrcamentaria == SituacaoOrcamentaria.APROVADO; }
     public boolean estaPendente() { return situacaoOrcamentaria == SituacaoOrcamentaria.PENDENTE; }
     public SituacaoExecucao situacaoExecucao() { return situacaoExecucao; }
+    public Instant iniciadoEm() { return iniciadoEm; }
+    public Instant concluidoEm() { return concluidoEm; }
     public boolean estaConcluido() { return situacaoExecucao == SituacaoExecucao.CONCLUIDO; }
     public List<ItemDoServico> itens() { return List.copyOf(itens); }
 
@@ -79,20 +90,26 @@ public final class ServicoDaOS {
         situacaoOrcamentaria = SituacaoOrcamentaria.RECUSADO;
     }
 
-    void iniciarExecucao() {
+    void iniciarExecucao(Instant instante) {
         if (!estaAprovado() || situacaoExecucao != SituacaoExecucao.NAO_INICIADO) {
             throw new IllegalStateException("Somente serviço aprovado pode iniciar execução");
         }
+        iniciadoEm = Objects.requireNonNull(instante, "Instante de início é obrigatório");
         situacaoExecucao = SituacaoExecucao.EM_EXECUCAO;
     }
 
-    void concluirExecucao() {
+    void concluirExecucao(Instant instante) {
         if (!estaAprovado() || situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
             throw new IllegalStateException("Somente serviço aprovado em execução pode ser concluído");
         }
         if (itens.stream().anyMatch(ItemDoServico::estaPendente)) {
             throw new IllegalStateException("Serviço depende de item de estoque ainda não reservado");
         }
+        Objects.requireNonNull(instante, "Instante de conclusão é obrigatório");
+        if (iniciadoEm != null && instante.isBefore(iniciadoEm)) {
+            throw new IllegalArgumentException("Conclusão não pode anteceder o início");
+        }
+        concluidoEm = instante;
         situacaoExecucao = SituacaoExecucao.CONCLUIDO;
     }
 

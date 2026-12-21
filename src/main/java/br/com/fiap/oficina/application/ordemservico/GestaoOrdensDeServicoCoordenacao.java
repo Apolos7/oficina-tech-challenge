@@ -11,6 +11,7 @@ import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.Servico;
 import br.com.fiap.oficina.domain.ServicoDaOS;
 import java.util.List;
+import java.time.Clock;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -20,13 +21,15 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     private final RepositorioClientes clientes;
     private final RepositorioServicos servicos;
     private final GestaoItensDaOrdemDeServico itens;
+    private final Clock relogio;
 
     public GestaoOrdensDeServicoCoordenacao(RepositorioOrdensDeServico ordens, RepositorioClientes clientes,
-                                            RepositorioServicos servicos, GestaoItensDaOrdemDeServico itens) {
+                                            RepositorioServicos servicos, GestaoItensDaOrdemDeServico itens, Clock relogio) {
         this.ordens = ordens;
         this.clientes = clientes;
         this.servicos = servicos;
         this.itens = itens;
+        this.relogio = Objects.requireNonNull(relogio);
     }
 
     @Override
@@ -98,13 +101,13 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public void iniciarExecucaoServico(UUID ordemId, UUID servicoDaOsId) {
-        alterar(ordemId, ordem -> ordem.iniciarExecucaoServico(servicoDaOsId));
+        alterar(ordemId, ordem -> ordem.iniciarExecucaoServico(servicoDaOsId, relogio.instant()));
     }
 
     @Override
     @TransacaoDeEscrita
     public void concluirServico(UUID ordemId, UUID servicoDaOsId) {
-        alterar(ordemId, ordem -> ordem.concluirServico(servicoDaOsId));
+        alterar(ordemId, ordem -> ordem.concluirServico(servicoDaOsId, relogio.instant()));
     }
 
     @Override

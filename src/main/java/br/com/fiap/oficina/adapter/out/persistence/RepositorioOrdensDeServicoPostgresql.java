@@ -10,6 +10,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 public final class RepositorioOrdensDeServicoPostgresql implements RepositorioOrdensDeServico {
     private final JdbcTemplate jdbc;
@@ -43,7 +46,7 @@ public final class RepositorioOrdensDeServicoPostgresql implements RepositorioOr
 
     private List<ServicoDaOS> carregarServicos(UUID ordemId) {
         return jdbc.query("SELECT id, servico_id, descricao, preco_aplicado, adicional, situacao_orcamentaria, "
-                        + "situacao_execucao FROM servico_os WHERE ordem_servico_id = ? ORDER BY id",
+                        + "situacao_execucao, iniciado_em, concluido_em FROM servico_os WHERE ordem_servico_id = ? ORDER BY id",
                 (rs, row) -> {
                     UUID servicoOsId = rs.getObject("id", UUID.class);
                     List<ItemDoServico> itens = jdbc.query("SELECT id, item_estoque_id, quantidade, "
@@ -55,7 +58,9 @@ public final class RepositorioOrdensDeServicoPostgresql implements RepositorioOr
                     return ServicoDaOS.restaurar(servicoOsId, rs.getObject("servico_id", UUID.class),
                             rs.getString("descricao"), rs.getBigDecimal("preco_aplicado"), rs.getBoolean("adicional"),
                             ServicoDaOS.SituacaoOrcamentaria.valueOf(rs.getString("situacao_orcamentaria")),
-                            ServicoDaOS.SituacaoExecucao.valueOf(rs.getString("situacao_execucao")), itens);
+                            ServicoDaOS.SituacaoExecucao.valueOf(rs.getString("situacao_execucao")), itens,
+                            instante(rs.getObject("iniciado_em", OffsetDateTime.class)),
+                            instante(rs.getObject("concluido_em", OffsetDateTime.class)));
                 }, ordemId);
     }
 
@@ -78,13 +83,14 @@ public final class RepositorioOrdensDeServicoPostgresql implements RepositorioOr
 
     private void salvarServico(UUID ordemId, ServicoDaOS servico) {
         int atualizada = jdbc.update("UPDATE servico_os SET ordem_servico_id = ?, servico_id = ?, descricao = ?, "
-                        + "preco_aplicado = ?, adicional = ?, situacao_orcamentaria = ?, situacao_execucao = ? WHERE id = ?",
+                        + "preco_aplicado = ?, adicional = ?, situacao_orcamentaria = ?, situacao_execucao = ?, iniciado_em = ?, concluido_em = ? WHERE id = ?",
                 ordemId, servico.servicoId(), servico.descricao(), servico.precoAplicado(), servico.adicional(),
-                servico.situacaoOrcamentaria().name(), servico.situacaoExecucao().name(), servico.id());
+                servico.situacaoOrcamentaria().name(), servico.situacaoExecucao().name(), data(servico.iniciadoEm()), data(servico.concluidoEm()), servico.id());
         if (atualizada == 0) jdbc.update("INSERT INTO servico_os (id, ordem_servico_id, servico_id, descricao, "
-                        + "preco_aplicado, adicional, situacao_orcamentaria, situacao_execucao) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        + "preco_aplicado, adicional, situacao_orcamentaria, situacao_execucao, iniciado_em, concluido_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 servico.id(), ordemId, servico.servicoId(), servico.descricao(), servico.precoAplicado(),
-                servico.adicional(), servico.situacaoOrcamentaria().name(), servico.situacaoExecucao().name());
+                servico.adicional(), servico.situacaoOrcamentaria().name(), servico.situacaoExecucao().name(),
+                data(servico.iniciadoEm()), data(servico.concluidoEm()));
         for (ItemDoServico item : servico.itens()) salvarItem(servico.id(), item);
     }
 
@@ -98,4 +104,6 @@ public final class RepositorioOrdensDeServicoPostgresql implements RepositorioOr
     }
 
     private String nome(OrdemDeServico.FormaEncerramento forma) { return forma == null ? null : forma.name(); }
+    private static Instant instante(OffsetDateTime valor) { return valor == null ? null : valor.toInstant(); }
+    private static OffsetDateTime data(Instant valor) { return valor == null ? null : valor.atOffset(ZoneOffset.UTC); }
 }

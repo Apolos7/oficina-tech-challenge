@@ -1,5 +1,6 @@
 package br.com.fiap.oficina;
 
+import java.time.Instant;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.ordemservico.DadosPendenciaEstoque;
@@ -150,8 +151,8 @@ class PersistenciaOrdemServicoEstoqueIT {
         concluidaPeloMecanico.gerarOrcamento();
         concluidaPeloMecanico.aprovarOrcamento();
         concluidaPeloMecanico.iniciarExecucao();
-        concluidaPeloMecanico.iniciarExecucaoServico(servico.id());
-        concluidaPeloMecanico.concluirServico(servico.id());
+        concluidaPeloMecanico.iniciarExecucaoServico(servico.id(), Instant.now());
+        concluidaPeloMecanico.concluirServico(servico.id(), Instant.now());
         concluidaPeloMecanico.finalizarExecucao();
 
         executarEmTransacao(() -> {
@@ -566,10 +567,10 @@ class PersistenciaOrdemServicoEstoqueIT {
         aguardando.gerarOrcamento();
         aguardando.aprovarOrcamento();
         aguardando.iniciarExecucao();
-        aguardando.iniciarExecucaoServico(servicoId);
+        aguardando.iniciarExecucaoServico(servicoId, Instant.now());
         executarEmTransacao(() -> repositorioOrdens.salvar(aguardando));
         OrdemDeServico emExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
-        assertThrows(IllegalStateException.class, () -> emExecucao.concluirServico(servicoId));
+        assertThrows(IllegalStateException.class, () -> emExecucao.concluirServico(servicoId, Instant.now()));
         assertThrows(IllegalStateException.class, emExecucao::finalizarExecucao);
 
         Dados dadosEntrega = prepararDados();

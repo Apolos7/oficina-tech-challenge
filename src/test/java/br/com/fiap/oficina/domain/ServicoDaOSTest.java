@@ -1,5 +1,6 @@
 package br.com.fiap.oficina.domain;
 
+import java.time.Instant;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
@@ -47,7 +48,7 @@ class ServicoDaOSTest {
         comPendente.iniciarDiagnostico();
         comPendente.gerarOrcamento();
         assertThrows(IllegalStateException.class, comPendente::iniciarExecucao);
-        assertThrows(IllegalStateException.class, () -> comPendente.iniciarExecucaoServico(pendente.id()));
+        assertThrows(IllegalStateException.class, () -> comPendente.iniciarExecucaoServico(pendente.id(), Instant.now()));
 
         OrdemDeServico comRecusado = criarOrdem();
         ServicoDaOS aprovado = comRecusado.adicionarServico(UUID.randomUUID(), "Revisão", BigDecimal.TEN);
@@ -58,20 +59,37 @@ class ServicoDaOSTest {
         comRecusado.aprovarOrcamento();
         comRecusado.iniciarExecucao();
         assertTrue(aprovado.estaAprovado());
-        assertThrows(IllegalStateException.class, () -> comRecusado.iniciarExecucaoServico(recusado.id()));
-        assertThrows(IllegalStateException.class, () -> comRecusado.concluirServico(recusado.id()));
+        assertThrows(IllegalStateException.class, () -> comRecusado.iniciarExecucaoServico(recusado.id(), Instant.now()));
+        assertThrows(IllegalStateException.class, () -> comRecusado.concluirServico(recusado.id(), Instant.now()));
     }
 
     @Test
     void servicoAprovadoPercorreSeuCicloDeExecucaoUmaVez() {
         ServicoDaOS servico = new ServicoDaOS(UUID.randomUUID(), "Revisão", BigDecimal.TEN, false);
         servico.aprovarOrcamento();
-        servico.iniciarExecucao();
-        servico.concluirExecucao();
+        servico.iniciarExecucao(Instant.now());
+        servico.concluirExecucao(Instant.now());
 
         assertTrue(servico.estaConcluido());
-        assertThrows(IllegalStateException.class, servico::iniciarExecucao);
-        assertThrows(IllegalStateException.class, servico::concluirExecucao);
+        assertThrows(IllegalStateException.class, () -> servico.iniciarExecucao(Instant.now()));
+        assertThrows(IllegalStateException.class, () -> servico.concluirExecucao(Instant.now()));
+    }
+
+    @Test
+    void registraInstantesUmaVezERecusaConclusaoAnteriorSemAlterarEstado() {
+        ServicoDaOS servico = new ServicoDaOS(UUID.randomUUID(), "Revisão", BigDecimal.TEN, false);
+        Instant inicio = Instant.parse("2026-12-21T12:00:00Z");
+        Instant fim = inicio.plusSeconds(90);
+        servico.aprovarOrcamento();
+        servico.iniciarExecucao(inicio);
+        assertThrows(IllegalArgumentException.class, () -> servico.concluirExecucao(inicio.minusSeconds(1)));
+        assertEquals(ServicoDaOS.SituacaoExecucao.EM_EXECUCAO, servico.situacaoExecucao());
+        assertEquals(inicio, servico.iniciadoEm());
+        assertNull(servico.concluidoEm());
+        servico.concluirExecucao(fim);
+        assertThrows(IllegalStateException.class, () -> servico.concluirExecucao(fim.plusSeconds(1)));
+        assertEquals(inicio, servico.iniciadoEm());
+        assertEquals(fim, servico.concluidoEm());
     }
 
     private OrdemDeServico criarOrdem() {

@@ -1,5 +1,6 @@
 package br.com.fiap.oficina.domain;
 
+import java.time.Instant;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
@@ -102,9 +103,9 @@ class OrdemDeServicoItensTest {
         ordem.aprovarOrcamento();
         ordem.registrarItemReservado(servico.id(), item.id());
         ordem.iniciarExecucao();
-        ordem.iniciarExecucaoServico(servico.id());
+        ordem.iniciarExecucaoServico(servico.id(), Instant.now());
         ordem.registrarItemUtilizado(servico.id(), item.id());
-        ordem.concluirServico(servico.id());
+        ordem.concluirServico(servico.id(), Instant.now());
 
         assertEquals(ItemDoServico.Status.UTILIZADO, item.status());
         assertEquals(ServicoDaOS.SituacaoExecucao.CONCLUIDO, servico.situacaoExecucao());

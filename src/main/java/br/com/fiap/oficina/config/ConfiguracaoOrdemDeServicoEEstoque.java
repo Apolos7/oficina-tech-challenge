@@ -23,9 +23,12 @@ import br.com.fiap.oficina.application.port.out.RepositorioServicos;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
+import java.time.Clock;
 
 @Configuration
 class ConfiguracaoOrdemDeServicoEEstoque {
+    @Bean
+    Clock relogio() { return Clock.systemUTC(); }
     @Bean
     LeituraOrdensDeServico leituraOrdensDeServico(JdbcTemplate jdbc) { return new LeituraOrdensDeServicoJdbc(jdbc); }
 
@@ -70,7 +73,7 @@ class ConfiguracaoOrdemDeServicoEEstoque {
     GestaoOrdensDeServico gestaoOrdensDeServico(RepositorioOrdensDeServico ordens,
                                                 RepositorioClientes clientes,
                                                 RepositorioServicos servicos,
-                                                GestaoItensDaOrdemDeServico itens) {
-        return new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, itens);
+                                                GestaoItensDaOrdemDeServico itens, Clock relogio) {
+        return new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, itens, relogio);
     }
 }
