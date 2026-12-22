@@ -23,15 +23,18 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     private final RepositorioServicos servicos;
     private final RepositorioItensEstoque itensEstoque;
     private final GestaoItensDaOrdemDeServico itens;
+    private final PublicacaoDeNotificacoesDaOrdem notificacoes;
 
     public GestaoOrdensDeServicoCoordenacao(RepositorioOrdensDeServico ordens, RepositorioClientes clientes,
                                             RepositorioServicos servicos, RepositorioItensEstoque itensEstoque,
-                                            GestaoItensDaOrdemDeServico itens) {
+                                            GestaoItensDaOrdemDeServico itens,
+                                            PublicacaoDeNotificacoesDaOrdem notificacoes) {
         this.ordens = ordens;
         this.clientes = clientes;
         this.servicos = servicos;
         this.itensEstoque = itensEstoque;
         this.itens = itens;
+        this.notificacoes = notificacoes;
     }
 
     @Override
@@ -46,6 +49,7 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
         OrdemDeServico ordem = OrdemDeServico.receber(cliente, Objects.requireNonNull(veiculoId, "Veículo é obrigatório"));
         servicosSolicitados.forEach(id -> adicionarServico(ordem, id, false));
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, null);
         return ordem.id();
     }
 
@@ -53,8 +57,10 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @TransacaoDeEscrita
     public DadosServicoDaOS adicionarServicoSolicitado(UUID ordemId, UUID servicoId) {
         OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
+        var estadoAnterior = notificacoes.capturar(ordem);
         ServicoDaOS adicionado = adicionarServico(ordem, servicoId, false);
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, estadoAnterior);
         return dados(adicionado);
     }
 
@@ -74,8 +80,10 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @TransacaoDeEscrita
     public DadosServicoDaOS adicionarServicoAdicional(UUID ordemId, UUID servicoId) {
         OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
+        var estadoAnterior = notificacoes.capturar(ordem);
         ServicoDaOS adicionado = adicionarServico(ordem, servicoId, true);
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, estadoAnterior);
         return dados(adicionado);
     }
 
@@ -83,8 +91,10 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @TransacaoDeEscrita
     public DadosOrcamentoDaOS enviarOrcamento(UUID ordemId) {
         OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
+        var estadoAnterior = notificacoes.capturar(ordem);
         var orcamento = ordem.gerarOrcamento();
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, estadoAnterior);
         return new DadosOrcamentoDaOS(ordem.id(), ordem.status(), orcamento.valorAprovado(), orcamento.valorPendente());
     }
 
@@ -174,8 +184,10 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
 
     private void alterar(UUID ordemId, Consumer<OrdemDeServico> operacao) {
         OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
+        var estadoAnterior = notificacoes.capturar(ordem);
         operacao.accept(ordem);
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, estadoAnterior);
     }
 
     private OrdemDeServico ordemParaAtualizacao(UUID id) {

@@ -14,6 +14,7 @@ import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.application.ordemservico.GestaoOrdensDeServicoCoordenacao;
+import br.com.fiap.oficina.application.ordemservico.PublicacaoDeNotificacoesDaOrdem;
 import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
@@ -52,6 +53,7 @@ class PersistenciaOrdemServicoEstoqueIT {
     @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
     @Autowired private GestaoPedidosDeCompra gestaoPedidos;
     @Autowired private GestaoOrdensDeServico gestaoOrdens;
+    @Autowired private PublicacaoDeNotificacoesDaOrdem notificacoes;
     @Autowired private ConsultaOrcamentoDaOS consultaOrcamento;
     @Autowired private JdbcTemplate jdbc;
 
@@ -167,7 +169,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         };
         GestaoOrdensDeServicoCoordenacao coordenacao = new GestaoOrdensDeServicoCoordenacao(repositorioOrdens,
                 Mockito.mock(RepositorioClientes.class), Mockito.mock(RepositorioServicos.class),
-                estoqueComFalha, gestaoItens);
+                estoqueComFalha, gestaoItens, notificacoes);
 
         assertThrows(IllegalStateException.class, () -> executarEmTransacao(
                 () -> coordenacao.registrarConsumoItem(ordem.id(), servicoId, item.id())));
@@ -388,7 +390,7 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public void salvar(OrdemDeServico ordemAtualizada) {
                         throw new IllegalStateException("Falha simulada na gravação da OS");
                     }
-                }, repositorioEstoque);
+                }, repositorioEstoque, notificacoes);
 
         assertThrows(IllegalStateException.class, () -> executarEmTransacao(() -> coordenacaoComFalha.adicionar(
                 ordem.id(), ordem.servicos().getFirst().id(), dados.itemEstoqueId(), 1, BigDecimal.ONE)));
