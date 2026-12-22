@@ -24,7 +24,7 @@ O sistema precisa atender a diferentes fluxos de negócio, como:
 - Geração e aprovação de orçamentos;
 - Cadastro de clientes, veículos, serviços e peças;
 - Controle de estoque;
-- Autenticação das APIs administrativas.
+- Autenticação das APIs administrativas e das operações individuais do cliente.
 
 Como o projeto utiliza DDD e possui regras importantes de negócio, concentrar responsabilidades em controllers, services e repositories pode aumentar o acoplamento com frameworks e dificultar os testes.
 
@@ -132,6 +132,7 @@ Exemplo:
 CriarOrdemDeServicoInputPort
 AprovarOrcamentoInputPort
 ConsultarOrdemDeServicoInputPort
+AcompanharNotificacoesDoClienteInputPort
 ```
 
 Os controllers REST devem apenas validar o formato da requisição, chamar as portas de entrada e retornar a resposta HTTP adequada.
@@ -149,6 +150,7 @@ VeiculoRepository
 EstoqueRepository
 TransactionManager
 TokenProvider
+NotificacoesDoClientePort
 ```
 
 As implementações dessas interfaces ficarão nos adaptadores de infraestrutura.
@@ -158,7 +160,8 @@ As implementações dessas interfaces ficarão nos adaptadores de infraestrutura
 Os adaptadores de entrada serão responsáveis por:
 
 - Expor as APIs REST;
-- Autenticar usuários administrativos com JWT;
+- Autenticar contas administrativas e de cliente com JWT;
+- Expor o fluxo SSE autenticado de notificações das OS e dos Serviços da OS do cliente;
 - Validar os dados de entrada da requisição;
 - Documentar os endpoints com Swagger ou OpenAPI.
 
@@ -218,17 +221,18 @@ A proposta será considerada adequada se:
 - O domínio não importar classes de HTTP, ORM ou framework;
 - Os fluxos principais forem testados por testes unitários e de integração;
 - A criação e o acompanhamento da ordem de serviço funcionarem pela API REST;
+- O acompanhamento de mudanças de status da OS e de Serviços da OS funcionar pelo fluxo SSE do cliente;
 - As transições de status forem controladas por regras centralizadas;
-- A autenticação JWT estiver restrita às APIs administrativas;
+- A autenticação JWT proteger as APIs administrativas e as operações individuais do cliente;
 - A cobertura mínima de 80% for atingida nos domínios críticos.
 
 ## Pendências de implementação
 
-- Definição de canal e integração externa para as notificações ao cliente previstas no fluxo;
+- Implementação do fluxo SSE do cliente definido na [ADR-007](../adr/ADR-007-notificacoes-cliente-sse.md), com eventos publicados após a confirmação das operações.
 - Definição e implementação da auditoria de todas as tabelas, incluindo a associação do ID do usuário autenticado e as migrations necessárias;
 - Detalhamento dos fatos de negócio apresentados e da consulta ao histórico da OS a partir dos dados transacionais, dos registros de auditoria a serem definidos e dos logs da aplicação.
 
-O modelo de autorização por papéis e escopos está definido na [ADR-006](../adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md). As decisões ainda pendentes e seus documentos relacionados estão em [Pontos em aberto](../pontos-abertos.md).
+O modelo de autorização por papéis e escopos está definido na [ADR-006](../adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md), e o fluxo SSE do cliente na [ADR-007](../adr/ADR-007-notificacoes-cliente-sse.md). As decisões ainda pendentes e seus documentos relacionados estão em [Pontos em aberto](../pontos-abertos.md).
 
 ## Próximos passos
 

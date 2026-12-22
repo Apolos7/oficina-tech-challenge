@@ -4,7 +4,7 @@ Os diagramas apresentam a arquitetura da solução em três níveis. A Gestão d
 
 ## Contexto
 
-Atendente, mecânico, estoquista e cliente interagem com o sistema durante o atendimento da ordem de serviço. O cliente consulta o andamento e registra decisões sobre orçamentos e reparos adicionais.
+Atendente, mecânico, estoquista e cliente interagem com o sistema durante o atendimento da ordem de serviço. O cliente autentica-se, consulta as próprias OS, registra decisões sobre orçamentos e reparos adicionais e acompanha mudanças por SSE.
 
 ![Contexto da Gestão da Oficina](contexto.svg)
 
@@ -12,7 +12,7 @@ Atendente, mecânico, estoquista e cliente interagem com o sistema durante o ate
 
 ## Contêineres
 
-Os usuários acessam a API HTTP do back-end Java e Spring Boot. O monólito utiliza o PostgreSQL como banco de dados principal por meio de JDBC. O Flyway gerencia a evolução do esquema durante a inicialização.
+Os usuários acessam o back-end Java e Spring Boot por APIs HTTP autenticadas; o cliente também recebe eventos por SSE. O monólito utiliza o PostgreSQL como banco de dados principal por meio de JDBC. O Flyway gerencia a evolução do esquema durante a inicialização.
 
 ![Contêineres da Gestão da Oficina](conteineres.svg)
 
@@ -36,6 +36,8 @@ O agregado Cliente controla seus veículos. A Ordem de Serviço referencia clien
 - [ADR-002 — Arquitetura hexagonal](../../adr/ADR-002-adocao-arquitetura-hexagonal.md)
 - [ADR-003 — PostgreSQL](../../adr/ADR-003-adocao-postgresql.md)
 - [ADR-004 — Migrações](../../adr/ADR-004-migracoes-banco-de-dados.md)
+- [ADR-006 — Autorização baseada em papéis e escopos](../../adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md)
+- [ADR-007 — Notificações do cliente por SSE](../../adr/ADR-007-notificacoes-cliente-sse.md)
 - [RFC-001 — Arquitetura hexagonal](../../rfc/RFC-001-arquitetura-hexagonal.md)
 - [Modelo de domínio](../../ddd/modelo-de-dominio.md) e [linguagem ubíqua](../../ddd/linguagem-ubiqua.md)
 - [Requisitos funcionais](../../requisitos-funcionais.md) e [pontos em aberto](../../pontos-abertos.md)

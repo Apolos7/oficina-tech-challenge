@@ -20,6 +20,8 @@ O sistema possui um único **Bounded Context**: **Gestão da Oficina**. Nele, at
 - Veículos são mantidos por meio do agregado Cliente.
 - A Ordem de Serviço referencia cliente e veículo somente por seus identificadores.
 
+No cadastro realizado pelo atendente, a aplicação também cria uma Conta com o papel `CLIENTE`, usando `nomeUsuario` e senha inicial, e a vincula ao Cliente. A Conta pertence ao modelo de autenticação e autorização, permanece fora do agregado Cliente e referencia o cliente por identificador. Todas as contas, inclusive as de cliente, devem trocar a senha inicial antes de acessar as demais operações.
+
 **Operações e regras da raiz:** atualizar os dados do cliente e incluir ou atualizar veículos por meio de Cliente. A identificação do cliente usa CPF ou CNPJ válido; o veículo é identificado pela placa e pertence a um único cliente. A raiz controla as alterações dos veículos vinculados. Cadastro e consultas são coordenados por casos de uso; a verificação de duplicidade exige consulta aos dados existentes, pois não é uma regra que uma instância isolada possa garantir.
 
 O cadastro exige e-mail e aceita telefone opcional. Quando informado, o telefone deve conter exatamente 11 dígitos, sem pontuação. Um Cliente criado pelo domínio segue essas mesmas regras. A busca normaliza CPF ou CNPJ nos formatos aceitos antes da consulta, sem validar os dígitos; a validação é feita ao criar um novo cliente.
@@ -63,7 +65,7 @@ A OS preserva o preço aplicado no orçamento para fins comerciais e históricos
 
 Uma OS precisa conter ao menos um `ServicoDaOS` para iniciar o diagnóstico e enviar orçamento. A decisão do cliente sobre o orçamento inicial é registrada explicitamente como aprovação ou rejeição. Ao aprovar, todos os Serviços da OS ativos enviados passam a `APROVADO`, mas o status da OS não muda por essa decisão e permanece `AGUARDANDO APROVAÇÃO` até o mecânico iniciar a execução. Enquanto nenhuma decisão do cliente foi registrada, o atendente pode finalizar a OS; esse encerramento cancela itens reservados ou pendentes, devolve reservas ao saldo livre e remove pendências. Assim que o cliente registra aprovação ou rejeição, essa ação do atendente não se aplica. A rejeição do orçamento inicial finaliza a OS por decisão do cliente. Durante a execução, somente o mecânico pode finalizar a OS, depois da conclusão de todos os serviços aprovados; um serviço impedido por Item do Serviço pendente aguarda o recebimento e a reserva desse item.
 
-**Casos de uso e consultas:** criar, listar, consultar e detalhar OS. O cliente pode consultar o andamento e acessar o orçamento; os atendimentos anteriores devem ser recuperáveis como histórico de cliente e veículo. Listagens e consultas podem usar modelos de leitura e não precisam ser operações da raiz.
+**Casos de uso e consultas:** criar, listar, consultar e detalhar OS. O cliente autenticado pode consultar o andamento, orçamento e serviços somente das OS vinculadas ao Cliente associado à sua Conta; os atendimentos anteriores devem ser recuperáveis como histórico de cliente e veículo. Listagens e consultas podem usar modelos de leitura e não precisam ser operações da raiz.
 
 O número da OS é um identificador único em formato UUID, gerado no recebimento. O histórico considera os dados transacionais armazenados, os registros de auditoria e os logs da aplicação, com estratégia de auditoria ainda a definir. Quais fatos de negócio serão apresentados e os detalhes de consulta ainda serão definidos.
 
@@ -74,6 +76,12 @@ Os serviços solicitados pelo cliente são registrados enquanto a OS está `RECE
 Ao enviar o orçamento, a OS passa a **Aguardando aprovação** e a composição enviada fica congelada. Na aprovação inicial, todos os serviços ativos incluídos são marcados como `APROVADO`. Se uma nova necessidade for identificada durante a execução, uma ação do mecânico retorna a OS a **Em diagnóstico**; após incluir os novos serviços adicionais, ele envia novamente o orçamento e a OS volta a **Aguardando aprovação**. O cliente decide cada adicional pendente. A aprovação muda somente esse serviço para `APROVADO` e seu valor passa a integrar o total aprovado atual. A recusa muda sua situação para `RECUSADO`, cancela o serviço e seus itens de estoque e não finaliza a OS. Resolvidas as decisões dos adicionais, a OS retorna a **Em execução**. A recusa do orçamento inicial permanece distinta: finaliza a OS e cancela seus itens ainda ativos.
 
 O total aprovado é calculado somando os serviços ativos com situação `APROVADO`; o orçamento pendente é calculado somando os serviços ativos com situação `PENDENTE`. Serviços `RECUSADO` são excluídos. Esses valores são cálculos do estado atual da OS, sem guardar um total histórico inicial ou acumulado separado. A estratégia para auditar as alterações persistidas ainda será definida; os fatos de negócio e sua apresentação no histórico ainda serão detalhados. Pagamentos não fazem parte deste escopo.
+
+### Acesso e notificações do cliente
+
+O cliente autentica-se por uma Conta com o papel `CLIENTE`. A camada de aplicação obtém o identificador do Cliente a partir da Conta autenticada e verifica esse vínculo em cada consulta, decisão de orçamento e assinatura de notificações. A decisão de orçamento inicial usa `cliente:decidir-orcamento`; a consulta das próprias OS e o fluxo de notificações têm permissões próprias, sem conceder ao cliente o escopo administrativo de consulta de todas as OS.
+
+O fluxo SSE `GET /api/notificacoes` reúne todas as OS do Cliente autenticado. Cada mudança de status da OS e cada inclusão, decisão orçamentária, início ou conclusão de um `ServicoDaOS` gera um evento, inclusive a decisão individual de um adicional quando o status da OS permanece igual. O evento é disponibilizado somente depois da confirmação da operação. A conexão recebe eventos novos enquanto está ativa, sem replay após reconexão; as consultas autenticadas da OS continuam disponíveis para obter o estado atual.
 
 ### Item de Estoque
 
