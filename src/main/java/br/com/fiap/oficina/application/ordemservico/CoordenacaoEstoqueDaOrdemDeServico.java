@@ -33,7 +33,7 @@ public final class CoordenacaoEstoqueDaOrdemDeServico implements GestaoItensDaOr
     @TransacaoDeEscrita
     public DadosItemDoServico adicionar(UUID ordemId, UUID servicoDaOsId, UUID itemEstoqueId,
                                         int quantidade, BigDecimal precoUnitarioAplicado) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
         ItemEstoque estoque = estoque(itemEstoqueId);
         ItemDoServico item = ordem.adicionarItem(servicoDaOsId, itemEstoqueId, quantidade, precoUnitarioAplicado);
         if (estoque.quantidadeDisponivel() >= quantidade) {
@@ -78,7 +78,7 @@ public final class CoordenacaoEstoqueDaOrdemDeServico implements GestaoItensDaOr
     private void executarEAplicarConsequenciasDoCancelamento(
             UUID ordemId,
             Function<OrdemDeServico, List<ResultadoDoCancelamentoDoItemDoServico>> cancelamento) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
         List<ResultadoDoCancelamentoDoItemDoServico> resultados = cancelamento.apply(ordem);
         ordens.salvar(ordem);
         aplicarConsequenciasNoEstoque(resultados);
@@ -121,8 +121,8 @@ public final class CoordenacaoEstoqueDaOrdemDeServico implements GestaoItensDaOr
         itemEstoque.removerPendencia(resultado.itemDoServicoId(), resultado.quantidade());
     }
 
-    private OrdemDeServico ordem(UUID id) {
-        return ordens.buscarPorId(Objects.requireNonNull(id, "Ordem de Serviço é obrigatória"))
+    private OrdemDeServico ordemParaAtualizacao(UUID id) {
+        return ordens.buscarParaAtualizacao(Objects.requireNonNull(id, "Ordem de Serviço é obrigatória"))
                 .orElseThrow(() -> new IllegalArgumentException("Ordem de Serviço não encontrada"));
     }
 

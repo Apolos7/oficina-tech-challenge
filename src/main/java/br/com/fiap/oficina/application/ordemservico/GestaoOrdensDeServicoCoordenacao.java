@@ -52,7 +52,7 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public DadosServicoDaOS adicionarServicoSolicitado(UUID ordemId, UUID servicoId) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
         ServicoDaOS adicionado = adicionarServico(ordem, servicoId, false);
         ordens.salvar(ordem);
         return dados(adicionado);
@@ -73,7 +73,7 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public DadosServicoDaOS adicionarServicoAdicional(UUID ordemId, UUID servicoId) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
         ServicoDaOS adicionado = adicionarServico(ordem, servicoId, true);
         ordens.salvar(ordem);
         return dados(adicionado);
@@ -82,7 +82,7 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public DadosOrcamentoDaOS enviarOrcamento(UUID ordemId) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
         var orcamento = ordem.gerarOrcamento();
         ordens.salvar(ordem);
         return new DadosOrcamentoDaOS(ordem.id(), ordem.status(), orcamento.valorAprovado(), orcamento.valorPendente());
@@ -109,7 +109,7 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public void registrarConsumoItem(UUID ordemId, UUID servicoDaOsId, UUID itemDoServicoId) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
         ResultadoDoConsumoDoItemDoServico resultado = ordem.registrarItemUtilizado(servicoDaOsId, itemDoServicoId);
         var estoque = itensEstoque.buscarParaAtualizacao(resultado.itemEstoqueId())
                 .orElseThrow(() -> new IllegalArgumentException("Item de Estoque não encontrado"));
@@ -173,13 +173,13 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     }
 
     private void alterar(UUID ordemId, Consumer<OrdemDeServico> operacao) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
         operacao.accept(ordem);
         ordens.salvar(ordem);
     }
 
-    private OrdemDeServico ordem(UUID id) {
-        return ordens.buscarPorId(Objects.requireNonNull(id, "Ordem de Serviço é obrigatória"))
+    private OrdemDeServico ordemParaAtualizacao(UUID id) {
+        return ordens.buscarParaAtualizacao(Objects.requireNonNull(id, "Ordem de Serviço é obrigatória"))
                 .orElseThrow(() -> new IllegalArgumentException("Ordem de Serviço não encontrada"));
     }
 }

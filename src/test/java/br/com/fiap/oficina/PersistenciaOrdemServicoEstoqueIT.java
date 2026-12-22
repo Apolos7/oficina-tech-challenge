@@ -378,6 +378,9 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public Optional<OrdemDeServico> buscarPorId(UUID id) {
                         return repositorioOrdens.buscarPorId(id);
                     }
+                    @Override public Optional<OrdemDeServico> buscarParaAtualizacao(UUID id) {
+                        return repositorioOrdens.buscarParaAtualizacao(id);
+                    }
                     @Override public Optional<ReferenciaItemDoServico>
                     buscarReferenciaDoItem(UUID itemDoServicoId) {
                         return repositorioOrdens.buscarReferenciaDoItem(itemDoServicoId);

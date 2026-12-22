@@ -38,7 +38,7 @@ class GestaoOrdensDeServicoCoordenacaoTest {
     void preparar() {
         when(clientes.buscarPorId(cliente.id())).thenReturn(Optional.of(cliente));
         when(servicos.buscarPorId(servico.id())).thenReturn(Optional.of(servico));
-        when(ordens.buscarPorId(any())).thenAnswer(invocacao -> Optional.ofNullable(persistida.get()));
+        when(ordens.buscarParaAtualizacao(any())).thenAnswer(invocacao -> Optional.ofNullable(persistida.get()));
         doAnswer(invocacao -> {
             persistida.set(invocacao.getArgument(0));
             return null;

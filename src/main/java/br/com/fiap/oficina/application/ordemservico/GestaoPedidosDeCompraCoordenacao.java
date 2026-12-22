@@ -37,7 +37,7 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
         ReferenciaItemDoServico referencia = ordens.buscarReferenciaDoItem(Objects.requireNonNull(
                         itemDoServicoId, "Item do Serviço é obrigatório"))
                 .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Item do Serviço não encontrado"));
-        OrdemDeServico ordem = ordem(referencia.ordemDeServicoId());
+        OrdemDeServico ordem = ordemParaAtualizacao(referencia.ordemDeServicoId());
         if (!ordem.itemPendenteDeServicoAprovado(itemDoServicoId)) {
             throw new IllegalStateException("Compra exige Item do Serviço pendente e Serviço da OS aprovado");
         }
@@ -61,7 +61,7 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
         ReferenciaPedidoDeCompra referencia = referenciaPedido(pedidoDeCompraId);
         ReferenciaItemDoServico item = ordens.buscarReferenciaDoItem(referencia.itemDoServicoId())
                 .orElseThrow(() -> new IllegalStateException("Item do Serviço do pedido não foi encontrado"));
-        OrdemDeServico ordem = ordem(item.ordemDeServicoId());
+        OrdemDeServico ordem = ordemParaAtualizacao(item.ordemDeServicoId());
         if (!ordem.itemPendenteDeServicoAprovado(referencia.itemDoServicoId())) {
             throw new IllegalStateException("Recebimento exige Item do Serviço pendente e Serviço da OS aprovado");
         }
@@ -82,8 +82,9 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
         return new DadosPedidoDeCompra(pedido.id(), pedido.itemDoServicoId(), pedido.quantidade(), pedido.status());
     }
 
-    private OrdemDeServico ordem(UUID id) {
-        return ordens.buscarPorId(id).orElseThrow(() -> new RecursoCompraNaoEncontradoException("Ordem de Serviço não encontrada"));
+    private OrdemDeServico ordemParaAtualizacao(UUID id) {
+        return ordens.buscarParaAtualizacao(id)
+                .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Ordem de Serviço não encontrada"));
     }
 
     private ItemEstoque estoque(UUID id) {
