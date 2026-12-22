@@ -66,6 +66,8 @@ cp infra/local/.local.example infra/local/.local
 
 O arquivo `infra/local/.local` é ignorado pelo Git e contém as configurações compartilhadas pelo banco, pela aplicação e pelas migrations. Os valores de exemplo são exclusivos para desenvolvimento local. Escreva os valores de forma compatível com Bash e Docker Compose e carregue apenas arquivos confiáveis, pois `source` executa seu conteúdo no shell.
 
+Preencha `SEGREDO_JWT` com uma chave aleatória codificada em Base64, com pelo menos 32 bytes antes da codificação. Por exemplo, `openssl rand -base64 32` gera um valor para desenvolvimento local. Para provisionar a primeira conta administrativa na inicialização, preencha também `USUARIO_ADMINISTRADOR_INICIAL` e `SENHA_ADMINISTRADOR_INICIAL`; a senha deve ter pelo menos 12 caracteres. Essas duas variáveis podem ser removidas do arquivo depois que a conta for criada.
+
 ### Aplicação e banco com Docker Compose
 
 Inicie a aplicação e o PostgreSQL a partir da raiz do projeto:
