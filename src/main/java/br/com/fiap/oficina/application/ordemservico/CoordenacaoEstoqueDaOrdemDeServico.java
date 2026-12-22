@@ -22,11 +22,14 @@ import java.util.stream.Collectors;
 public final class CoordenacaoEstoqueDaOrdemDeServico implements GestaoItensDaOrdemDeServico {
     private final RepositorioOrdensDeServico ordens;
     private final RepositorioItensEstoque itensEstoque;
+    private final PublicacaoDeNotificacoesDaOrdem notificacoes;
 
     public CoordenacaoEstoqueDaOrdemDeServico(RepositorioOrdensDeServico ordens,
-                                               RepositorioItensEstoque itensEstoque) {
+                                               RepositorioItensEstoque itensEstoque,
+                                               PublicacaoDeNotificacoesDaOrdem notificacoes) {
         this.ordens = ordens;
         this.itensEstoque = itensEstoque;
+        this.notificacoes = notificacoes;
     }
 
     @Override
@@ -79,9 +82,11 @@ public final class CoordenacaoEstoqueDaOrdemDeServico implements GestaoItensDaOr
             UUID ordemId,
             Function<OrdemDeServico, List<ResultadoDoCancelamentoDoItemDoServico>> cancelamento) {
         OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
+        var estadoAnterior = notificacoes.capturar(ordem);
         List<ResultadoDoCancelamentoDoItemDoServico> resultados = cancelamento.apply(ordem);
         ordens.salvar(ordem);
         aplicarConsequenciasNoEstoque(resultados);
+        notificacoes.registrarAlteracoes(ordem, estadoAnterior);
     }
 
     private void aplicarConsequenciasNoEstoque(List<ResultadoDoCancelamentoDoItemDoServico> resultados) {
