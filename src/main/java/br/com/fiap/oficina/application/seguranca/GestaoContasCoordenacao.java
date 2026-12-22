@@ -70,6 +70,34 @@ public final class GestaoContasCoordenacao implements GestaoContas {
 
     @Override
     @TransacaoDeLeitura
+    public boolean senhaInicialPendente(String nomeUsuario) {
+        return contas.senhaInicialPendente(normalizarUsuario(nomeUsuario));
+    }
+
+    @Override
+    @TransacaoDeEscrita
+    public void alterarPropriaSenha(String nomeUsuario, String senhaNova) {
+        String usuarioNormalizado = normalizarUsuario(nomeUsuario);
+        if (senhaNova == null || senhaNova.length() < 12) {
+            throw new IllegalArgumentException("Nova senha deve conter ao menos 12 caracteres");
+        }
+        String hashAtual = contas.hashSenha(usuarioNormalizado)
+                .orElseThrow(() -> new IllegalArgumentException("Conta não encontrada"));
+        if (codificador.corresponde(senhaNova, hashAtual)) {
+            throw new IllegalArgumentException("A nova senha deve ser diferente da senha atual");
+        }
+        if (!contas.atualizarSenha(usuarioNormalizado, hashAtual, codificador.codificar(senhaNova))) {
+            throw new IllegalStateException("A Conta foi alterada durante a troca de senha");
+        }
+    }
+
+    private String normalizarUsuario(String nomeUsuario) {
+        if (nomeUsuario == null || nomeUsuario.isBlank()) throw new IllegalArgumentException("Usuário é obrigatório");
+        return nomeUsuario.strip().toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    @TransacaoDeLeitura
     public List<DadosConta> listar() {
         return contas.listar();
     }

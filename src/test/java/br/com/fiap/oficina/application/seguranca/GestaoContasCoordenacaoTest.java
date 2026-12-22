@@ -5,6 +5,7 @@ import br.com.fiap.oficina.application.port.out.RepositorioContas;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -54,5 +55,36 @@ class GestaoContasCoordenacaoTest {
                 () -> gestao.criarParaCliente(" Ana ", "SenhaInicialSegura123", UUID.randomUUID()));
 
         verify(repositorio, never()).salvarParaCliente(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void informaSeContaAindaPrecisaTrocarSenhaInicial() {
+        when(repositorio.senhaInicialPendente("ana")).thenReturn(true);
+
+        assertEquals(true, gestao.senhaInicialPendente(" Ana "));
+        verify(repositorio).senhaInicialPendente("ana");
+    }
+
+    @Test
+    void trocaSenhaInicialERemoveObrigacao() {
+        when(repositorio.hashSenha("ana")).thenReturn(Optional.of("hash-anterior"));
+        when(codificador.corresponde("SenhaNovaSegura123", "hash-anterior")).thenReturn(false);
+        when(codificador.codificar("SenhaNovaSegura123")).thenReturn("hash-novo");
+        when(repositorio.atualizarSenha("ana", "hash-anterior", "hash-novo")).thenReturn(true);
+
+        gestao.alterarPropriaSenha(" Ana ", "SenhaNovaSegura123");
+
+        verify(repositorio).atualizarSenha("ana", "hash-anterior", "hash-novo");
+    }
+
+    @Test
+    void naoAceitaReutilizarSenhaAtual() {
+        when(repositorio.hashSenha("ana")).thenReturn(Optional.of("hash-anterior"));
+        when(codificador.corresponde("SenhaAtualSegura123", "hash-anterior")).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> gestao.alterarPropriaSenha("ana", "SenhaAtualSegura123"));
+
+        verify(repositorio, never()).atualizarSenha(any(), any(), any());
     }
 }
