@@ -8,7 +8,7 @@ Desenvolver o MVP de um sistema de atendimento e execução de serviços para um
 
 O sistema pretende apoiar o cadastro de clientes, veículos, serviços, peças e insumos, além da criação e do acompanhamento de ordens de serviço (OS). O escopo inclui geração e aprovação de orçamentos, controle de estoque, autorização de reparos adicionais e consulta do andamento pelo cliente.
 
-O fluxo principal previsto para a OS é: **Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue**. A matriz completa de transições e os casos em aberto ainda precisam de validação pelo time.
+O fluxo principal previsto para a OS é: **Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue**. A [matriz de transições](docs/matriz-transicoes-os.md) reúne as regras consolidadas, e os assuntos que ainda aguardam decisão estão em [Pontos em aberto](docs/pontos-abertos.md).
 
 O projeto está em fase inicial. O cadastro e a consulta de clientes estão disponíveis por API; os casos de uso de veículos estão disponíveis por portas de aplicação.
 
@@ -182,13 +182,13 @@ O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando s
 
 ## Autenticação e credenciais de demonstração
 
-Configure `SEGREDO_JWT` com uma chave aleatória em Base64 de pelo menos 32 bytes. Para criar a primeira conta administrativa na inicialização, configure também `USUARIO_ADMINISTRADOR_INICIAL` e `SENHA_ADMINISTRADOR_INICIAL` (mínimo de 12 caracteres). Remova essas duas variáveis depois que a conta for provisionada. Nenhuma senha ou chave padrão é incluída no repositório.
+Configure `SEGREDO_JWT` com uma chave aleatória em Base64 de pelo menos 32 bytes. Para criar a primeira conta administrativa na inicialização, configure também `USUARIO_ADMINISTRADOR_INICIAL` e `SENHA_ADMINISTRADOR_INICIAL` (mínimo de 12 caracteres). Remova essas duas variáveis depois que a conta for provisionada. Toda conta, inclusive a inicial, deve trocar a senha no primeiro acesso; enquanto a troca estiver pendente, só a alteração da própria senha é permitida. Nenhuma senha ou chave padrão é incluída no repositório.
 
-Contas obtêm um token com `POST /api/autenticacao/login`, enviando `nomeUsuario` e `senha`. A resposta contém `tokenAcesso`, `tipoToken`, `validadeEmSegundos`, `papeis` e `escopos`. Envie `tokenAcesso` nas chamadas protegidas como `Authorization: Bearer <tokenAcesso>`. O token dura 15 minutos por padrão; configure `VALIDADE_JWT_SEGUNDOS` se o ambiente precisar de outra validade.
+Contas obtêm um token com `POST /api/autenticacao/login`, enviando `nomeUsuario` e `senha`. A resposta contém `tokenAcesso`, `tipoToken`, `validadeEmSegundos`, `papeis`, `escopos` e informa se a senha inicial precisa ser trocada. Envie `tokenAcesso` nas chamadas protegidas como `Authorization: Bearer <tokenAcesso>`. O token dura 15 minutos por padrão; configure `VALIDADE_JWT_SEGUNDOS` se o ambiente precisar de outra validade.
 
-Contas podem ser criadas por `POST /api/administracao/contas`, enviando `nomeUsuario`, `senhaInicial` e `papeis`. A operação exige o escopo `conta:criar` e papéis cadastrados (`ADMINISTRADOR`, `ATENDENTE`, `MECANICO`, `ESTOQUISTA`). `GET /api/administracao/contas` exige `conta:consultar`. Cada método de controller declara o escopo exigido com `@Secured`; a configuração HTTP exige autenticação para a API. As permissões efetivas vêm dos papéis; não são concedidos escopos diretamente às contas.
+Contas administrativas podem ser criadas por `POST /api/administracao/contas`, enviando `nomeUsuario`, `senhaInicial` e `papeis`. A operação exige o escopo `conta:criar` e papéis administrativos cadastrados (`ADMINISTRADOR`, `ATENDENTE`, `MECANICO`, `ESTOQUISTA`). `GET /api/administracao/contas` exige `conta:consultar`. Ao cadastrar um cliente, o atendente também informa `nomeUsuario` e `senhaInicial`; o sistema cria uma Conta vinculada ao Cliente com papel `CLIENTE`. Cada método de controller declara o escopo exigido com `@Secured`; a configuração HTTP exige autenticação para a API. As permissões efetivas vêm dos papéis; não são concedidos escopos diretamente às contas.
 
-As decisões do cliente sobre orçamento e o acompanhamento individual da própria OS não aceitam papéis profissionais. Essas rotas permanecem bloqueadas até a definição de uma forma própria de identificar o cliente.
+O papel `CLIENTE` permite decidir o orçamento e consultar somente as OS vinculadas ao Cliente da Conta autenticada. O fluxo SSE `GET /api/notificacoes` entrega eventos novos das OS desse cliente quando muda o status da ordem ou quando um Serviço da OS é incluído, recebe uma decisão, inicia ou conclui sua execução. O fluxo não repete eventos após reconexão; as consultas autenticadas continuam disponíveis para recuperar o estado atual. A decisão de acesso está na [ADR-006](docs/adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md) e o canal de notificação na [ADR-007](docs/adr/ADR-007-notificacoes-cliente-sse.md).
 
 ## Coleção Bruno
 
@@ -213,7 +213,7 @@ A coleção versionável da API fica em [`bruno/`](bruno/README.md). Ela cobre o
 └── pom.xml               # Configuração Maven do projeto
 ```
 
-## Documentação DDD
+## Documentação DDD e arquitetura
 
 - [Linguagem ubíqua](docs/ddd/linguagem-ubiqua.md)
 - [Modelo de domínio](docs/ddd/modelo-de-dominio.md)
@@ -222,5 +222,7 @@ A coleção versionável da API fica em [`bruno/`](bruno/README.md). Ela cobre o
 - [Matriz de transições da OS](docs/matriz-transicoes-os.md)
 - [Requisitos funcionais](docs/requisitos-funcionais.md)
 - [Tech Challenge — Fase 1](docs/fase-1-tech-challenge.md)
+- [ADR-006 — Autorização baseada em papéis e escopos](docs/adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md)
+- [ADR-007 — Notificações do cliente por SSE](docs/adr/ADR-007-notificacoes-cliente-sse.md)
 
 ## Vídeo da entrega

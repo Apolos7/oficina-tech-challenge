@@ -11,7 +11,8 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | Termo | Definição | Não usar como sinônimo |
 | --- | --- | --- |
 | **Oficina** | Estabelecimento que recebe veículos e executa serviços de manutenção e reparo. | Loja, assistência. |
-| **Cliente** | Pessoa física ou jurídica identificada por CPF ou CNPJ, responsável pelo veículo e pela decisão sobre o orçamento. | Usuário, consumidor. |
+| **Cliente** | Pessoa física ou jurídica identificada por CPF ou CNPJ, responsável pelo veículo e pela decisão sobre o orçamento. Acessa as operações destinadas a ele por uma Conta vinculada. | Usuário, consumidor. |
+| **Conta** | Credencial de acesso identificada por `nomeUsuario`, com papéis e escopos. Uma Conta com papel `CLIENTE` referencia o Cliente autorizado; a Conta e o Cliente são conceitos distintos. Toda Conta exige troca da senha inicial antes de outras operações. | Cliente. |
 | **CPF/CNPJ** | Documento usado para identificar o cliente, sujeito à política de validação de CPF/CNPJ. | Documento sem validação. |
 | **Veículo** | Bem atendido pela oficina, identificado pela placa e associado a um cliente. Contém, no mínimo, placa, marca, modelo e ano. | Carro, automóvel. |
 | **Placa** | Identificador do veículo nos formatos tradicional (`LLLNNNN`) ou Mercosul (`LLLNLNN`). | Código do veículo. |
@@ -20,7 +21,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Priorização da OS** | Ordenação manual e opcional de OS aprovadas pelo atendente, conforme decisões externas ao sistema. O sistema não calcula critérios ou pontuações, e priorizar não condiciona o início da execução. | Status da OS, priorização automática. |
 | **Serviço solicitado** | Serviço relatado pelo cliente e incluído na OS enquanto ela está **Recebida**, antes do diagnóstico. | Serviço adicional, serviço executado. |
 | **Serviço** | Atividade oferecida pela oficina e cadastrada no catálogo para compor o orçamento. Não é definido como agregado. | Peça, insumo. |
-| **Serviço da OS** | Serviço incluído em uma ordem, com os dados e preço aplicados ao atendimento; pertence ao agregado Ordem de Serviço. Indica se é adicional e sua situação orçamentária: `PENDENTE`, `APROVADO` ou `RECUSADO`. | Cadastro do serviço. |
+| **Serviço da OS** | Serviço incluído em uma ordem, com os dados e preço aplicados ao atendimento; pertence ao agregado Ordem de Serviço. Indica se é adicional e sua situação orçamentária: `PENDENTE`, `APROVADO` ou `RECUSADO`; seu início e sua conclusão de execução também podem ser comunicados ao cliente. | Cadastro do serviço. |
 | **Item do serviço** | Peça ou insumo necessário a um serviço da OS, com identificador UUID próprio, referência ao item de estoque, quantidade e estado no atendimento. Na inclusão fica reservado se houver saldo para a quantidade total ou pendente se não houver; nunca há reserva parcial. | Item de estoque. |
 | **Item do serviço cancelado** | Item reservado ou pendente que permanece na OS para rastreio. Durante cada diagnóstico, antes de enviar o orçamento da rodada atual, o usuário pode cancelá-lo se estiver ligado a um Serviço da OS ainda não aprovado. O sistema também cancela itens quando o orçamento inicial é rejeitado ou quando um Serviço da OS adicional é recusado. Uma reserva cancelada retorna ao saldo livre; uma pendência cancelada deixa de ser atendida pela OS. | Item excluído por erro de cadastro. |
 | **Peça** | Item físico de estoque que pode compor e ser consumido na execução de uma OS. | Serviço. |
@@ -39,7 +40,7 @@ O termo preferencial deve ser adotado tanto no singular quanto no plural, evitan
 | **Execução** | Etapa em que o mecânico realiza os serviços autorizados e registra o uso efetivo dos itens reservados. | Diagnóstico. |
 | **Entrega** | Ato de devolver o veículo ao cliente identificado, após a finalização da OS. | Finalização. |
 | **Histórico da OS** | Consulta de fatos relacionados a uma OS a partir dos dados transacionais, dos registros de auditoria e dos logs da aplicação, com estratégia de auditoria ainda a definir. Os fatos de negócio apresentados e a forma de consulta ainda precisam ser definidos. | Status atual. |
-| **Notificação** | Comunicação ao cliente sobre marcos da OS, incluindo recebimento, diagnóstico, situação aguardando aprovação, execução, finalização e entrega; canal e integração ainda precisam ser definidos. | Alteração de status. |
+| **Notificação** | Evento enviado ao Cliente por SSE quando muda o status de uma OS, um Serviço da OS é incluído, recebe uma decisão, inicia ou conclui sua execução. O cliente recebe eventos novos das próprias OS enquanto estiver conectado; a consulta por API apresenta o estado atual. | Alteração de status isolada, mensagem para outro cliente. |
 
 ## Ciclo de vida da Ordem de Serviço
 
@@ -65,7 +66,7 @@ O fluxo associa a execução à aprovação do orçamento e a entrega à finaliz
 | **Atendente** | Identifica ou cadastra cliente e veículo; cria, recebe, prioriza e entrega a OS. |
 | **Mecânico** | Registra diagnóstico; inclui itens e serviços; executa e finaliza a OS; identifica reparos adicionais. |
 | **Estoquista** | Controla estoque, registra pendências, gera pedidos de compra e registra recebimentos. |
-| **Cliente** | Consulta o andamento da OS, avalia orçamentos, autoriza reparos adicionais e retira o veículo. |
+| **Cliente** | Autentica-se por uma Conta vinculada, consulta as próprias OS, avalia orçamentos, autoriza reparos adicionais, recebe notificações de OS e Serviços da OS e retira o veículo. |
 
 ## Contexto delimitado
 
