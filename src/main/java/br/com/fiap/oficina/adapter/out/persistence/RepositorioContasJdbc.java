@@ -60,6 +60,11 @@ public final class RepositorioContasJdbc implements RepositorioContas {
                 hashNovo, nomeUsuario, hashAtual) == 1;
     }
 
+    @Override public Optional<UUID> clienteIdVinculado(String nomeUsuario) {
+        return jdbc.query("SELECT cliente_id FROM conta WHERE lower(nome_usuario) = lower(?) AND cliente_id IS NOT NULL",
+                (rs, row) -> rs.getObject("cliente_id", UUID.class), nomeUsuario).stream().findFirst();
+    }
+
     @Override public List<DadosConta> listar() {
         return jdbc.query("SELECT c.id, c.nome_usuario, c.ativa, cp.codigo_papel FROM conta c "
                         + "LEFT JOIN conta_papel cp ON cp.conta_id = c.id ORDER BY c.nome_usuario, cp.codigo_papel",
