@@ -9,4 +9,5 @@ public final class CodificadorDeSenhaBCrypt implements CodificadorDeSenha {
     public CodificadorDeSenhaBCrypt(PasswordEncoder codificador) { this.codificador = codificador; }
 
     @Override public String codificar(String senha) { return codificador.encode(senha); }
+    @Override public boolean corresponde(String senha, String hash) { return codificador.matches(senha, hash); }
 }

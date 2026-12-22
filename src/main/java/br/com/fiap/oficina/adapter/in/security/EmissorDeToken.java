@@ -32,7 +32,7 @@ public final class EmissorDeToken {
         this.validadeEmSegundos = validadeEmSegundos;
     }
 
-    public DadosToken emitir(Authentication autenticacao) {
+    public DadosToken emitir(Authentication autenticacao, boolean trocaSenhaObrigatoria) {
         Instant agora = Instant.now();
         List<String> papeis = autenticacao.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .filter(autoridade -> autoridade.startsWith("ROLE_")).map(autoridade -> autoridade.substring(5)).sorted().toList();
@@ -45,12 +45,13 @@ public final class EmissorDeToken {
                 .subject(autenticacao.getName())
                 .claim("papeis", papeis)
                 .claim("scope", String.join(" ", escopos))
+                .claim("trocaSenhaObrigatoria", trocaSenhaObrigatoria)
                 .build();
         String valorToken = codificadorJwt.encode(JwtEncoderParameters.from(
                 JwsHeader.with(MacAlgorithm.HS256).build(), reivindicacoes)).getTokenValue();
-        return new DadosToken(valorToken, "Bearer", validadeEmSegundos, papeis, escopos);
+        return new DadosToken(valorToken, "Bearer", validadeEmSegundos, papeis, escopos, trocaSenhaObrigatoria);
     }
 
     public record DadosToken(String tokenAcesso, String tipoToken, long validadeEmSegundos,
-                             List<String> papeis, List<String> escopos) { }
+                             List<String> papeis, List<String> escopos, boolean trocaSenhaObrigatoria) { }
 }
