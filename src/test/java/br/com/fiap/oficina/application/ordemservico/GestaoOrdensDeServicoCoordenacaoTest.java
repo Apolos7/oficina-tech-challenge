@@ -38,7 +38,7 @@ class GestaoOrdensDeServicoCoordenacaoTest {
     void preparar() {
         when(clientes.buscarPorId(cliente.id())).thenReturn(Optional.of(cliente));
         when(servicos.buscarPorId(servico.id())).thenReturn(Optional.of(servico));
-        when(ordens.buscarPorId(any())).thenAnswer(invocacao -> Optional.ofNullable(persistida.get()));
+        when(ordens.buscarParaAtualizacao(any())).thenAnswer(invocacao -> Optional.ofNullable(persistida.get()));
         doAnswer(invocacao -> {
             persistida.set(invocacao.getArgument(0));
             return null;
@@ -88,7 +88,7 @@ class GestaoOrdensDeServicoCoordenacaoTest {
         UUID itemEstoqueId = UUID.randomUUID();
         ItemEstoque itemEstoque = ItemEstoque.restaurar(itemEstoqueId, "Filtro", ItemEstoque.Tipo.PECA,
                 0, List.of(), List.of());
-        when(estoque.buscarPorId(itemEstoqueId)).thenReturn(Optional.of(itemEstoque));
+        when(estoque.buscarParaAtualizacao(itemEstoqueId)).thenReturn(Optional.of(itemEstoque));
         gestao.iniciarDiagnostico(ordemId);
         var item = persistida.get().adicionarItem(servicoDaOsId, itemEstoqueId, 1, BigDecimal.ONE);
         persistida.get().registrarItemReservado(servicoDaOsId, item.id());

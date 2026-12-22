@@ -37,6 +37,7 @@ class GerenciamentoEstoqueTest {
         UUID id = UUID.randomUUID();
         ItemEstoque item = ItemEstoque.restaurar(id, "Óleo", ItemEstoque.Tipo.INSUMO, 5, List.of(), List.of());
         when(repositorio.buscarPorId(id)).thenReturn(Optional.of(item));
+        when(repositorio.buscarParaAtualizacao(id)).thenReturn(Optional.of(item));
         when(repositorio.listar()).thenReturn(List.of(item));
 
         assertEquals("Óleo", gestao.consultar(id).orElseThrow().descricao());
@@ -51,7 +52,7 @@ class GerenciamentoEstoqueTest {
     void registraEntradaERecusaAlteracaoDeItemInexistente() {
         UUID id = UUID.randomUUID();
         ItemEstoque item = ItemEstoque.restaurar(id, "Óleo", ItemEstoque.Tipo.INSUMO, 5, List.of(), List.of());
-        when(repositorio.buscarPorId(id)).thenReturn(Optional.of(item));
+        when(repositorio.buscarParaAtualizacao(id)).thenReturn(Optional.of(item));
 
         assertEquals(7, gestao.registrarEntrada(id, 2).quantidadeDisponivel());
         assertThrows(IllegalArgumentException.class, () -> gestao.registrarEntrada(id, 0));
