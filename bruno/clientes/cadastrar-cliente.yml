@@ -19,7 +19,9 @@ http:
         "nome": "Cliente Bruno",
         "documento": "{{documentoCliente}}",
         "email": "bruno.cliente@example.com",
-        "telefone": "71999999999"
+        "telefone": "71999999999",
+        "nomeUsuario": "{{process.env.BRUNO_CLIENTE_USERNAME}}",
+        "senhaInicial": "{{process.env.BRUNO_SENHA_INICIAL_CLIENTE}}"
       }
 
 runtime:

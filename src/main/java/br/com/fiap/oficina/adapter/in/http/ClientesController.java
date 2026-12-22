@@ -32,12 +32,13 @@ public class ClientesController {
     @Operation(summary = "Cadastrar cliente", responses = {
             @ApiResponse(responseCode = "201", description = "Cliente cadastrado"),
             @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(schema = @Schema(implementation = ErroApi.class))),
-            @ApiResponse(responseCode = "409", description = "Documento já cadastrado", content = @Content(schema = @Schema(implementation = ErroApi.class)))
+            @ApiResponse(responseCode = "409", description = "Documento ou nome de usuário já cadastrado", content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
     @Secured("cliente:cadastrar")
     @PostMapping
     public ResponseEntity<DadosCliente> cadastrar(@RequestBody CadastroCliente requisicao, UriComponentsBuilder uri) {
-        DadosCliente cliente = clientes.cadastrar(requisicao.nome(), requisicao.documento(), requisicao.email(), requisicao.telefone());
+        DadosCliente cliente = clientes.cadastrar(requisicao.nome(), requisicao.documento(), requisicao.email(),
+                requisicao.telefone(), requisicao.nomeUsuario(), requisicao.senhaInicial());
         return ResponseEntity.created(uri.path("/api/clientes").queryParam("documento", cliente.documento()).build().toUri())
                 .cacheControl(CacheControl.noStore()).body(cliente);
     }
@@ -67,6 +68,7 @@ public class ClientesController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(cliente);
     }
 
-    public record CadastroCliente(String nome, String documento, String email, String telefone) { }
+    public record CadastroCliente(String nome, String documento, String email, String telefone,
+                                  String nomeUsuario, String senhaInicial) { }
     public record AtualizacaoCliente(String nome, String email, String telefone) { }
 }

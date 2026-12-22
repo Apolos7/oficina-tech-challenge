@@ -35,6 +35,14 @@ public final class RepositorioContasJdbc implements RepositorioContas {
                 id, papel));
     }
 
+    @Override public void salvarParaCliente(UUID id, String nomeUsuario, String hashSenha, UUID clienteId,
+                                             Set<String> papeis) {
+        jdbc.update("INSERT INTO conta (id, nome_usuario, hash_senha, ativa, cliente_id) VALUES (?, ?, ?, TRUE, ?)",
+                id, nomeUsuario, hashSenha, clienteId);
+        papeis.forEach(papel -> jdbc.update("INSERT INTO conta_papel (conta_id, codigo_papel) VALUES (?, ?)",
+                id, papel));
+    }
+
     @Override public List<DadosConta> listar() {
         return jdbc.query("SELECT c.id, c.nome_usuario, c.ativa, cp.codigo_papel FROM conta c "
                         + "LEFT JOIN conta_papel cp ON cp.conta_id = c.id ORDER BY c.nome_usuario, cp.codigo_papel",

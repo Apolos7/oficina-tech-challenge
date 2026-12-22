@@ -10,5 +10,6 @@ public interface RepositorioContas {
     boolean existeAdministrador();
     boolean papeisExistem(Set<String> papeis);
     void salvar(UUID id, String nomeUsuario, String hashSenha, Set<String> papeis);
+    void salvarParaCliente(UUID id, String nomeUsuario, String hashSenha, UUID clienteId, Set<String> papeis);
     List<DadosConta> listar();
 }
