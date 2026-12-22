@@ -111,7 +111,7 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     public void registrarConsumoItem(UUID ordemId, UUID servicoDaOsId, UUID itemDoServicoId) {
         OrdemDeServico ordem = ordem(ordemId);
         ResultadoDoConsumoDoItemDoServico resultado = ordem.registrarItemUtilizado(servicoDaOsId, itemDoServicoId);
-        var estoque = itensEstoque.buscarPorId(resultado.itemEstoqueId())
+        var estoque = itensEstoque.buscarParaAtualizacao(resultado.itemEstoqueId())
                 .orElseThrow(() -> new IllegalArgumentException("Item de Estoque não encontrado"));
         ordens.salvar(ordem);
         itensEstoque.salvar(estoque);

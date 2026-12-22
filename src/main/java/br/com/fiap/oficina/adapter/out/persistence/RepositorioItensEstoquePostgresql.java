@@ -20,6 +20,11 @@ public final class RepositorioItensEstoquePostgresql implements RepositorioItens
 
     @Override
     public Optional<ItemEstoque> buscarPorId(UUID id) {
+        return buscar(id, false);
+    }
+
+    @Override
+    public Optional<ItemEstoque> buscarParaAtualizacao(UUID id) {
         return buscar(id, true);
     }
 

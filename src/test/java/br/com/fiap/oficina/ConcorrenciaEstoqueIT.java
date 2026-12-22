@@ -140,6 +140,9 @@ class ConcorrenciaEstoqueIT {
                     @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                         return estoques.buscarPorId(id);
                     }
+                    @Override public Optional<ItemEstoque> buscarParaAtualizacao(UUID id) {
+                        return estoques.buscarParaAtualizacao(id);
+                    }
                     @Override public List<ItemEstoque> listar() { return estoques.listar(); }
                     @Override public Optional<ReferenciaPedidoDeCompra>
                     buscarReferenciaDoPedido(UUID pedidoId) {

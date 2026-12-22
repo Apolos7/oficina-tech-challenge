@@ -67,7 +67,7 @@ public final class GerenciamentoEstoque implements GestaoEstoque {
     }
 
     private ItemEstoque item(UUID id) {
-        return repositorio.buscarPorId(id).orElseThrow(ItemEstoqueNaoEncontradoException::new);
+        return repositorio.buscarParaAtualizacao(id).orElseThrow(ItemEstoqueNaoEncontradoException::new);
     }
 
     private static DadosItemEstoque dados(ItemEstoque item) {

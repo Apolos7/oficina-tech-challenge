@@ -153,6 +153,9 @@ class PersistenciaOrdemServicoEstoqueIT {
             @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                 return repositorioEstoque.buscarPorId(id);
             }
+            @Override public Optional<ItemEstoque> buscarParaAtualizacao(UUID id) {
+                return repositorioEstoque.buscarParaAtualizacao(id);
+            }
             @Override public List<ItemEstoque> listar() { return repositorioEstoque.listar(); }
             @Override public Optional<ReferenciaPedidoDeCompra> buscarReferenciaDoPedido(UUID pedidoId) {
                 return repositorioEstoque.buscarReferenciaDoPedido(pedidoId);
@@ -522,6 +525,9 @@ class PersistenciaOrdemServicoEstoqueIT {
                 new RepositorioItensEstoque() {
                     @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                         return repositorioEstoque.buscarPorId(id);
+                    }
+                    @Override public Optional<ItemEstoque> buscarParaAtualizacao(UUID id) {
+                        return repositorioEstoque.buscarParaAtualizacao(id);
                     }
                     @Override public List<ItemEstoque> listar() { return repositorioEstoque.listar(); }
                     @Override public Optional<ReferenciaPedidoDeCompra>

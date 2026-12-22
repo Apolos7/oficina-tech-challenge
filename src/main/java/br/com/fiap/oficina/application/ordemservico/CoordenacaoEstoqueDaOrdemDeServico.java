@@ -127,7 +127,7 @@ public final class CoordenacaoEstoqueDaOrdemDeServico implements GestaoItensDaOr
     }
 
     private ItemEstoque estoque(UUID id) {
-        return itensEstoque.buscarPorId(Objects.requireNonNull(id, "Item de Estoque é obrigatório"))
+        return itensEstoque.buscarParaAtualizacao(Objects.requireNonNull(id, "Item de Estoque é obrigatório"))
                 .orElseThrow(() -> new IllegalArgumentException("Item de Estoque não encontrado"));
     }
 }
