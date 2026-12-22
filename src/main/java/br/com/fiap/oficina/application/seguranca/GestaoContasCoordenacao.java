@@ -8,6 +8,7 @@ import br.com.fiap.oficina.application.port.out.CodificadorDeSenha;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -89,6 +90,12 @@ public final class GestaoContasCoordenacao implements GestaoContas {
         if (!contas.atualizarSenha(usuarioNormalizado, hashAtual, codificador.codificar(senhaNova))) {
             throw new IllegalStateException("A Conta foi alterada durante a troca de senha");
         }
+    }
+
+    @Override
+    @TransacaoDeLeitura
+    public Optional<UUID> clienteIdVinculado(String nomeUsuario) {
+        return contas.clienteIdVinculado(normalizarUsuario(nomeUsuario));
     }
 
     private String normalizarUsuario(String nomeUsuario) {

@@ -15,5 +15,6 @@ public interface RepositorioContas {
     boolean senhaInicialPendente(String nomeUsuario);
     Optional<String> hashSenha(String nomeUsuario);
     boolean atualizarSenha(String nomeUsuario, String hashAtual, String hashNovo);
+    Optional<UUID> clienteIdVinculado(String nomeUsuario);
     List<DadosConta> listar();
 }

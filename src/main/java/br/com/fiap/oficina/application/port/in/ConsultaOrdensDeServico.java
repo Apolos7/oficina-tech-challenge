@@ -10,5 +10,7 @@ import java.util.UUID;
 public interface ConsultaOrdensDeServico {
     List<DadosConsultaOS.Resumo> listar(UUID clienteId, UUID veiculoId, OrdemDeServico.Status status);
     Optional<DadosConsultaOS> consultar(UUID id);
+    Optional<DadosConsultaOS> consultar(UUID id, UUID clienteId);
+    boolean pertenceCliente(UUID ordemId, UUID clienteId);
     Optional<List<DadosVinculoItemEstoque>> consultarVinculosDoItemEstoque(UUID itemEstoqueId);
 }
