@@ -24,20 +24,48 @@ public final class GestaoContasCoordenacao implements GestaoContas {
     @Override
     @TransacaoDeEscrita
     public DadosConta criar(String nomeUsuario, String senhaInicial, List<String> papeis) {
+        Set<String> papeisNormalizados = normalizarPapeis(papeis);
+        if (papeisNormalizados.contains("CLIENTE")) {
+            throw new IllegalArgumentException("O papel CLIENTE só pode ser atribuído durante o cadastro do cliente");
+        }
+        return criarConta(nomeUsuario, senhaInicial, papeisNormalizados, null);
+    }
+
+    @Override
+    @TransacaoDeEscrita
+    public DadosConta criarParaCliente(String nomeUsuario, String senhaInicial, UUID clienteId) {
+        Objects.requireNonNull(clienteId, "Cliente é obrigatório");
+        return criarConta(nomeUsuario, senhaInicial, Set.of("CLIENTE"), clienteId);
+    }
+
+    private DadosConta criarConta(String nomeUsuario, String senhaInicial, Set<String> papeisNormalizados,
+                                  UUID clienteId) {
         if (nomeUsuario == null || nomeUsuario.isBlank()) throw new IllegalArgumentException("Usuário é obrigatório");
         if (senhaInicial == null || senhaInicial.length() < 12) {
             throw new IllegalArgumentException("Senha inicial deve conter ao menos 12 caracteres");
         }
-        Objects.requireNonNull(papeis, "Papéis são obrigatórios");
-        Set<String> papeisNormalizados = papeis.stream().map(String::strip).map(papel -> papel.toUpperCase(Locale.ROOT))
-                .collect(Collectors.toUnmodifiableSet());
-        if (papeisNormalizados.isEmpty()) throw new IllegalArgumentException("Ao menos um papel é obrigatório");
         String usuarioNormalizado = nomeUsuario.strip().toLowerCase(Locale.ROOT);
-        if (contas.existeUsuario(usuarioNormalizado)) throw new IllegalArgumentException("Usuário já cadastrado");
+        if (contas.existeUsuario(usuarioNormalizado)) throw new NomeUsuarioJaCadastradoException();
         if (!contas.papeisExistem(papeisNormalizados)) throw new IllegalArgumentException("Papel desconhecido");
         UUID id = UUID.randomUUID();
-        contas.salvar(id, usuarioNormalizado, codificador.codificar(senhaInicial), papeisNormalizados);
+        String hashSenha = codificador.codificar(senhaInicial);
+        if (clienteId == null) {
+            contas.salvar(id, usuarioNormalizado, hashSenha, papeisNormalizados);
+        } else {
+            contas.salvarParaCliente(id, usuarioNormalizado, hashSenha, clienteId, papeisNormalizados);
+        }
         return new DadosConta(id, usuarioNormalizado, true, papeisNormalizados.stream().sorted().toList());
+    }
+
+    private Set<String> normalizarPapeis(List<String> papeis) {
+        Objects.requireNonNull(papeis, "Papéis são obrigatórios");
+        Set<String> papeisNormalizados = papeis.stream().map(papel -> {
+                    if (papel == null) throw new IllegalArgumentException("Papel é obrigatório");
+                    return papel.strip().toUpperCase(Locale.ROOT);
+                })
+                .collect(Collectors.toUnmodifiableSet());
+        if (papeisNormalizados.isEmpty()) throw new IllegalArgumentException("Ao menos um papel é obrigatório");
+        return papeisNormalizados;
     }
 
     @Override

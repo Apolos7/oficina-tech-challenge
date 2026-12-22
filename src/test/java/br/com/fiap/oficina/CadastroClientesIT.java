@@ -2,6 +2,7 @@ package br.com.fiap.oficina;
 
 import br.com.fiap.oficina.application.cliente.DadosCliente;
 import br.com.fiap.oficina.application.cliente.DocumentoJaCadastradoException;
+import br.com.fiap.oficina.application.seguranca.NomeUsuarioJaCadastradoException;
 import br.com.fiap.oficina.application.port.in.GestaoClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.domain.Cliente;
@@ -16,10 +17,12 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 import java.util.UUID;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -43,6 +46,8 @@ class CadastroClientesIT {
 
     @BeforeEach
     void limpaClientes() {
+        jdbc.update("DELETE FROM conta_papel");
+        jdbc.update("DELETE FROM conta");
         jdbc.update("DELETE FROM cliente");
     }
 
@@ -53,17 +58,17 @@ class CadastroClientesIT {
 
     @Test
     void persisteConsultaENaoSobrescreveDuplicado() {
-        DadosCliente criado = cadastro.cadastrar("Ana", "529.982.247-25", "ana@example.com", "71999999999");
+        DadosCliente criado = cadastrar("Ana", "529.982.247-25", "ana@example.com", "71999999999");
         assertEquals(criado, cadastro.consultar("52998224725").orElseThrow());
         assertThrows(DocumentoJaCadastradoException.class,
-                () -> cadastro.cadastrar("Outra", "52998224725", "outra@example.com", null));
+                () -> cadastrar("Outra", "52998224725", "outra@example.com", null));
         assertEquals(criado, cadastro.consultar("529.982.247-25").orElseThrow());
         assertTrue(cadastro.consultar("04252011000110").isEmpty());
     }
 
     @Test
     void atualizaNomeEContatoSemAlterarDocumento() {
-        DadosCliente criado = cadastro.cadastrar("Ana", "52998224725", "ana@example.com", null);
+        DadosCliente criado = cadastrar("Ana", "52998224725", "ana@example.com", null);
 
         DadosCliente atualizado = cadastro.atualizar(criado.id(), "Ana Martins", "ana.martins@example.com",
                 "71999999999");
@@ -98,7 +103,7 @@ class CadastroClientesIT {
             pronto.countDown();
             if (!inicio.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Timeout");
             try {
-                cadastro.cadastrar("Ana", "52998224725", "ana@example.com", null);
+                cadastrar("Ana", "52998224725", "ana@example.com", null);
                 return true;
             } catch (DocumentoJaCadastradoException e) {
                 return false;
@@ -132,5 +137,41 @@ class CadastroClientesIT {
             assertNotEquals(primeira.get(10, TimeUnit.SECONDS), segunda.get(10, TimeUnit.SECONDS));
         }
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM cliente", Integer.class));
+    }
+
+    @Test
+    void cadastraContaClienteVinculadaComSenhaProtegida() {
+        String senhaInicial = "SenhaInicialSegura123";
+        DadosCliente cliente = cadastro.cadastrar("Ana", "52998224725", "ana@example.com", null,
+                " Ana.Cliente ", senhaInicial);
+
+        var conta = jdbc.queryForMap("SELECT id, nome_usuario, hash_senha, cliente_id FROM conta WHERE cliente_id = ?",
+                cliente.id());
+
+        assertEquals("ana.cliente", conta.get("nome_usuario"));
+        assertEquals(cliente.id(), conta.get("cliente_id"));
+        assertNotEquals(senhaInicial, conta.get("hash_senha"));
+        assertTrue(new BCryptPasswordEncoder().matches(senhaInicial, (String) conta.get("hash_senha")));
+        assertEquals(List.of("CLIENTE"), jdbc.queryForList(
+                "SELECT codigo_papel FROM conta_papel WHERE conta_id = ?", String.class, conta.get("id")));
+    }
+
+    @Test
+    void nomeDeUsuarioDuplicadoDesfazCadastroDoCliente() {
+        DadosCliente existente = cadastro.cadastrar("Ana", "52998224725", "ana@example.com", null,
+                "cliente-compartilhado", "SenhaInicialSegura123");
+
+        assertThrows(NomeUsuarioJaCadastradoException.class, () -> cadastro.cadastrar("Bia", "04252011000110",
+                "bia@example.com", null, " CLIENTE-COMPARTILHADO ", "SenhaInicialSegura123"));
+
+        assertTrue(cadastro.consultar("04252011000110").isEmpty());
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM cliente", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM conta", Integer.class));
+        assertEquals(existente.id(), jdbc.queryForObject("SELECT cliente_id FROM conta", UUID.class));
+    }
+
+    private DadosCliente cadastrar(String nome, String documento, String email, String telefone) {
+        return cadastro.cadastrar(nome, documento, email, telefone, "cliente-" + UUID.randomUUID(),
+                "SenhaInicialSegura123");
     }
 }

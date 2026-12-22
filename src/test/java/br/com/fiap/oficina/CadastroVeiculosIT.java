@@ -46,6 +46,8 @@ class CadastroVeiculosIT {
     @BeforeEach
     void limpar() {
         jdbc.update("DELETE FROM veiculo");
+        jdbc.update("DELETE FROM conta_papel");
+        jdbc.update("DELETE FROM conta");
         jdbc.update("DELETE FROM cliente");
     }
 
@@ -56,7 +58,7 @@ class CadastroVeiculosIT {
 
     @Test
     void cadastraConsultaEReconstituiAgregado() {
-        UUID id = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        UUID id = cadastrarCliente();
         var primeiro = veiculos.cadastrar(id, "ABC1234", "Fiat", "Uno", 2020);
         var segundo = veiculos.cadastrar(id, "DEF1A23", "Ford", "Ka", 2021);
         assertEquals(primeiro, veiculos.consultar("ABC1234").orElseThrow());
@@ -74,7 +76,7 @@ class CadastroVeiculosIT {
 
     @Test
     void atualizaVeiculoPelaRaizPreservandoIdentidadeEVinculo() {
-        UUID clienteId = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        UUID clienteId = cadastrarCliente();
         var criado = veiculos.cadastrar(clienteId, "ABC1234", "Fiat", "Uno", 2020);
         veiculos.cadastrar(clienteId, "GHI1A23", "Chevrolet", "Onix", 2022);
 
@@ -104,7 +106,7 @@ class CadastroVeiculosIT {
 
     @Test
     void inclusaoIndividualNaoPersisteAlteracoesAdicionaisDoCliente() {
-        UUID id = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        UUID id = cadastrarCliente();
         Cliente cliente = repositorioClientes.buscarPorId(id).orElseThrow();
         cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);
         var inclusao = cliente.prepararInclusaoVeiculo("DEF1234", "Ford", "Ka", 2021);
@@ -115,7 +117,7 @@ class CadastroVeiculosIT {
 
     @Test
     void restricaoDePlacaProtegeInsercoesConcorrentesNoRepositorio() throws Exception {
-        UUID id = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        UUID id = cadastrarCliente();
         Cliente primeiro = repositorioClientes.buscarPorId(id).orElseThrow();
         Cliente segundo = repositorioClientes.buscarPorId(id).orElseThrow();
         var a = primeiro.prepararInclusaoVeiculo("ABC1234", "Fiat", "Uno", 2020);
@@ -148,7 +150,7 @@ class CadastroVeiculosIT {
 
     @Test
     void concorrenciaProtegePlacaEPreservaVeiculosDiferentes() throws Exception {
-        UUID id = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        UUID id = cadastrarCliente();
         assertEquals(1, executarConcorrentes(id, "ABC1234", "ABC1234"));
         assertEquals(2, executarConcorrentes(id, "DEF1234", "GHI1234"));
         Cliente cliente = repositorioClientes.buscarPorId(id).orElseThrow();
@@ -175,5 +177,10 @@ class CadastroVeiculosIT {
             inicio.countDown();
             return (a.get(10, TimeUnit.SECONDS) ? 1 : 0) + (b.get(10, TimeUnit.SECONDS) ? 1 : 0);
         }
+    }
+
+    private UUID cadastrarCliente() {
+        return clientes.cadastrar("Ana", "52998224725", "ana@example.com", null,
+                "cliente-" + UUID.randomUUID(), "SenhaInicialSegura123").id();
     }
 }

@@ -24,7 +24,8 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 class ClientesApiIT {
     private static final String SCHEMA = "api_" + UUID.randomUUID().toString().replace("-", "");
     private static final String CLIENTE = """
-            {"nome":"Ana","documento":"529.982.247-25","email":"ana@example.com","telefone":"71999999999"}
+            {"nome":"Ana","documento":"529.982.247-25","email":"ana@example.com","telefone":"71999999999",\
+            "nomeUsuario":"cliente-ana","senhaInicial":"SenhaInicialSegura123"}
             """;
 
     @Autowired private WebApplicationContext context;
@@ -43,6 +44,8 @@ class ClientesApiIT {
     @BeforeEach
     void limpaClientes() {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        jdbc.update("DELETE FROM conta_papel");
+        jdbc.update("DELETE FROM conta");
         jdbc.update("DELETE FROM cliente");
     }
 
@@ -51,6 +54,8 @@ class ClientesApiIT {
         var criado = post(CLIENTE);
         assertEquals(201, criado.getResponse().getStatus());
         assertTrue(criado.getResponse().getContentAsString().contains("\"documento\":\"52998224725\""));
+        assertFalse(criado.getResponse().getContentAsString().contains("senhaInicial"));
+        assertFalse(criado.getResponse().getContentAsString().contains("SenhaInicialSegura123"));
         assertTrue(criado.getResponse().getContentAsString().contains("\"id\":"));
         assertEquals("no-store", criado.getResponse().getHeader("Cache-Control"));
         var consultado = get(criado.getResponse().getHeader("Location"));
@@ -68,6 +73,20 @@ class ClientesApiIT {
         verificaErro(get(url("/api/clientes")), 400, "REQUISICAO_INVALIDA");
         verificaErro(get(url("/api/clientes?documento=")), 400, "DADOS_INVALIDOS");
         verificaErro(get(url("/api/clientes?documento=04252011000110")), 404, "CLIENTE_NAO_ENCONTRADO");
+    }
+
+    @Test
+    void recusaNomeDeUsuarioDuplicadoSemPersistirSegundoCliente() throws Exception {
+        assertEquals(201, post(CLIENTE).getResponse().getStatus());
+
+        var resposta = post("""
+                {"nome":"Bia","documento":"04252011000110","email":"bia@example.com","telefone":null,
+                "nomeUsuario":" CLIENTE-ANA ","senhaInicial":"SenhaInicialSegura123"}
+                """);
+
+        verificaErro(resposta, 409, "NOME_USUARIO_DUPLICADO");
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM cliente", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM conta", Integer.class));
     }
 
     @Test
@@ -109,6 +128,8 @@ class ClientesApiIT {
         assertTrue(resposta.getResponse().getContentAsString().contains("/api/clientes"));
         assertTrue(resposta.getResponse().getContentAsString().contains("/api/clientes/{id}"));
         assertTrue(resposta.getResponse().getContentAsString().contains("Atualizar cliente"));
+        assertTrue(resposta.getResponse().getContentAsString().contains("nomeUsuario"));
+        assertTrue(resposta.getResponse().getContentAsString().contains("senhaInicial"));
         assertTrue(resposta.getResponse().getContentAsString().contains("DOCUMENTO_DUPLICADO") || resposta.getResponse().getContentAsString().contains("ErroApi"));
         assertEquals(200, get(url("/swagger-ui/index.html")).getResponse().getStatus());
     }
