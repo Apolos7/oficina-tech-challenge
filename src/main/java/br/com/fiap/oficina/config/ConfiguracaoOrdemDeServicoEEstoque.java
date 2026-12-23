@@ -9,6 +9,7 @@ import br.com.fiap.oficina.application.ordemservico.ConsultaOrdensDeServicoHandl
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.application.ordemservico.GestaoOrdensDeServicoCoordenacao;
 import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
+import br.com.fiap.oficina.application.ordemservico.PublicacaoDeNotificacoesDaOrdem;
 import br.com.fiap.oficina.application.port.in.ConsultaOrcamentoDaOS;
 import br.com.fiap.oficina.application.port.in.ConsultaOrdensDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoEstoque;
@@ -20,6 +21,7 @@ import br.com.fiap.oficina.application.port.out.LeituraOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
+import br.com.fiap.oficina.application.port.out.PublicadorDeNotificacoes;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -49,8 +51,9 @@ class ConfiguracaoOrdemDeServicoEEstoque {
 
     @Bean
     GestaoItensDaOrdemDeServico gestaoItensDaOrdemDeServico(RepositorioOrdensDeServico ordens,
-                                                           RepositorioItensEstoque estoque) {
-        return new CoordenacaoEstoqueDaOrdemDeServico(ordens, estoque);
+                                                           RepositorioItensEstoque estoque,
+                                                           PublicacaoDeNotificacoesDaOrdem notificacoes) {
+        return new CoordenacaoEstoqueDaOrdemDeServico(ordens, estoque, notificacoes);
     }
 
     @Bean
@@ -73,7 +76,14 @@ class ConfiguracaoOrdemDeServicoEEstoque {
     GestaoOrdensDeServico gestaoOrdensDeServico(RepositorioOrdensDeServico ordens,
                                                 RepositorioClientes clientes,
                                                 RepositorioServicos servicos,
-                                                GestaoItensDaOrdemDeServico itens, Clock relogio) {
-        return new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, itens, relogio);
+                                                RepositorioItensEstoque estoque,
+                                                GestaoItensDaOrdemDeServico itens,
+                                                PublicacaoDeNotificacoesDaOrdem notificacoes, Clock relogio) {
+        return new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, estoque, itens, notificacoes, relogio);
+    }
+
+    @Bean
+    PublicacaoDeNotificacoesDaOrdem publicacaoDeNotificacoesDaOrdem(PublicadorDeNotificacoes publicador) {
+        return new PublicacaoDeNotificacoesDaOrdem(publicador);
     }
 }

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -16,6 +17,8 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -38,16 +41,19 @@ class TempoMedioServicoIT {
 
     @Test
     void calculaMediaPorServicoEPreservaDadosLegados() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         UUID cliente = UUID.randomUUID(), veiculo = UUID.randomUUID(), servico = UUID.randomUUID(), outro = UUID.randomUUID();
         jdbc.update("INSERT INTO cliente (id,nome,documento,email) VALUES (?,?,?,?)", cliente, "Ana", "52998224725", "ana@example.com");
         jdbc.update("INSERT INTO veiculo (id,cliente_id,placa,marca,modelo,ano) VALUES (?,?,?,?,?,?)", veiculo, cliente, "ABC1234", "Fiat", "Uno", 2020);
         jdbc.update("INSERT INTO servico (id,descricao,preco) VALUES (?,?,?)", servico, "Reparo", 10);
         jdbc.update("INSERT INTO servico (id,descricao,preco) VALUES (?,?,?)", outro, "Revisão", 20);
         String rota = "/api/servicos/" + servico + "/tempo-medio";
-        mvc.perform(get(rota)).andExpect(status().isOk()).andExpect(jsonPath("$.quantidadeExecucoes").value(0))
+        mvc.perform(get(rota)).andExpect(status().isUnauthorized());
+        mvc.perform(get(rota).with(jwt().authorities(new SimpleGrantedAuthority("ordem:executar"))))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(rota).with(jwt().authorities(new SimpleGrantedAuthority("servico:consultar")))).andExpect(status().isOk()).andExpect(jsonPath("$.quantidadeExecucoes").value(0))
                 .andExpect(jsonPath("$.mediaSegundos").isEmpty());
-        mvc.perform(get("/api/servicos/" + UUID.randomUUID() + "/tempo-medio")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/servicos/" + UUID.randomUUID() + "/tempo-medio").with(jwt().authorities(new SimpleGrantedAuthority("servico:consultar")))).andExpect(status().isNotFound());
 
         UUID primeira = iniciarServico(cliente, veiculo, servico);
         UUID primeiroServico = idServico(primeira);
@@ -74,7 +80,7 @@ class TempoMedioServicoIT {
         UUID outraOrdem = iniciarServico(cliente, veiculo, outro);
         ordens.concluirServico(outraOrdem, idServico(outraOrdem));
 
-        mvc.perform(get(rota)).andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+        mvc.perform(get(rota).with(jwt().authorities(new SimpleGrantedAuthority("servico:consultar")))).andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.servicoId").value(servico.toString()))
                 .andExpect(jsonPath("$.quantidadeExecucoes").value(2)).andExpect(jsonPath("$.mediaSegundos").value(90.0));
         mvc.perform(get("/v3/api-docs"))

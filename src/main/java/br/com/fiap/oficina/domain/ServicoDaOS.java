@@ -94,6 +94,7 @@ public final class ServicoDaOS {
         if (!estaAprovado() || situacaoExecucao != SituacaoExecucao.NAO_INICIADO) {
             throw new IllegalStateException("Somente serviço aprovado pode iniciar execução");
         }
+        exigirItensReservados();
         iniciadoEm = Objects.requireNonNull(instante, "Instante de início é obrigatório");
         situacaoExecucao = SituacaoExecucao.EM_EXECUCAO;
     }
@@ -102,15 +103,19 @@ public final class ServicoDaOS {
         if (!estaAprovado() || situacaoExecucao != SituacaoExecucao.EM_EXECUCAO) {
             throw new IllegalStateException("Somente serviço aprovado em execução pode ser concluído");
         }
-        if (itens.stream().anyMatch(ItemDoServico::estaPendente)) {
-            throw new IllegalStateException("Serviço depende de item de estoque ainda não reservado");
-        }
+        exigirItensReservados();
         Objects.requireNonNull(instante, "Instante de conclusão é obrigatório");
         if (iniciadoEm != null && instante.isBefore(iniciadoEm)) {
             throw new IllegalArgumentException("Conclusão não pode anteceder o início");
         }
         concluidoEm = instante;
         situacaoExecucao = SituacaoExecucao.CONCLUIDO;
+    }
+
+    private void exigirItensReservados() {
+        if (itens.stream().anyMatch(ItemDoServico::estaPendente)) {
+            throw new IllegalStateException("Serviço depende de item de estoque ainda não reservado");
+        }
     }
 
     void reservarItem(UUID itemId) {

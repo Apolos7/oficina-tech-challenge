@@ -1,0 +1,31 @@
+info:
+  name: "Receber ordem de serviço"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "clienteId": "{{clienteId}}",
+        "veiculoId": "{{veiculoId}}",
+        "servicosSolicitados": ["{{servicoId}}"]
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("ordemId", res.body.id);
+          bru.setVar("numeroOrdem", res.body.id);
+        }

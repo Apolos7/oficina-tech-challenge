@@ -1,0 +1,11 @@
+info:
+  name: "Encerrar OS pelo atendente"
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/encerramento"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"

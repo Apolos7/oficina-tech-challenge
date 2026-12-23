@@ -1,18 +1,23 @@
 package br.com.fiap.oficina;
 
 import java.time.Instant;
+import java.time.Clock;
+import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.port.out.RepositorioServicos;
 import br.com.fiap.oficina.application.ordemservico.DadosPendenciaEstoque;
 import br.com.fiap.oficina.application.ordemservico.DadosOrcamentoDaOS;
 import br.com.fiap.oficina.application.ordemservico.ReferenciaItemDoServico;
 import br.com.fiap.oficina.application.ordemservico.ReferenciaPedidoDeCompra;
-import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
-import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
-import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
-import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
-import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import br.com.fiap.oficina.application.port.in.ConsultaOrcamentoDaOS;
+import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
+import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
+import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
+import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
+import br.com.fiap.oficina.application.ordemservico.GestaoOrdensDeServicoCoordenacao;
+import br.com.fiap.oficina.application.ordemservico.PublicacaoDeNotificacoesDaOrdem;
+import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
 import br.com.fiap.oficina.domain.ItemEstoque;
@@ -23,6 +28,7 @@ import br.com.fiap.oficina.domain.ResultadoDoCancelamentoDoItemDoServico;
 import br.com.fiap.oficina.domain.ServicoDaOS;
 import br.com.fiap.oficina.domain.ValidacaoCpfCnpj;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -49,6 +55,7 @@ class PersistenciaOrdemServicoEstoqueIT {
     @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
     @Autowired private GestaoPedidosDeCompra gestaoPedidos;
     @Autowired private GestaoOrdensDeServico gestaoOrdens;
+    @Autowired private PublicacaoDeNotificacoesDaOrdem notificacoes;
     @Autowired private ConsultaOrcamentoDaOS consultaOrcamento;
     @Autowired private JdbcTemplate jdbc;
 
@@ -72,6 +79,106 @@ class PersistenciaOrdemServicoEstoqueIT {
 
         assertEquals(OrdemDeServico.Status.ENTREGUE,
                 repositorioOrdens.buscarPorId(ordemId).orElseThrow().status());
+    }
+
+    @Test
+    void consomeItensReservadosDeVariosServicosSemDescontarEstoqueNovamente() {
+        Dados dados = prepararDados();
+        UUID segundoServicoId = UUID.randomUUID();
+        jdbc.update("INSERT INTO servico (id, descricao, preco) VALUES (?, ?, ?)", segundoServicoId, "Alinhamento", 80);
+        UUID ordemId = gestaoOrdens.receber(dados.cliente().id(), dados.cliente().veiculos().getFirst().id(),
+                List.of(dados.servicoCatalogoId(), segundoServicoId));
+        OrdemDeServico ordem = repositorioOrdens.buscarPorId(ordemId).orElseThrow();
+        ItemEstoque estoque = ItemEstoque.restaurar(dados.itemEstoqueId(), "Filtro", ItemEstoque.Tipo.PECA,
+                4, List.of(), List.of());
+        executarEmTransacao(() -> repositorioEstoque.salvar(estoque));
+
+        gestaoOrdens.iniciarDiagnostico(ordemId);
+        var primeiro = ordem.servicos().getFirst();
+        var segundo = ordem.servicos().getLast();
+        var itemUm = gestaoItens.adicionar(ordemId, primeiro.id(), dados.itemEstoqueId(), 1, BigDecimal.ONE);
+        var itemDois = gestaoItens.adicionar(ordemId, primeiro.id(), dados.itemEstoqueId(), 1, BigDecimal.ONE);
+        var itemTres = gestaoItens.adicionar(ordemId, segundo.id(), dados.itemEstoqueId(), 2, BigDecimal.ONE);
+        gestaoOrdens.enviarOrcamento(ordemId);
+        gestaoOrdens.aprovarOrcamento(ordemId);
+        gestaoOrdens.iniciarExecucao(ordemId);
+        gestaoOrdens.iniciarExecucaoServico(ordemId, primeiro.id());
+        gestaoOrdens.iniciarExecucaoServico(ordemId, segundo.id());
+
+        gestaoOrdens.registrarConsumoItem(ordemId, primeiro.id(), itemUm.id());
+        gestaoOrdens.registrarConsumoItem(ordemId, primeiro.id(), itemDois.id());
+        gestaoOrdens.registrarConsumoItem(ordemId, segundo.id(), itemTres.id());
+        gestaoOrdens.concluirServico(ordemId, primeiro.id());
+        gestaoOrdens.concluirServico(ordemId, segundo.id());
+
+        OrdemDeServico atualizada = repositorioOrdens.buscarPorId(ordemId).orElseThrow();
+        assertTrue(atualizada.servicos().stream().flatMap(servico -> servico.itens().stream())
+                .allMatch(item -> item.status() == ItemDoServico.Status.UTILIZADO));
+        assertEquals(0, repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
+        assertThrows(IllegalStateException.class,
+                () -> gestaoOrdens.registrarConsumoItem(ordemId, primeiro.id(), itemUm.id()));
+    }
+
+    @Test
+    void inicioEConsumoRejeitamServicoPendenteOuItemDeEstoquePendente() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 0);
+        UUID servicoId = ordem.servicos().getFirst().id();
+        var item = gestaoItens.adicionar(ordem.id(), servicoId, dados.itemEstoqueId(), 1, BigDecimal.ONE);
+        gestaoOrdens.enviarOrcamento(ordem.id());
+
+        assertThrows(IllegalStateException.class, () -> gestaoOrdens.iniciarExecucao(ordem.id()));
+        gestaoOrdens.aprovarOrcamento(ordem.id());
+        gestaoOrdens.iniciarExecucao(ordem.id());
+        assertThrows(IllegalStateException.class,
+                () -> gestaoOrdens.iniciarExecucaoServico(ordem.id(), servicoId));
+        assertThrows(IllegalStateException.class,
+                () -> gestaoOrdens.concluirServico(ordem.id(), servicoId));
+        assertThrows(IllegalStateException.class,
+                () -> gestaoOrdens.registrarConsumoItem(ordem.id(), servicoId, item.id()));
+
+        OrdemDeServico semAlteracoes = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, semAlteracoes.status());
+        assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO, semAlteracoes.servicos().getFirst().situacaoExecucao());
+        assertEquals(ItemDoServico.Status.PENDENTE, semAlteracoes.servicos().getFirst().itens().getFirst().status());
+    }
+
+    @Test
+    void falhaAoSalvarEstoqueReverteConsumoJaPersistidoNaOs() {
+        Dados dados = prepararDados();
+        OrdemDeServico ordem = ordemEmDiagnostico(dados, 1);
+        UUID servicoId = ordem.servicos().getFirst().id();
+        var item = gestaoItens.adicionar(ordem.id(), servicoId, dados.itemEstoqueId(), 1, BigDecimal.ONE);
+        gestaoOrdens.enviarOrcamento(ordem.id());
+        gestaoOrdens.aprovarOrcamento(ordem.id());
+        gestaoOrdens.iniciarExecucao(ordem.id());
+        gestaoOrdens.iniciarExecucaoServico(ordem.id(), servicoId);
+        RepositorioItensEstoque estoqueComFalha = new RepositorioItensEstoque() {
+            @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
+                return repositorioEstoque.buscarPorId(id);
+            }
+            @Override public Optional<ItemEstoque> buscarParaAtualizacao(UUID id) {
+                return repositorioEstoque.buscarParaAtualizacao(id);
+            }
+            @Override public List<ItemEstoque> listar() { return repositorioEstoque.listar(); }
+            @Override public Optional<ReferenciaPedidoDeCompra> buscarReferenciaDoPedido(UUID pedidoId) {
+                return repositorioEstoque.buscarReferenciaDoPedido(pedidoId);
+            }
+            @Override public void salvar(ItemEstoque itemEstoque) {
+                throw new IllegalStateException("Falha simulada ao salvar estoque");
+            }
+            @Override public boolean excluir(UUID id) { return repositorioEstoque.excluir(id); }
+        };
+        GestaoOrdensDeServicoCoordenacao coordenacao = new GestaoOrdensDeServicoCoordenacao(repositorioOrdens,
+                Mockito.mock(RepositorioClientes.class), Mockito.mock(RepositorioServicos.class),
+                estoqueComFalha, gestaoItens, notificacoes, Clock.systemUTC());
+
+        assertThrows(IllegalStateException.class, () -> executarEmTransacao(
+                () -> coordenacao.registrarConsumoItem(ordem.id(), servicoId, item.id())));
+
+        assertEquals(ItemDoServico.Status.RESERVADO, repositorioOrdens.buscarPorId(ordem.id()).orElseThrow()
+                .servicos().getFirst().itens().getFirst().status());
+        assertEquals(0, repositorioEstoque.buscarPorId(dados.itemEstoqueId()).orElseThrow().quantidadeDisponivel());
     }
 
     @Test
@@ -275,6 +382,9 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public Optional<OrdemDeServico> buscarPorId(UUID id) {
                         return repositorioOrdens.buscarPorId(id);
                     }
+                    @Override public Optional<OrdemDeServico> buscarParaAtualizacao(UUID id) {
+                        return repositorioOrdens.buscarParaAtualizacao(id);
+                    }
                     @Override public Optional<ReferenciaItemDoServico>
                     buscarReferenciaDoItem(UUID itemDoServicoId) {
                         return repositorioOrdens.buscarReferenciaDoItem(itemDoServicoId);
@@ -282,7 +392,7 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public void salvar(OrdemDeServico ordemAtualizada) {
                         throw new IllegalStateException("Falha simulada na gravação da OS");
                     }
-                }, repositorioEstoque);
+                }, repositorioEstoque, notificacoes);
 
         assertThrows(IllegalStateException.class, () -> executarEmTransacao(() -> coordenacaoComFalha.adicionar(
                 ordem.id(), ordem.servicos().getFirst().id(), dados.itemEstoqueId(), 1, BigDecimal.ONE)));
@@ -377,6 +487,15 @@ class PersistenciaOrdemServicoEstoqueIT {
         assertEquals(0, estoque.quantidadeDisponivel());
         assertEquals(PedidoDeCompra.Status.RECEBIDO, estoque.pedidosDeCompra().getFirst().status());
         assertEquals(ItemDoServico.Status.RESERVADO, atualizada.servicos().getFirst().itens().getFirst().status());
+
+        UUID servicoDaOsId = atualizada.servicos().getFirst().id();
+        gestaoOrdens.iniciarExecucao(ordem.id());
+        gestaoOrdens.iniciarExecucaoServico(ordem.id(), servicoDaOsId);
+
+        OrdemDeServico emExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, emExecucao.status());
+        assertEquals(ServicoDaOS.SituacaoExecucao.EM_EXECUCAO,
+                emExecucao.servicos().getFirst().situacaoExecucao());
     }
 
     @Test
@@ -413,6 +532,9 @@ class PersistenciaOrdemServicoEstoqueIT {
                 new RepositorioItensEstoque() {
                     @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                         return repositorioEstoque.buscarPorId(id);
+                    }
+                    @Override public Optional<ItemEstoque> buscarParaAtualizacao(UUID id) {
+                        return repositorioEstoque.buscarParaAtualizacao(id);
                     }
                     @Override public List<ItemEstoque> listar() { return repositorioEstoque.listar(); }
                     @Override public Optional<ReferenciaPedidoDeCompra>
@@ -558,7 +680,7 @@ class PersistenciaOrdemServicoEstoqueIT {
     }
 
     @Test
-    void mecanicoNaoConcluiServicoComItemPendenteEAtendenteEntregaSomenteOsFinalizados() {
+    void mecanicoNaoIniciaServicoComItemPendenteEAtendenteEntregaSomenteOsFinalizados() {
         Dados dados = prepararDados();
         OrdemDeServico ordem = ordemEmDiagnostico(dados, 0);
         UUID servicoId = ordem.servicos().getFirst().id();
@@ -567,7 +689,11 @@ class PersistenciaOrdemServicoEstoqueIT {
         aguardando.gerarOrcamento();
         aguardando.aprovarOrcamento();
         aguardando.iniciarExecucao();
-        aguardando.iniciarExecucaoServico(servicoId, Instant.now());
+        assertThrows(IllegalStateException.class, () -> aguardando.iniciarExecucaoServico(servicoId, Instant.now()));
+        assertEquals(OrdemDeServico.Status.EM_EXECUCAO, aguardando.status());
+        assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO,
+                aguardando.servicos().getFirst().situacaoExecucao());
+        assertEquals(ItemDoServico.Status.PENDENTE, aguardando.servicos().getFirst().itens().getFirst().status());
         executarEmTransacao(() -> repositorioOrdens.salvar(aguardando));
         OrdemDeServico emExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
         assertThrows(IllegalStateException.class, () -> emExecucao.concluirServico(servicoId, Instant.now()));

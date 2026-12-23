@@ -23,9 +23,18 @@ public final class RepositorioOrdensDeServicoPostgresql implements RepositorioOr
 
     @Override
     public Optional<OrdemDeServico> buscarPorId(UUID id) {
+        return buscar(id, false);
+    }
+
+    @Override
+    public Optional<OrdemDeServico> buscarParaAtualizacao(UUID id) {
+        return buscar(id, true);
+    }
+
+    private Optional<OrdemDeServico> buscar(UUID id, boolean bloquear) {
         return jdbc.query("SELECT id, cliente_id, veiculo_id, status, forma_encerramento, orcamento_enviado, "
                         + "decisao_inicial_registrada, rodada_adicional_em_avaliacao FROM ordem_servico "
-                        + "WHERE id = ? FOR UPDATE",
+                        + "WHERE id = ?" + (bloquear ? " FOR UPDATE" : ""),
                 (rs, row) -> OrdemDeServico.restaurar(rs.getObject("id", UUID.class),
                         rs.getObject("cliente_id", UUID.class), rs.getObject("veiculo_id", UUID.class),
                         carregarServicos(rs.getObject("id", UUID.class)),

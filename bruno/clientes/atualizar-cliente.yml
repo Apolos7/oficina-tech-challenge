@@ -1,0 +1,22 @@
+info:
+  name: "Atualizar cliente"
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/clientes/{{clienteId}}"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Cliente Bruno Atualizado",
+        "email": "bruno.cliente@example.com",
+        "telefone": "71999999999"
+      }

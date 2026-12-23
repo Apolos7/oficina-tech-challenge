@@ -1,0 +1,42 @@
+name: local
+variables:
+  - name: baseUrl
+    value: "http://localhost:8080"
+  - name: adminUsername
+    value: "{{process.env.BRUNO_ADMIN_USERNAME}}"
+  - name: adminPassword
+    value: "{{process.env.BRUNO_ADMIN_PASSWORD}}"
+  - name: attendantUsername
+    value: "{{process.env.BRUNO_ATENDENTE_USERNAME}}"
+  - name: mechanicUsername
+    value: "{{process.env.BRUNO_MECANICO_USERNAME}}"
+  - name: stockerUsername
+    value: "{{process.env.BRUNO_ESTOQUISTA_USERNAME}}"
+  - name: operatorInitialPassword
+    value: "{{process.env.BRUNO_SENHA_INICIAL_OPERADOR}}"
+  - name: customerAccessToken
+    value: ""
+  - name: documentoCliente
+    value: "52998224725"
+  - name: placaVeiculo
+    value: "ABC1234"
+  - name: statusOrdem
+    value: "RECEBIDA"
+  - name: clienteId
+    value: ""
+  - name: veiculoId
+    value: ""
+  - name: servicoId
+    value: ""
+  - name: servicoDaOsId
+    value: ""
+  - name: itemEstoqueId
+    value: ""
+  - name: itemDoServicoId
+    value: ""
+  - name: pedidoCompraId
+    value: ""
+  - name: ordemId
+    value: ""
+  - name: numeroOrdem
+    value: ""

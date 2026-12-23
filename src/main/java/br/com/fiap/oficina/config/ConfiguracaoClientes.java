@@ -2,6 +2,7 @@ package br.com.fiap.oficina.config;
 
 import br.com.fiap.oficina.adapter.out.persistence.RepositorioClientesPostgresql;
 import br.com.fiap.oficina.application.cliente.CadastroClientes;
+import br.com.fiap.oficina.application.port.in.GestaoContas;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,7 +16,7 @@ class ConfiguracaoClientes {
     }
 
     @Bean
-    CadastroClientes cadastroClientes(RepositorioClientes repositorio) {
-        return new CadastroClientes(repositorio);
+    CadastroClientes cadastroClientes(RepositorioClientes repositorio, GestaoContas contas) {
+        return new CadastroClientes(repositorio, contas);
     }
 }

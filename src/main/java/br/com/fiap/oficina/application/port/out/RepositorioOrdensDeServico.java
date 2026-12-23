@@ -8,6 +8,7 @@ import java.util.UUID;
 
 public interface RepositorioOrdensDeServico {
     Optional<OrdemDeServico> buscarPorId(UUID id);
+    Optional<OrdemDeServico> buscarParaAtualizacao(UUID id);
     Optional<ReferenciaItemDoServico> buscarReferenciaDoItem(UUID itemDoServicoId);
     void salvar(OrdemDeServico ordem);
 }

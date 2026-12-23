@@ -1,0 +1,21 @@
+info:
+  name: "Registrar entrega ao cliente"
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/entrega"
+  auth:
+    type: bearer
+    token: "{{attendantAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "numeroOrdem": "{{numeroOrdem}}",
+        "clienteId": "{{clienteId}}"
+      }
