@@ -9,6 +9,9 @@ spring:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
+notificacoes:
+  sse:
+    intervalo-sinal-de-vida-ms: 15000
 seguranca:
   jwt:
     chave: ${SEGREDO_JWT}
