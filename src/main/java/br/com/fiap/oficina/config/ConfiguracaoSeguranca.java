@@ -9,6 +9,7 @@ import br.com.fiap.oficina.application.port.out.CodificadorDeSenha;
 import br.com.fiap.oficina.application.port.out.RepositorioContas;
 import br.com.fiap.oficina.application.seguranca.GestaoContasCoordenacao;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -122,7 +123,8 @@ class ConfiguracaoSeguranca {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizacao -> autorizacao
-                        .requestMatchers("/actuator/health/**", "/api/autenticacao/login").permitAll()
+                        .requestMatchers(EndpointRequest.to("health")).permitAll()
+                        .requestMatchers("/api/autenticacao/login").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
