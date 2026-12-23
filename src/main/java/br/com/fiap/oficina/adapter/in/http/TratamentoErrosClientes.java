@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.adapter.in.http;
 
 import br.com.fiap.oficina.application.cliente.DocumentoJaCadastradoException;
+import br.com.fiap.oficina.application.cliente.CadastroVinculadoException;
 import br.com.fiap.oficina.application.seguranca.NomeUsuarioJaCadastradoException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,10 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice(assignableTypes = ClientesController.class)
 class TratamentoErrosClientes {
+    @ExceptionHandler(CadastroVinculadoException.class)
+    ResponseEntity<ErroApi> vinculado(CadastroVinculadoException erro) {
+        return resposta(HttpStatus.CONFLICT, erro.getMessage(), "CADASTRO_VINCULADO");
+    }
     @ExceptionHandler(DocumentoJaCadastradoException.class)
     ResponseEntity<ErroApi> duplicado(DocumentoJaCadastradoException erro) {
         return resposta(HttpStatus.CONFLICT, erro.getMessage(), "DOCUMENTO_DUPLICADO");

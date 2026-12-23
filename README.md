@@ -131,7 +131,9 @@ Inicie a aplicação; as migrations serão aplicadas antes da conclusão da inic
 
 A API de clientes permite cadastrar e consultar por CPF ou CNPJ. O cadastro exige nome e e-mail; o telefone é opcional e, quando informado, deve conter exatamente 11 dígitos, sem pontuação. CPF e CNPJ são armazenados sem pontuação; o domínio normaliza os formatos aceitos para busca antes de validar os dígitos no novo cadastro.
 
-A porta `GestaoVeiculos` cadastra veículos para um cliente existente e consulta por placa. A placa segue os formatos tradicional ou Mercosul, com letras maiúsculas e sem separadores; sua unicidade é garantida no PostgreSQL. A atualização e a exclusão de veículos serão implementadas posteriormente.
+A API cadastra, consulta e atualiza veículos vinculados a clientes. A placa segue os formatos tradicional ou Mercosul, com letras maiúsculas e sem separadores; sua unicidade é garantida no PostgreSQL.
+
+`DELETE /api/clientes/{id}` exclui um cliente sem veículos, OS nem conta; `DELETE /api/clientes/{clienteId}/veiculos/{veiculoId}` exclui um veículo do cliente sem OS. Cadastros vinculados retornam `409`, e veículos devem ser excluídos separadamente antes do cliente. O cadastro atual cria uma conta vinculada e ainda não há operação de remoção da conta, portanto esses clientes não podem ser excluídos pela API enquanto o vínculo existir. As operações exigem, respectivamente, os escopos `cliente:excluir` e `veiculo:excluir` do atendente.
 
 A validação aceita e-mail não citado com caracteres ASCII e domínio com pelo menos dois rótulos; ela não confirma a existência da caixa postal. A inserção de um novo cliente recusa agregados que já contenham veículos; os veículos são cadastrados posteriormente para um cliente existente.
 

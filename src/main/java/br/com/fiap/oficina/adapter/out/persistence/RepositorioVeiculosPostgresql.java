@@ -53,4 +53,14 @@ public final class RepositorioVeiculosPostgresql implements RepositorioVeiculos 
             return false;
         }
     }
+
+    @Override
+    public boolean excluir(Cliente.ExclusaoVeiculo exclusao) {
+        try {
+            return jdbc.update("DELETE FROM veiculo WHERE id = ? AND cliente_id = ?",
+                    exclusao.veiculoId(), exclusao.clienteId()) == 1;
+        } catch (DataIntegrityViolationException erro) {
+            throw RestricaoDeVinculo.traduzir(erro);
+        }
+    }
 }

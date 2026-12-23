@@ -4,6 +4,7 @@ import br.com.fiap.oficina.application.cliente.DadosCliente;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.domain.Cliente;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.Optional;
@@ -58,5 +59,14 @@ public final class RepositorioClientesPostgresql implements RepositorioClientes 
     public boolean atualizar(Cliente cliente) {
         return jdbc.update("UPDATE cliente SET nome = ?, email = ?, telefone = ? WHERE id = ?",
                 cliente.nome(), cliente.email(), cliente.telefone(), cliente.id()) == 1;
+    }
+
+    @Override
+    public boolean excluir(UUID id) {
+        try {
+            return jdbc.update("DELETE FROM cliente WHERE id = ?", id) == 1;
+        } catch (DataIntegrityViolationException erro) {
+            throw RestricaoDeVinculo.traduzir(erro);
+        }
     }
 }

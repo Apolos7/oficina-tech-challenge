@@ -91,6 +91,28 @@ public final class Cliente {
 
     public boolean possuiVeiculos() { return !veiculos.isEmpty(); }
 
+    public void validarExclusao() {
+        if (possuiVeiculos()) throw new IllegalStateException("Cliente possui veículos vinculados");
+    }
+
+    public ExclusaoVeiculo prepararExclusaoVeiculo(UUID veiculoId) {
+        if (!possuiVeiculo(veiculoId)) throw new IllegalArgumentException("Veículo não vinculado ao cliente");
+        return new ExclusaoVeiculo(id, veiculoId);
+    }
+
+    public static final class ExclusaoVeiculo {
+        private final UUID clienteId;
+        private final UUID veiculoId;
+
+        private ExclusaoVeiculo(UUID clienteId, UUID veiculoId) {
+            this.clienteId = clienteId;
+            this.veiculoId = veiculoId;
+        }
+
+        public UUID clienteId() { return clienteId; }
+        public UUID veiculoId() { return veiculoId; }
+    }
+
     public boolean possuiPlaca(String placa) {
         return veiculos.values().stream().anyMatch(veiculo -> veiculo.placa().equals(placa));
     }

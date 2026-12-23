@@ -64,4 +64,13 @@ public final class CadastroVeiculos implements GestaoVeiculos {
         return new DadosVeiculo(atualizado.id(), clienteId, atualizado.placa(), atualizado.marca(),
                 atualizado.modelo(), atualizado.ano());
     }
+
+    @Override
+    @TransacaoDeEscrita
+    public void excluir(UUID clienteId, UUID veiculoId) {
+        Cliente cliente = clientes.buscarPorId(clienteId).orElseThrow(ClienteNaoEncontradoException::new);
+        if (!cliente.possuiVeiculo(veiculoId)) throw new VeiculoNaoEncontradoException();
+        Cliente.ExclusaoVeiculo exclusao = cliente.prepararExclusaoVeiculo(veiculoId);
+        if (!veiculos.excluir(exclusao)) throw new VeiculoNaoEncontradoException();
+    }
 }

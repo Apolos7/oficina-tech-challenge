@@ -93,6 +93,19 @@ class ClienteTest {
     }
 
     @Test
+    void preparaExclusaoSemMutarRaizEBloqueiaClienteComVeiculo() {
+        Cliente cliente = new Cliente("Ana", "52998224725", "contato@example.com", null);
+        cliente.validarExclusao();
+        Veiculo veiculo = cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020);
+        assertThrows(IllegalStateException.class, cliente::validarExclusao);
+        assertThrows(IllegalArgumentException.class, () -> cliente.prepararExclusaoVeiculo(UUID.randomUUID()));
+        Cliente.ExclusaoVeiculo exclusao = cliente.prepararExclusaoVeiculo(veiculo.id());
+        assertEquals(cliente.id(), exclusao.clienteId());
+        assertEquals(veiculo.id(), exclusao.veiculoId());
+        assertTrue(cliente.possuiVeiculo(veiculo.id()));
+    }
+
+    @Test
     void rejeitaVeiculoInvalidoSemAlterarVinculo() {
         Cliente cliente = new Cliente("Ana", "52998224725", "contato@example.com", null);
         assertThrows(IllegalArgumentException.class, () -> cliente.incluirVeiculo("ABC-1234", "Fiat", "Uno", 2020));

@@ -9,4 +9,5 @@ public interface GestaoClientes {
                            String nomeUsuario, String senhaInicial);
     Optional<DadosCliente> consultar(String documento);
     DadosCliente atualizar(UUID id, String nome, String email, String telefone);
+    void excluir(UUID id);
 }

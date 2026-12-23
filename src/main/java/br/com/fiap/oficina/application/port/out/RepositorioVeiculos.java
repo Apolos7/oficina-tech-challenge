@@ -10,4 +10,5 @@ public interface RepositorioVeiculos {
     Optional<DadosVeiculo> buscarPorPlaca(String placa);
     boolean inserir(Cliente.InclusaoVeiculo inclusao);
     boolean atualizar(UUID clienteId, Veiculo veiculo);
+    boolean excluir(Cliente.ExclusaoVeiculo exclusao);
 }

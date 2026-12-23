@@ -33,7 +33,7 @@ As rotas administrativas de clientes, veículos, catálogo, OS, estoque e pedido
 | Papel | Scopes funcionais iniciais |
 | --- | --- |
 | `ADMINISTRADOR` | `conta:criar`, `conta:consultar`, `conta:alterar-propria-senha` |
-| `ATENDENTE` | `conta:alterar-propria-senha`, `cliente:cadastrar`, `cliente:consultar`, `cliente:atualizar`, `veiculo:cadastrar`, `veiculo:consultar`, `veiculo:atualizar`, `ordem:receber`, `ordem:consultar`, `ordem:priorizar`, `ordem:registrar-entrega`, `ordem:encerrar`, `servico:cadastrar`, `servico:consultar`, `servico:atualizar`, `servico:excluir` |
+| `ATENDENTE` | `conta:alterar-propria-senha`, `cliente:cadastrar`, `cliente:consultar`, `cliente:atualizar`, `cliente:excluir`, `veiculo:cadastrar`, `veiculo:consultar`, `veiculo:atualizar`, `veiculo:excluir`, `ordem:receber`, `ordem:consultar`, `ordem:priorizar`, `ordem:registrar-entrega`, `ordem:encerrar`, `servico:cadastrar`, `servico:consultar`, `servico:atualizar`, `servico:excluir` |
 | `MECANICO` | `conta:alterar-propria-senha`, `ordem:consultar`, `ordem:diagnosticar`, `ordem:executar`, `ordem:finalizar` |
 | `ESTOQUISTA` | `conta:alterar-propria-senha`, `estoque:cadastrar`, `estoque:consultar`, `estoque:atualizar`, `estoque:excluir`, `estoque:registrar-entrada`, `pedido-compra:consultar`, `pedido-compra:gerar`, `pedido-compra:registrar-recebimento` |
 | `CLIENTE` | `conta:alterar-propria-senha`, `cliente:decidir-orcamento`, `ordem:consultar-propria`, `notificacao:acompanhar` |
