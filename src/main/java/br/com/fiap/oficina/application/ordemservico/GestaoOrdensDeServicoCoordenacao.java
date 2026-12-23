@@ -7,6 +7,7 @@ import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
+import br.com.fiap.oficina.application.port.out.RepositorioPriorizacao;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.ResultadoDoConsumoDoItemDoServico;
@@ -24,18 +25,21 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     private final RepositorioServicos servicos;
     private final RepositorioItensEstoque itensEstoque;
     private final GestaoItensDaOrdemDeServico itens;
+    private final RepositorioPriorizacao priorizacao;
     private final Clock relogio;
     private final PublicacaoDeNotificacoesDaOrdem notificacoes;
 
     public GestaoOrdensDeServicoCoordenacao(RepositorioOrdensDeServico ordens, RepositorioClientes clientes,
                                             RepositorioServicos servicos, RepositorioItensEstoque itensEstoque,
                                             GestaoItensDaOrdemDeServico itens,
-                                            PublicacaoDeNotificacoesDaOrdem notificacoes, Clock relogio) {
+                                            PublicacaoDeNotificacoesDaOrdem notificacoes, Clock relogio,
+                                            RepositorioPriorizacao priorizacao) {
         this.ordens = ordens;
         this.clientes = clientes;
         this.servicos = servicos;
         this.itensEstoque = itensEstoque;
         this.itens = itens;
+        this.priorizacao = priorizacao;
         this.relogio = Objects.requireNonNull(relogio);
         this.notificacoes = notificacoes;
     }
@@ -110,7 +114,9 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public void iniciarExecucao(UUID ordemId) {
+        priorizacao.bloquear();
         alterar(ordemId, OrdemDeServico::iniciarExecucao);
+        priorizacao.remover(ordemId);
     }
 
     @Override

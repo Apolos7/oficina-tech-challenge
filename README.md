@@ -168,6 +168,8 @@ Os testes usam H2 em memória, incluindo os testes de integração e de migratio
 
 ## Documentação da API
 
+A priorização manual é consultada por `GET /api/ordens-servico/priorizacao`, que retorna `versao` e a lista ordenada `ordens`. Para alterá-la, use `PUT` na mesma rota com `{"versao":0,"ordens":["<uuid-da-os>"]}`. A lista substitui a anterior; uma lista vazia remove todas as prioridades. Use a versão obtida na última consulta: alterações concorrentes retornam `409` e exigem nova consulta. Apenas OS prontas para iniciar execução podem entrar na fila; a priorização é opcional e a OS sai da fila quando sua execução começa.
+
 `GET /api/servicos/{id}/tempo-medio` retorna o UUID do serviço, a quantidade de execuções consideradas e a média em segundos, arredondada a três casas decimais. O tempo é medido entre o início e a conclusão do serviço, incluindo períodos de espera. Somente execuções concluídas com os dois instantes registrados entram no cálculo; dados anteriores sem início conhecido são excluídos. Sem medições, a quantidade é zero e `mediaSegundos` é nulo. Serviço inexistente retorna `404`.
 
 Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.html` para a documentação interativa ou `http://localhost:8080/v3/api-docs` para o documento OpenAPI em JSON.

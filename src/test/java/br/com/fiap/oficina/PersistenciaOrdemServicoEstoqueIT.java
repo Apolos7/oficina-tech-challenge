@@ -5,6 +5,7 @@ import java.time.Clock;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.port.out.RepositorioPriorizacao;
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
 import br.com.fiap.oficina.application.ordemservico.DadosPendenciaEstoque;
 import br.com.fiap.oficina.application.ordemservico.DadosOrcamentoDaOS;
@@ -173,7 +174,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         };
         GestaoOrdensDeServicoCoordenacao coordenacao = new GestaoOrdensDeServicoCoordenacao(repositorioOrdens,
                 Mockito.mock(RepositorioClientes.class), Mockito.mock(RepositorioServicos.class),
-                estoqueComFalha, gestaoItens, notificacoes, Clock.systemUTC());
+                estoqueComFalha, gestaoItens, notificacoes, Clock.systemUTC(), Mockito.mock(RepositorioPriorizacao.class));
 
         assertThrows(IllegalStateException.class, () -> executarEmTransacao(
                 () -> coordenacao.registrarConsumoItem(ordem.id(), servicoId, item.id())));

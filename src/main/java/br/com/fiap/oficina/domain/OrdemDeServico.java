@@ -211,12 +211,16 @@ public final class OrdemDeServico {
     }
 
     public void iniciarExecucao() {
-        if (status != Status.AGUARDANDO_APROVACAO || !decisaoInicialRegistrada
-                || servicos.stream().anyMatch(ServicoDaOS::estaPendente)
-                || servicos.stream().noneMatch(ServicoDaOS::estaAprovado)) {
+        if (!podeIniciarExecucao()) {
             throw new IllegalStateException("Execução exige decisão aprovada do orçamento");
         }
         status = Status.EM_EXECUCAO;
+    }
+
+    public boolean podeIniciarExecucao() {
+        return status == Status.AGUARDANDO_APROVACAO && decisaoInicialRegistrada
+                && servicos.stream().noneMatch(ServicoDaOS::estaPendente)
+                && servicos.stream().anyMatch(ServicoDaOS::estaAprovado);
     }
 
     public void iniciarExecucaoServico(UUID servicoDaOsId, Instant instante) {
