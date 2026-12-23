@@ -5,7 +5,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface GestaoClientes {
-    DadosCliente cadastrar(String nome, String documento, String email, String telefone);
+    DadosCliente cadastrar(String nome, String documento, String email, String telefone,
+                           String nomeUsuario, String senhaInicial);
     Optional<DadosCliente> consultar(String documento);
     DadosCliente atualizar(UUID id, String nome, String email, String telefone);
 }

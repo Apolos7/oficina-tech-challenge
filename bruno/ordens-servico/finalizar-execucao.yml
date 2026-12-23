@@ -1,0 +1,11 @@
+info:
+  name: "Finalizar execução pelo mecânico"
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/finalizacao"
+  auth:
+    type: bearer
+    token: "{{mechanicAccessToken}}"

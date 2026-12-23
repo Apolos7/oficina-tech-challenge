@@ -1,0 +1,22 @@
+info:
+  name: "Criar conta de mecânico"
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/administracao/contas"
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "nomeUsuario": "{{mechanicUsername}}",
+        "senhaInicial": "{{operatorInitialPassword}}",
+        "papeis": ["MECANICO"]
+      }

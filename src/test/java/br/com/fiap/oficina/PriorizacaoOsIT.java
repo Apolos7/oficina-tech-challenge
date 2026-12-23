@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,6 +23,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -48,7 +51,8 @@ class PriorizacaoOsIT {
 
     @BeforeEach
     void preparar() {
-        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity())
+                .defaultRequest(get("/").with(jwt().authorities(new SimpleGrantedAuthority("ordem:priorizar")))).build();
         jdbc.update("DELETE FROM priorizacao_os");
         jdbc.update("UPDATE fila_priorizacao_os SET versao = 0 WHERE id = 1");
         jdbc.update("DELETE FROM servico_os");
@@ -92,6 +96,20 @@ class PriorizacaoOsIT {
                 .andExpect(jsonPath("$.ordens").isEmpty());
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(jsonPath("$.paths['/api/ordens-servico/priorizacao'].put.responses['409']").exists());
+    }
+
+    @Test
+    void exigeAutenticacaoEPermissaoDePriorizacao() throws Exception {
+        MockMvc semCredencial = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        String rota = "/api/ordens-servico/priorizacao";
+        semCredencial.perform(get(rota)).andExpect(status().isUnauthorized());
+        semCredencial.perform(put(rota).contentType("application/json").content(corpo(0))).andExpect(status().isUnauthorized());
+        semCredencial.perform(get(rota).with(jwt().authorities(new SimpleGrantedAuthority("ordem:consultar"))))
+                .andExpect(status().isForbidden());
+        semCredencial.perform(put(rota).with(jwt().authorities(new SimpleGrantedAuthority("ordem:consultar")))
+                .contentType("application/json").content(corpo(0))).andExpect(status().isForbidden());
+        assertEquals(new FilaPriorizacao(0, List.of()), fila.consultar());
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM papel_escopo WHERE codigo_papel = 'ATENDENTE' AND codigo_escopo = 'ordem:priorizar'", Integer.class));
     }
 
     @Test

@@ -1,0 +1,11 @@
+info:
+  name: "Iniciar ou retomar execução da OS"
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/execucao"
+  auth:
+    type: bearer
+    token: "{{mechanicAccessToken}}"

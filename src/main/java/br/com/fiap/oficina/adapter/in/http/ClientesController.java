@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -31,11 +32,13 @@ public class ClientesController {
     @Operation(summary = "Cadastrar cliente", responses = {
             @ApiResponse(responseCode = "201", description = "Cliente cadastrado"),
             @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(schema = @Schema(implementation = ErroApi.class))),
-            @ApiResponse(responseCode = "409", description = "Documento já cadastrado", content = @Content(schema = @Schema(implementation = ErroApi.class)))
+            @ApiResponse(responseCode = "409", description = "Documento ou nome de usuário já cadastrado", content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
+    @Secured("cliente:cadastrar")
     @PostMapping
     public ResponseEntity<DadosCliente> cadastrar(@RequestBody CadastroCliente requisicao, UriComponentsBuilder uri) {
-        DadosCliente cliente = clientes.cadastrar(requisicao.nome(), requisicao.documento(), requisicao.email(), requisicao.telefone());
+        DadosCliente cliente = clientes.cadastrar(requisicao.nome(), requisicao.documento(), requisicao.email(),
+                requisicao.telefone(), requisicao.nomeUsuario(), requisicao.senhaInicial());
         return ResponseEntity.created(uri.path("/api/clientes").queryParam("documento", cliente.documento()).build().toUri())
                 .cacheControl(CacheControl.noStore()).body(cliente);
     }
@@ -45,6 +48,7 @@ public class ClientesController {
             @ApiResponse(responseCode = "400", description = "Documento não informado", content = @Content(schema = @Schema(implementation = ErroApi.class))),
             @ApiResponse(responseCode = "404", description = "Cliente não encontrado", content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
+    @Secured("cliente:consultar")
     @GetMapping
     public ResponseEntity<DadosCliente> consultar(@RequestParam("documento") String documento) {
         if (documento.isBlank()) throw new IllegalArgumentException("Documento é obrigatório");
@@ -57,12 +61,14 @@ public class ClientesController {
             @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(schema = @Schema(implementation = ErroApi.class))),
             @ApiResponse(responseCode = "404", description = "Cliente não encontrado", content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
+    @Secured("cliente:atualizar")
     @PutMapping("/{id}")
     public ResponseEntity<DadosCliente> atualizar(@PathVariable UUID id, @RequestBody AtualizacaoCliente requisicao) {
         DadosCliente cliente = clientes.atualizar(id, requisicao.nome(), requisicao.email(), requisicao.telefone());
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(cliente);
     }
 
-    public record CadastroCliente(String nome, String documento, String email, String telefone) { }
+    public record CadastroCliente(String nome, String documento, String email, String telefone,
+                                  String nomeUsuario, String senhaInicial) { }
     public record AtualizacaoCliente(String nome, String email, String telefone) { }
 }

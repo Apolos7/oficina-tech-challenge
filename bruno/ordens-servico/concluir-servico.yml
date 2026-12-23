@@ -1,0 +1,11 @@
+info:
+  name: "Concluir serviço"
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/servicos/{{servicoDaOsId}}/conclusao"
+  auth:
+    type: bearer
+    token: "{{mechanicAccessToken}}"

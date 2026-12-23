@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.domain;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -132,11 +133,14 @@ public final class OrdemDeServico {
         servico.reservarItem(itemDoServicoId);
     }
 
-    public void registrarItemUtilizado(UUID servicoDaOsId, UUID itemDoServicoId) {
+    public ResultadoDoConsumoDoItemDoServico registrarItemUtilizado(UUID servicoDaOsId, UUID itemDoServicoId) {
         if (status != Status.EM_EXECUCAO) {
             throw new IllegalStateException("Execução exige orçamento aprovado e OS em execução");
         }
-        buscarServico(servicoDaOsId).utilizarItem(itemDoServicoId);
+        ServicoDaOS servico = buscarServico(servicoDaOsId);
+        ItemDoServico item = servico.item(itemDoServicoId);
+        servico.utilizarItem(itemDoServicoId);
+        return new ResultadoDoConsumoDoItemDoServico(item.itemEstoqueId(), item.id(), item.quantidade());
     }
 
     public void iniciarDiagnostico() {
@@ -219,18 +223,18 @@ public final class OrdemDeServico {
                 && servicos.stream().anyMatch(ServicoDaOS::estaAprovado);
     }
 
-    public void iniciarExecucaoServico(UUID servicoDaOsId) {
+    public void iniciarExecucaoServico(UUID servicoDaOsId, Instant instante) {
         if (status != Status.EM_EXECUCAO) {
             throw new IllegalStateException("Serviço só pode iniciar durante execução da OS");
         }
-        buscarServico(servicoDaOsId).iniciarExecucao();
+        buscarServico(servicoDaOsId).iniciarExecucao(instante);
     }
 
-    public void concluirServico(UUID servicoDaOsId) {
+    public void concluirServico(UUID servicoDaOsId, Instant instante) {
         if (status != Status.EM_EXECUCAO) {
             throw new IllegalStateException("Serviço só pode ser concluído durante execução da OS");
         }
-        buscarServico(servicoDaOsId).concluirExecucao();
+        buscarServico(servicoDaOsId).concluirExecucao(instante);
     }
 
     public void finalizarExecucao() {

@@ -1,0 +1,8 @@
+info:
+  name: "Verificar saúde da aplicação"
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/actuator/health"

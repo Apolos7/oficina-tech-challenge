@@ -10,6 +10,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice(assignableTypes = {OrdensServicoController.class, PriorizacaoController.class})
 class TratamentoErrosOrdensServico {
+    @ExceptionHandler(OrdemNaoEncontradaException.class)
+    ResponseEntity<ErroApi> ausente(OrdemNaoEncontradaException erro) { return resposta(HttpStatus.NOT_FOUND, erro.getMessage(), "ORDEM_NAO_ENCONTRADA"); }
     @ExceptionHandler(IllegalStateException.class)
     ResponseEntity<ErroApi> conflito(IllegalStateException erro) { return resposta(HttpStatus.CONFLICT, erro.getMessage(), "OPERACAO_INVALIDA"); }
     @ExceptionHandler(IllegalArgumentException.class)
