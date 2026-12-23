@@ -176,6 +176,8 @@ Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.
 
 Erros da API de clientes usam os campos `status`, `detail` e `code`. As APIs administrativas exigem JWT e escopo compatível com a operação.
 
+O mecânico registra o consumo de um item reservado com `POST /api/ordens-servico/{ordemId}/servicos/{servicoId}/itens/{itemId}/consumo`, usando o escopo `ordem:executar`. O consumo não reduz novamente o saldo, pois a quantidade já foi descontada na reserva. A resposta é `204` quando o registro é realizado; dados inválidos ou operação incompatível com o estado retornam `400` ou `409`.
+
 ## Decisão e justificativa do banco de dados
 
 O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando seu modelo relacional, suporte a transações e a experiência da equipe. O contexto e as consequências estão na [ADR-003](docs/adr/ADR-003-adocao-postgresql.md); a estratégia de migrations está na [ADR-004](docs/adr/ADR-004-migracoes-banco-de-dados.md).

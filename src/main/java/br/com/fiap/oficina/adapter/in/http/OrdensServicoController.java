@@ -116,6 +116,19 @@ public class OrdensServicoController {
     @Secured("ordem:executar")
     @PostMapping("/{ordemId}/servicos/{servicoId}/execucao")
     public ResponseEntity<Void> executarServico(@PathVariable UUID ordemId, @PathVariable UUID servicoId) { ordens.iniciarExecucaoServico(ordemId, servicoId); return concluido(); }
+    @Operation(summary = "Registrar consumo de item do serviço",
+            description = "Exige o escopo ordem:executar. O consumo não desconta novamente o estoque reservado.",
+            responses = {
+                    @ApiResponse(responseCode = "204", description = "Consumo registrado"),
+                    @ApiResponse(responseCode = "401", description = "Autenticação ausente ou inválida"),
+                    @ApiResponse(responseCode = "403", description = "Escopo insuficiente")
+            })
+    @Secured("ordem:executar")
+    @PostMapping("/{ordemId}/servicos/{servicoId}/itens/{itemId}/consumo")
+    public ResponseEntity<Void> consumirItem(@PathVariable UUID ordemId, @PathVariable UUID servicoId, @PathVariable UUID itemId) {
+        ordens.registrarConsumoItem(ordemId, servicoId, itemId);
+        return concluido();
+    }
     @Operation(summary = "Concluir serviço", responses = @ApiResponse(responseCode = "204", description = "Operação concluída"))
     @Secured("ordem:finalizar")
     @PostMapping("/{ordemId}/servicos/{servicoId}/conclusao")
