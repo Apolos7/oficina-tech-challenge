@@ -8,7 +8,7 @@ Desenvolver o MVP de um sistema de atendimento e execução de serviços para um
 
 O sistema pretende apoiar o cadastro de clientes, veículos, serviços, peças e insumos, além da criação e do acompanhamento de ordens de serviço (OS). O escopo inclui geração e aprovação de orçamentos, controle de estoque, autorização de reparos adicionais e consulta do andamento pelo cliente.
 
-O fluxo principal previsto para a OS é: **Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue**. A matriz completa de transições e os casos em aberto ainda precisam de validação pelo time.
+O fluxo principal previsto para a OS é: **Recebida → Em diagnóstico → Aguardando aprovação → Em execução → Finalizada → Entregue**. A [matriz de transições](docs/matriz-transicoes-os.md) reúne as regras consolidadas, e os assuntos que ainda aguardam decisão estão em [Pontos em aberto](docs/pontos-abertos.md).
 
 O projeto está em fase inicial. O cadastro e a consulta de clientes estão disponíveis por API; os casos de uso de veículos estão disponíveis por portas de aplicação.
 
@@ -32,9 +32,9 @@ A escolha de linguagem e framework está registrada na [ADR-001](docs/adr/ADR-00
 
 ## Pré-requisitos
 
-- JDK 27 configurado no `JAVA_HOME`. Opcionalmente, use o [SDKMAN!](https://sdkman.io/) para instalar e selecionar o Java do projeto.
-- Acesso às dependências Maven e à distribuição usada pelo Maven Wrapper na primeira execução. Não é necessário instalar Maven separadamente.
-- Docker com Compose para o banco local e, opcionalmente, para criar a imagem da aplicação.
+- Docker com Compose para executar o ambiente completo ou o banco local.
+- Para executar a aplicação ou os testes fora de contêiner, JDK 27 configurado no `JAVA_HOME`. Opcionalmente, use o [SDKMAN!](https://sdkman.io/) para instalar e selecionar o Java do projeto.
+- Acesso às imagens Docker e às dependências Maven na primeira execução. Não é necessário instalar Maven separadamente.
 
 ### Configurando o Java com SDKMAN! no Linux
 
@@ -66,13 +66,36 @@ cp infra/local/.local.example infra/local/.local
 
 O arquivo `infra/local/.local` é ignorado pelo Git e contém as configurações compartilhadas pelo banco, pela aplicação e pelas migrations. Os valores de exemplo são exclusivos para desenvolvimento local. Escreva os valores de forma compatível com Bash e Docker Compose e carregue apenas arquivos confiáveis, pois `source` executa seu conteúdo no shell.
 
-Carregue as variáveis no terminal e inicie o PostgreSQL, aguardando o healthcheck:
+Preencha `SEGREDO_JWT` com uma chave aleatória codificada em Base64, com pelo menos 32 bytes antes da codificação. Por exemplo, `openssl rand -base64 32` gera um valor para desenvolvimento local. Para provisionar a primeira conta administrativa na inicialização, preencha também `USUARIO_ADMINISTRADOR_INICIAL` e `SENHA_ADMINISTRADOR_INICIAL`; a senha deve ter pelo menos 12 caracteres. Essas duas variáveis podem ser removidas do arquivo depois que a conta for criada.
+
+### Aplicação e banco com Docker Compose
+
+Inicie a aplicação e o PostgreSQL a partir da raiz do projeto:
+
+```bash
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --build
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml logs -f aplicacao
+```
+
+O Compose aguarda o PostgreSQL ficar saudável antes de iniciar a aplicação. O Flyway aplica as migrations durante a inicialização; aguarde a mensagem de inicialização concluída nos logs antes de acessar `http://localhost:8080/v3/api-docs` ou `http://localhost:8080/swagger-ui/index.html`. Se `APP_PORT` for alterada em `infra/local/.local`, use a porta configurada. A aplicação e o banco são publicados apenas no endereço local. Dentro da rede do Compose, a aplicação conecta ao host `postgres` na porta 5432; `DATABASE_PORT` é a porta do banco no computador.
+
+Para parar os serviços, preservando os dados do banco:
+
+```bash
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml down
+```
+
+O volume `postgres-data` é mantido no `down` comum; o PostgreSQL aplica usuário, senha e nome do banco somente na criação do volume. Alterar essas variáveis depois não modifica um banco existente.
+
+### Aplicação executada no computador
+
+Como alternativa, carregue as variáveis e inicie somente o PostgreSQL, aguardando o healthcheck:
 
 ```bash
 set -a
 source infra/local/.local
 set +a
-docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --wait
+docker compose --env-file infra/local/.local -f infra/local/compose.yaml up -d --wait postgres
 ```
 
 Repita o carregamento das variáveis em novos terminais ou após alterar o arquivo. O PostgreSQL fica acessível somente no endereço local e na porta `DATABASE_PORT`. O volume `postgres-data` preserva os dados entre reinicializações. As variáveis de inicialização do PostgreSQL são aplicadas na criação do volume; alterar usuário, senha ou nome do banco depois disso não modifica o banco existente.
@@ -110,7 +133,7 @@ A API de clientes permite cadastrar e consultar por CPF ou CNPJ. O cadastro exig
 
 A API cadastra, consulta e atualiza veículos vinculados a clientes. A placa segue os formatos tradicional ou Mercosul, com letras maiúsculas e sem separadores; sua unicidade é garantida no PostgreSQL.
 
-`DELETE /api/clientes/{id}` exclui um cliente sem veículos nem OS; `DELETE /api/clientes/{clienteId}/veiculos/{veiculoId}` exclui um veículo do cliente sem OS. Cadastros vinculados retornam `409`, e veículos devem ser excluídos separadamente antes do cliente. As operações exigem, respectivamente, os escopos `cliente:excluir` e `veiculo:excluir` do atendente.
+`DELETE /api/clientes/{id}` exclui um cliente sem veículos, OS nem conta; `DELETE /api/clientes/{clienteId}/veiculos/{veiculoId}` exclui um veículo do cliente sem OS. Cadastros vinculados retornam `409`, e veículos devem ser excluídos separadamente antes do cliente. O cadastro atual cria uma conta vinculada e ainda não há operação de remoção da conta, portanto esses clientes não podem ser excluídos pela API enquanto o vínculo existir. As operações exigem, respectivamente, os escopos `cliente:excluir` e `veiculo:excluir` do atendente.
 
 A validação aceita e-mail não citado com caracteres ASCII e domínio com pelo menos dois rótulos; ela não confirma a existência da caixa postal. A inserção de um novo cliente recusa agregados que já contenham veículos; os veículos são cadastrados posteriormente para um cliente existente.
 
@@ -147,6 +170,10 @@ Os testes usam H2 em memória, incluindo os testes de integração e de migratio
 
 ## Documentação da API
 
+A priorização manual é consultada por `GET /api/ordens-servico/priorizacao`, que retorna `versao` e a lista ordenada `ordens`. Para alterá-la, use `PUT` na mesma rota com `{"versao":0,"ordens":["<uuid-da-os>"]}`. A lista substitui a anterior; uma lista vazia remove todas as prioridades. Use a versão obtida na última consulta: alterações concorrentes retornam `409` e exigem nova consulta. Apenas OS prontas para iniciar execução podem entrar na fila; a priorização é opcional e a OS sai da fila quando sua execução começa.
+
+`GET /api/servicos/{id}/tempo-medio` retorna o UUID do serviço, a quantidade de execuções consideradas e a média em segundos, arredondada a três casas decimais. O tempo é medido entre o início e a conclusão do serviço, incluindo períodos de espera. Somente execuções concluídas com os dois instantes registrados entram no cálculo; dados anteriores sem início conhecido são excluídos. Sem medições, a quantidade é zero e `mediaSegundos` é nulo. Serviço inexistente retorna `404`.
+
 Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.html` para a documentação interativa ou `http://localhost:8080/v3/api-docs` para o documento OpenAPI em JSON.
 
 - `POST /api/clientes` cadastra um cliente e retorna `201` e os dados cadastrados.
@@ -155,19 +182,23 @@ Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.
 
 Erros da API de clientes usam os campos `status`, `detail` e `code`. As APIs administrativas exigem JWT e escopo compatível com a operação.
 
+O mecânico registra o consumo de um item reservado com `POST /api/ordens-servico/{ordemId}/servicos/{servicoId}/itens/{itemId}/consumo`, usando o escopo `ordem:executar`. O consumo não reduz novamente o saldo, pois a quantidade já foi descontada na reserva. A resposta é `204` quando o registro é realizado; dados inválidos ou operação incompatível com o estado retornam `400` ou `409`.
+
 ## Decisão e justificativa do banco de dados
 
 O time aprovou o PostgreSQL 19 como banco principal do monólito, considerando seu modelo relacional, suporte a transações e a experiência da equipe. O contexto e as consequências estão na [ADR-003](docs/adr/ADR-003-adocao-postgresql.md); a estratégia de migrations está na [ADR-004](docs/adr/ADR-004-migracoes-banco-de-dados.md).
 
 ## Autenticação e credenciais de demonstração
 
-Configure `SEGREDO_JWT` com uma chave aleatória em Base64 de pelo menos 32 bytes. Para criar a primeira conta administrativa na inicialização, configure também `USUARIO_ADMINISTRADOR_INICIAL` e `SENHA_ADMINISTRADOR_INICIAL` (mínimo de 12 caracteres). Remova essas duas variáveis depois que a conta for provisionada. Nenhuma senha ou chave padrão é incluída no repositório.
+Configure `SEGREDO_JWT` com uma chave aleatória em Base64 de pelo menos 32 bytes. Para criar a primeira conta administrativa na inicialização, configure também `USUARIO_ADMINISTRADOR_INICIAL` e `SENHA_ADMINISTRADOR_INICIAL` (mínimo de 12 caracteres). Remova essas duas variáveis depois que a conta for provisionada. Toda conta, inclusive a inicial, deve trocar a senha no primeiro acesso; enquanto a troca estiver pendente, só a alteração da própria senha é permitida. Nenhuma senha ou chave padrão é incluída no repositório.
 
-Contas obtêm um token com `POST /api/autenticacao/login`, enviando `nomeUsuario` e `senha`. A resposta contém `tokenAcesso`, `tipoToken`, `validadeEmSegundos`, `papeis` e `escopos`. Envie `tokenAcesso` nas chamadas protegidas como `Authorization: Bearer <tokenAcesso>`. O token dura 15 minutos por padrão; configure `VALIDADE_JWT_SEGUNDOS` se o ambiente precisar de outra validade.
+Contas obtêm um token com `POST /api/autenticacao/login`, enviando `nomeUsuario` e `senha`. A resposta contém `tokenAcesso`, `tipoToken`, `validadeEmSegundos`, `papeis`, `escopos` e `trocaSenhaObrigatoria`. Quando esse campo for `true`, o token terá somente o escopo `conta:alterar-propria-senha`; use-o em `PUT /api/contas/senha`, enviando `senhaNova` com ao menos 12 caracteres. A resposta devolve um novo token com os escopos usuais da Conta e `trocaSenhaObrigatoria` igual a `false`. A senha precisa ser diferente da atual. Envie `tokenAcesso` nas chamadas protegidas como `Authorization: Bearer <tokenAcesso>`. O token dura 15 minutos por padrão; configure `VALIDADE_JWT_SEGUNDOS` se o ambiente precisar de outra validade.
 
-Contas podem ser criadas por `POST /api/administracao/contas`, enviando `nomeUsuario`, `senhaInicial` e `papeis`. A operação exige o escopo `conta:criar` e papéis cadastrados (`ADMINISTRADOR`, `ATENDENTE`, `MECANICO`, `ESTOQUISTA`). `GET /api/administracao/contas` exige `conta:consultar`. Cada método de controller declara o escopo exigido com `@Secured`; a configuração HTTP exige autenticação para a API. As permissões efetivas vêm dos papéis; não são concedidos escopos diretamente às contas.
+Contas administrativas podem ser criadas por `POST /api/administracao/contas`, enviando `nomeUsuario`, `senhaInicial` e `papeis`. A operação exige o escopo `conta:criar` e papéis administrativos cadastrados (`ADMINISTRADOR`, `ATENDENTE`, `MECANICO`, `ESTOQUISTA`). `GET /api/administracao/contas` exige `conta:consultar`. Ao cadastrar um cliente, o atendente também informa `nomeUsuario` e `senhaInicial`; o sistema cria uma Conta vinculada ao Cliente com papel `CLIENTE`. Cada método de controller declara o escopo exigido com `@Secured`; a configuração HTTP exige autenticação para a API. As permissões efetivas vêm dos papéis; não são concedidos escopos diretamente às contas.
 
-As decisões do cliente sobre orçamento e o acompanhamento individual da própria OS não aceitam papéis profissionais. Essas rotas permanecem bloqueadas até a definição de uma forma própria de identificar o cliente.
+O papel `CLIENTE` permite decidir o orçamento e consultar somente as OS vinculadas ao Cliente da Conta autenticada. O fluxo SSE `GET /api/notificacoes`, protegido pelo escopo `notificacao:acompanhar`, entrega eventos novos das OS desse cliente quando muda o status da ordem ou quando um Serviço da OS é incluído, recebe uma decisão, inicia ou conclui sua execução. O fluxo não repete eventos após reconexão; as consultas autenticadas continuam disponíveis para recuperar o estado atual. A decisão de acesso está na [ADR-006](docs/adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md) e o canal de notificação na [ADR-007](docs/adr/ADR-007-notificacoes-cliente-sse.md).
+
+Use `Authorization: Bearer <tokenAcesso>` e aceite `text/event-stream`. Os nomes de evento são `STATUS_DA_ORDEM_ALTERADO`, `SERVICO_DA_ORDEM_INCLUIDO`, `DECISAO_ORCAMENTARIA_DO_SERVICO`, `EXECUCAO_DO_SERVICO_INICIADA` e `EXECUCAO_DO_SERVICO_CONCLUIDA`. O JSON inclui `ordemId` e `tipo`; quando o evento se refere a um serviço, inclui `servicoDaOsId` e sua situação orçamentária ou de execução. Mudanças de status incluem `statusOrdem`; eventos de finalização também incluem `formaEncerramento`. Cada conexão recebe somente mudanças confirmadas após sua abertura, e uma reconexão inicia um fluxo novo sem replay.
 
 ## Coleção Bruno
 
@@ -192,7 +223,7 @@ A coleção versionável da API fica em [`bruno/`](bruno/README.md). Ela cobre o
 └── pom.xml               # Configuração Maven do projeto
 ```
 
-## Documentação DDD
+## Documentação DDD e arquitetura
 
 - [Linguagem ubíqua](docs/ddd/linguagem-ubiqua.md)
 - [Modelo de domínio](docs/ddd/modelo-de-dominio.md)
@@ -201,5 +232,7 @@ A coleção versionável da API fica em [`bruno/`](bruno/README.md). Ela cobre o
 - [Matriz de transições da OS](docs/matriz-transicoes-os.md)
 - [Requisitos funcionais](docs/requisitos-funcionais.md)
 - [Tech Challenge — Fase 1](docs/fase-1-tech-challenge.md)
+- [ADR-006 — Autorização baseada em papéis e escopos](docs/adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md)
+- [ADR-007 — Notificações do cliente por SSE](docs/adr/ADR-007-notificacoes-cliente-sse.md)
 
 ## Vídeo da entrega

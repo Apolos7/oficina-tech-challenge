@@ -37,11 +37,11 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
         ReferenciaItemDoServico referencia = ordens.buscarReferenciaDoItem(Objects.requireNonNull(
                         itemDoServicoId, "Item do Serviço é obrigatório"))
                 .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Item do Serviço não encontrado"));
-        OrdemDeServico ordem = ordem(referencia.ordemDeServicoId());
+        OrdemDeServico ordem = ordemParaAtualizacao(referencia.ordemDeServicoId());
         if (!ordem.itemPendenteDeServicoAprovado(itemDoServicoId)) {
             throw new IllegalStateException("Compra exige Item do Serviço pendente e Serviço da OS aprovado");
         }
-        ItemEstoque estoque = estoque(referencia.itemEstoqueId());
+        ItemEstoque estoque = estoqueParaAtualizacao(referencia.itemEstoqueId());
         PedidoDeCompra pedido = estoque.gerarPedidoDeCompra(itemDoServicoId);
         itensEstoque.salvar(estoque);
         return dados(pedido);
@@ -61,11 +61,11 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
         ReferenciaPedidoDeCompra referencia = referenciaPedido(pedidoDeCompraId);
         ReferenciaItemDoServico item = ordens.buscarReferenciaDoItem(referencia.itemDoServicoId())
                 .orElseThrow(() -> new IllegalStateException("Item do Serviço do pedido não foi encontrado"));
-        OrdemDeServico ordem = ordem(item.ordemDeServicoId());
+        OrdemDeServico ordem = ordemParaAtualizacao(item.ordemDeServicoId());
         if (!ordem.itemPendenteDeServicoAprovado(referencia.itemDoServicoId())) {
             throw new IllegalStateException("Recebimento exige Item do Serviço pendente e Serviço da OS aprovado");
         }
-        ItemEstoque estoque = estoque(referencia.itemEstoqueId());
+        ItemEstoque estoque = estoqueParaAtualizacao(referencia.itemEstoqueId());
         PedidoDeCompra pedido = estoque.registrarRecebimento(pedidoDeCompraId);
         ordem.registrarReservaDePedidoDeCompra(pedido.itemDoServicoId());
         ordens.salvar(ordem);
@@ -82,12 +82,18 @@ public final class GestaoPedidosDeCompraCoordenacao implements GestaoPedidosDeCo
         return new DadosPedidoDeCompra(pedido.id(), pedido.itemDoServicoId(), pedido.quantidade(), pedido.status());
     }
 
-    private OrdemDeServico ordem(UUID id) {
-        return ordens.buscarPorId(id).orElseThrow(() -> new RecursoCompraNaoEncontradoException("Ordem de Serviço não encontrada"));
+    private OrdemDeServico ordemParaAtualizacao(UUID id) {
+        return ordens.buscarParaAtualizacao(id)
+                .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Ordem de Serviço não encontrada"));
     }
 
     private ItemEstoque estoque(UUID id) {
         return itensEstoque.buscarPorId(Objects.requireNonNull(id, "Item de Estoque é obrigatório"))
+                .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Item de Estoque não encontrado"));
+    }
+
+    private ItemEstoque estoqueParaAtualizacao(UUID id) {
+        return itensEstoque.buscarParaAtualizacao(Objects.requireNonNull(id, "Item de Estoque é obrigatório"))
                 .orElseThrow(() -> new RecursoCompraNaoEncontradoException("Item de Estoque não encontrado"));
     }
 }

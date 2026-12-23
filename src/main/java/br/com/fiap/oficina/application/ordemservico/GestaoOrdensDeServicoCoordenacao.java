@@ -7,12 +7,14 @@ import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
+import br.com.fiap.oficina.application.port.out.RepositorioPriorizacao;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.OrdemDeServico;
 import br.com.fiap.oficina.domain.ResultadoDoConsumoDoItemDoServico;
 import br.com.fiap.oficina.domain.Servico;
 import br.com.fiap.oficina.domain.ServicoDaOS;
 import java.util.List;
+import java.time.Clock;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -23,15 +25,23 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     private final RepositorioServicos servicos;
     private final RepositorioItensEstoque itensEstoque;
     private final GestaoItensDaOrdemDeServico itens;
+    private final RepositorioPriorizacao priorizacao;
+    private final Clock relogio;
+    private final PublicacaoDeNotificacoesDaOrdem notificacoes;
 
     public GestaoOrdensDeServicoCoordenacao(RepositorioOrdensDeServico ordens, RepositorioClientes clientes,
                                             RepositorioServicos servicos, RepositorioItensEstoque itensEstoque,
-                                            GestaoItensDaOrdemDeServico itens) {
+                                            GestaoItensDaOrdemDeServico itens,
+                                            PublicacaoDeNotificacoesDaOrdem notificacoes, Clock relogio,
+                                            RepositorioPriorizacao priorizacao) {
         this.ordens = ordens;
         this.clientes = clientes;
         this.servicos = servicos;
         this.itensEstoque = itensEstoque;
         this.itens = itens;
+        this.priorizacao = priorizacao;
+        this.relogio = Objects.requireNonNull(relogio);
+        this.notificacoes = notificacoes;
     }
 
     @Override
@@ -46,15 +56,18 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
         OrdemDeServico ordem = OrdemDeServico.receber(cliente, Objects.requireNonNull(veiculoId, "Veículo é obrigatório"));
         servicosSolicitados.forEach(id -> adicionarServico(ordem, id, false));
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, null);
         return ordem.id();
     }
 
     @Override
     @TransacaoDeEscrita
     public DadosServicoDaOS adicionarServicoSolicitado(UUID ordemId, UUID servicoId) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
+        var estadoAnterior = notificacoes.capturar(ordem);
         ServicoDaOS adicionado = adicionarServico(ordem, servicoId, false);
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, estadoAnterior);
         return dados(adicionado);
     }
 
@@ -73,18 +86,22 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public DadosServicoDaOS adicionarServicoAdicional(UUID ordemId, UUID servicoId) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
+        var estadoAnterior = notificacoes.capturar(ordem);
         ServicoDaOS adicionado = adicionarServico(ordem, servicoId, true);
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, estadoAnterior);
         return dados(adicionado);
     }
 
     @Override
     @TransacaoDeEscrita
     public DadosOrcamentoDaOS enviarOrcamento(UUID ordemId) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
+        var estadoAnterior = notificacoes.capturar(ordem);
         var orcamento = ordem.gerarOrcamento();
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, estadoAnterior);
         return new DadosOrcamentoDaOS(ordem.id(), ordem.status(), orcamento.valorAprovado(), orcamento.valorPendente());
     }
 
@@ -97,21 +114,23 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public void iniciarExecucao(UUID ordemId) {
+        priorizacao.bloquear();
         alterar(ordemId, OrdemDeServico::iniciarExecucao);
+        priorizacao.remover(ordemId);
     }
 
     @Override
     @TransacaoDeEscrita
     public void iniciarExecucaoServico(UUID ordemId, UUID servicoDaOsId) {
-        alterar(ordemId, ordem -> ordem.iniciarExecucaoServico(servicoDaOsId));
+        alterar(ordemId, ordem -> ordem.iniciarExecucaoServico(servicoDaOsId, relogio.instant()));
     }
 
     @Override
     @TransacaoDeEscrita
     public void registrarConsumoItem(UUID ordemId, UUID servicoDaOsId, UUID itemDoServicoId) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
         ResultadoDoConsumoDoItemDoServico resultado = ordem.registrarItemUtilizado(servicoDaOsId, itemDoServicoId);
-        var estoque = itensEstoque.buscarPorId(resultado.itemEstoqueId())
+        var estoque = itensEstoque.buscarParaAtualizacao(resultado.itemEstoqueId())
                 .orElseThrow(() -> new IllegalArgumentException("Item de Estoque não encontrado"));
         ordens.salvar(ordem);
         itensEstoque.salvar(estoque);
@@ -120,7 +139,7 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public void concluirServico(UUID ordemId, UUID servicoDaOsId) {
-        alterar(ordemId, ordem -> ordem.concluirServico(servicoDaOsId));
+        alterar(ordemId, ordem -> ordem.concluirServico(servicoDaOsId, relogio.instant()));
     }
 
     @Override
@@ -173,13 +192,15 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     }
 
     private void alterar(UUID ordemId, Consumer<OrdemDeServico> operacao) {
-        OrdemDeServico ordem = ordem(ordemId);
+        OrdemDeServico ordem = ordemParaAtualizacao(ordemId);
+        var estadoAnterior = notificacoes.capturar(ordem);
         operacao.accept(ordem);
         ordens.salvar(ordem);
+        notificacoes.registrarAlteracoes(ordem, estadoAnterior);
     }
 
-    private OrdemDeServico ordem(UUID id) {
-        return ordens.buscarPorId(Objects.requireNonNull(id, "Ordem de Serviço é obrigatória"))
+    private OrdemDeServico ordemParaAtualizacao(UUID id) {
+        return ordens.buscarParaAtualizacao(Objects.requireNonNull(id, "Ordem de Serviço é obrigatória"))
                 .orElseThrow(() -> new IllegalArgumentException("Ordem de Serviço não encontrada"));
     }
 }

@@ -1,5 +1,6 @@
 package br.com.fiap.oficina.domain;
 
+import java.time.Instant;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
@@ -100,8 +101,8 @@ class OrdemDeServicoItensTest {
         ordem.aprovarOrcamento();
 
         ordem.iniciarExecucao();
-        ordem.iniciarExecucaoServico(semItemPendente.id());
-        assertThrows(IllegalStateException.class, () -> ordem.iniciarExecucaoServico(comItemPendente.id()));
+        ordem.iniciarExecucaoServico(semItemPendente.id(), Instant.now());
+        assertThrows(IllegalStateException.class, () -> ordem.iniciarExecucaoServico(comItemPendente.id(), Instant.now()));
 
         assertEquals(OrdemDeServico.Status.EM_EXECUCAO, ordem.status());
         assertEquals(ServicoDaOS.SituacaoExecucao.EM_EXECUCAO, semItemPendente.situacaoExecucao());
@@ -109,7 +110,7 @@ class OrdemDeServicoItensTest {
         assertEquals(ItemDoServico.Status.PENDENTE, item.status());
 
         ordem.registrarItemReservado(comItemPendente.id(), item.id());
-        ordem.iniciarExecucaoServico(comItemPendente.id());
+        ordem.iniciarExecucaoServico(comItemPendente.id(), Instant.now());
 
         assertEquals(ServicoDaOS.SituacaoExecucao.EM_EXECUCAO, comItemPendente.situacaoExecucao());
         assertEquals(ItemDoServico.Status.RESERVADO, item.status());
@@ -127,14 +128,14 @@ class OrdemDeServicoItensTest {
         assertThrows(IllegalStateException.class, () -> ordem.registrarItemReservado(servico.id(), item.id()));
         ordem.aprovarOrcamento();
         ordem.iniciarExecucao();
-        assertThrows(IllegalStateException.class, () -> ordem.iniciarExecucaoServico(servico.id()));
+        assertThrows(IllegalStateException.class, () -> ordem.iniciarExecucaoServico(servico.id(), Instant.now()));
         assertEquals(OrdemDeServico.Status.EM_EXECUCAO, ordem.status());
         assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO, servico.situacaoExecucao());
         assertEquals(ItemDoServico.Status.PENDENTE, item.status());
         ordem.registrarItemReservado(servico.id(), item.id());
-        ordem.iniciarExecucaoServico(servico.id());
+        ordem.iniciarExecucaoServico(servico.id(), Instant.now());
         ordem.registrarItemUtilizado(servico.id(), item.id());
-        ordem.concluirServico(servico.id());
+        ordem.concluirServico(servico.id(), Instant.now());
 
         assertEquals(ItemDoServico.Status.UTILIZADO, item.status());
         assertEquals(ServicoDaOS.SituacaoExecucao.CONCLUIDO, servico.situacaoExecucao());

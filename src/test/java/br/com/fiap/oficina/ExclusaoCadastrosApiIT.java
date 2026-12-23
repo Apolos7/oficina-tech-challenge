@@ -59,13 +59,15 @@ class ExclusaoCadastrosApiIT {
         jdbc.update("DELETE FROM servico_os");
         jdbc.update("DELETE FROM ordem_servico");
         jdbc.update("DELETE FROM veiculo");
+        jdbc.update("DELETE FROM conta_papel");
+        jdbc.update("DELETE FROM conta");
         jdbc.update("DELETE FROM cliente");
         jdbc.update("DELETE FROM servico");
     }
 
     @Test
     void excluiSomenteCadastrosSemVinculosEProtegeOperacoes() throws Exception {
-        UUID cliente = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        UUID cliente = cadastrarLegado("Ana", "52998224725", "ana@example.com");
         UUID veiculo = veiculos.cadastrar(cliente, "ABC1234", "Fiat", "Uno", 2020).id();
         String clienteUrl = "/api/clientes/" + cliente;
         String veiculoUrl = clienteUrl + "/veiculos/" + veiculo;
@@ -81,7 +83,7 @@ class ExclusaoCadastrosApiIT {
         mvc.perform(delete("/api/clientes/" + UUID.randomUUID() + "/veiculos/" + veiculo)
                         .with(jwt().authorities(new SimpleGrantedAuthority("veiculo:excluir"))))
                 .andExpect(status().isNotFound());
-        UUID outroCliente = clientes.cadastrar("Maria", "11144477735", "maria@example.com", null).id();
+        UUID outroCliente = cadastrarLegado("Maria", "11144477735", "maria@example.com");
         mvc.perform(delete("/api/clientes/" + outroCliente + "/veiculos/" + veiculo)
                         .with(jwt().authorities(new SimpleGrantedAuthority("veiculo:excluir"))))
                 .andExpect(status().isNotFound());
@@ -102,7 +104,7 @@ class ExclusaoCadastrosApiIT {
 
     @Test
     void ordemVinculadaImpedeExclusaoSemAlterarDados() throws Exception {
-        UUID cliente = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        UUID cliente = cadastrarLegado("Ana", "52998224725", "ana@example.com");
         UUID veiculo = veiculos.cadastrar(cliente, "ABC1234", "Fiat", "Uno", 2020).id();
         UUID outroVeiculo = veiculos.cadastrar(cliente, "DEF1234", "Fiat", "Argo", 2021).id();
         UUID servico = UUID.randomUUID();
@@ -122,7 +124,7 @@ class ExclusaoCadastrosApiIT {
 
     @Test
     void concorrenciaEntreExcluirClienteECadastrarVeiculoPreservaIntegridade() throws Exception {
-        UUID cliente = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        UUID cliente = cadastrarLegado("Ana", "52998224725", "ana@example.com");
         CountDownLatch prontas = new CountDownLatch(2), inicio = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(2)) {
             var exclusao = executor.submit(() -> tentar(() -> clientes.excluir(cliente), prontas, inicio));
@@ -135,7 +137,7 @@ class ExclusaoCadastrosApiIT {
 
     @Test
     void concorrenciaEntreExcluirVeiculoEAbrirOsPreservaIntegridade() throws Exception {
-        UUID cliente = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null).id();
+        UUID cliente = cadastrarLegado("Ana", "52998224725", "ana@example.com");
         UUID veiculo = veiculos.cadastrar(cliente, "ABC1234", "Fiat", "Uno", 2020).id();
         UUID servico = UUID.randomUUID();
         jdbc.update("INSERT INTO servico (id,descricao,preco) VALUES (?,?,?)", servico, "Revisão", 10);
@@ -147,6 +149,23 @@ class ExclusaoCadastrosApiIT {
             assertNotEquals(exclusao.get(30, TimeUnit.SECONDS), abertura.get(30, TimeUnit.SECONDS));
             assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM ordem_servico o LEFT JOIN veiculo v ON v.id = o.veiculo_id WHERE v.id IS NULL", Integer.class));
         }
+    }
+
+    @Test
+    void contaVinculadaImpedeExclusaoEPreservaClienteEConta() throws Exception {
+        UUID cliente = clientes.cadastrar("Ana", "52998224725", "ana@example.com", null,
+                "ana.cliente", "senha-inicial-segura").id();
+        mvc.perform(delete("/api/clientes/" + cliente)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("cliente:excluir"))))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CADASTRO_VINCULADO"));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM cliente WHERE id = ?", Integer.class, cliente));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM conta WHERE cliente_id = ?", Integer.class, cliente));
+    }
+
+    private UUID cadastrarLegado(String nome, String documento, String email) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO cliente (id, nome, documento, email) VALUES (?, ?, ?, ?)", id, nome, documento, email);
+        return id;
     }
 
     private boolean tentar(Runnable operacao, CountDownLatch prontas, CountDownLatch inicio) throws InterruptedException {

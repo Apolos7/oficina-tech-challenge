@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public interface RepositorioItensEstoque {
     Optional<ItemEstoque> buscarPorId(UUID id);
+    Optional<ItemEstoque> buscarParaAtualizacao(UUID id);
     List<ItemEstoque> listar();
     Optional<ReferenciaPedidoDeCompra> buscarReferenciaDoPedido(UUID pedidoDeCompraId);
     void salvar(ItemEstoque itemEstoque);

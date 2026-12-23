@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.domain;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -210,26 +211,30 @@ public final class OrdemDeServico {
     }
 
     public void iniciarExecucao() {
-        if (status != Status.AGUARDANDO_APROVACAO || !decisaoInicialRegistrada
-                || servicos.stream().anyMatch(ServicoDaOS::estaPendente)
-                || servicos.stream().noneMatch(ServicoDaOS::estaAprovado)) {
+        if (!podeIniciarExecucao()) {
             throw new IllegalStateException("Execução exige decisão aprovada do orçamento");
         }
         status = Status.EM_EXECUCAO;
     }
 
-    public void iniciarExecucaoServico(UUID servicoDaOsId) {
+    public boolean podeIniciarExecucao() {
+        return status == Status.AGUARDANDO_APROVACAO && decisaoInicialRegistrada
+                && servicos.stream().noneMatch(ServicoDaOS::estaPendente)
+                && servicos.stream().anyMatch(ServicoDaOS::estaAprovado);
+    }
+
+    public void iniciarExecucaoServico(UUID servicoDaOsId, Instant instante) {
         if (status != Status.EM_EXECUCAO) {
             throw new IllegalStateException("Serviço só pode iniciar durante execução da OS");
         }
-        buscarServico(servicoDaOsId).iniciarExecucao();
+        buscarServico(servicoDaOsId).iniciarExecucao(instante);
     }
 
-    public void concluirServico(UUID servicoDaOsId) {
+    public void concluirServico(UUID servicoDaOsId, Instant instante) {
         if (status != Status.EM_EXECUCAO) {
             throw new IllegalStateException("Serviço só pode ser concluído durante execução da OS");
         }
-        buscarServico(servicoDaOsId).concluirExecucao();
+        buscarServico(servicoDaOsId).concluirExecucao(instante);
     }
 
     public void finalizarExecucao() {

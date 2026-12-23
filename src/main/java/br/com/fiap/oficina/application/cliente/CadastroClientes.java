@@ -3,6 +3,7 @@ package br.com.fiap.oficina.application.cliente;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ValidacaoCpfCnpj;
 import br.com.fiap.oficina.application.port.in.GestaoClientes;
+import br.com.fiap.oficina.application.port.in.GestaoContas;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.TransacaoDeEscrita;
 import br.com.fiap.oficina.application.TransacaoDeLeitura;
@@ -12,13 +13,16 @@ import java.util.UUID;
 
 public final class CadastroClientes implements GestaoClientes {
     private final RepositorioClientes repositorio;
+    private final GestaoContas contas;
 
-    public CadastroClientes(RepositorioClientes repositorio) {
+    public CadastroClientes(RepositorioClientes repositorio, GestaoContas contas) {
         this.repositorio = repositorio;
+        this.contas = contas;
     }
 
     @TransacaoDeEscrita
-    public DadosCliente cadastrar(String nome, String documento, String email, String telefone) {
+    public DadosCliente cadastrar(String nome, String documento, String email, String telefone,
+                                  String nomeUsuario, String senhaInicial) {
         String chave = ValidacaoCpfCnpj.normalizarParaBusca(documento);
         if (repositorio.buscarPorDocumento(chave).isPresent()) {
             throw new DocumentoJaCadastradoException();
@@ -29,6 +33,7 @@ public final class CadastroClientes implements GestaoClientes {
         if (!repositorio.inserir(cliente)) {
             throw new DocumentoJaCadastradoException();
         }
+        contas.criarParaCliente(nomeUsuario, senhaInicial, cliente.id());
         return dados;
     }
 

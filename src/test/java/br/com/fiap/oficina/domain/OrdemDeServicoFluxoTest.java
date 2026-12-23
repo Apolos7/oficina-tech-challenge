@@ -1,5 +1,6 @@
 package br.com.fiap.oficina.domain;
 
+import java.time.Instant;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
@@ -75,15 +76,14 @@ class OrdemDeServicoFluxoTest {
         ordem.gerarOrcamento();
         ordem.aprovarOrcamento();
         ordem.iniciarExecucao();
-
-        assertThrows(IllegalStateException.class, () -> ordem.iniciarExecucaoServico(servico.id()));
+        assertThrows(IllegalStateException.class, () -> ordem.iniciarExecucaoServico(servico.id(), Instant.now()));
         assertEquals(OrdemDeServico.Status.EM_EXECUCAO, ordem.status());
         assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO, servico.situacaoExecucao());
         assertEquals(ItemDoServico.Status.PENDENTE, item.status());
 
         ordem.registrarItemReservado(servico.id(), item.id());
-        ordem.iniciarExecucaoServico(servico.id());
-        ordem.concluirServico(servico.id());
+        ordem.iniciarExecucaoServico(servico.id(), Instant.now());
+        ordem.concluirServico(servico.id(), Instant.now());
         assertEquals(ServicoDaOS.SituacaoExecucao.CONCLUIDO, servico.situacaoExecucao());
     }
 
@@ -97,8 +97,8 @@ class OrdemDeServicoFluxoTest {
         ordem.iniciarExecucao();
 
         assertThrows(IllegalStateException.class, ordem::finalizarExecucao);
-        ordem.iniciarExecucaoServico(servico.id());
-        ordem.concluirServico(servico.id());
+        ordem.iniciarExecucaoServico(servico.id(), Instant.now());
+        ordem.concluirServico(servico.id(), Instant.now());
         assertThrows(IllegalStateException.class, () -> ordem.registrarEntrega(ordem.id(), ordem.clienteId()));
         ordem.finalizarExecucao();
 

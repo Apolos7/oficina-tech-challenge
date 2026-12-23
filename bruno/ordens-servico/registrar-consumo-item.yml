@@ -1,0 +1,11 @@
+info:
+  name: "Registrar consumo de item"
+  type: http
+  seq: 19
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/ordens-servico/{{ordemId}}/servicos/{{servicoDaOsId}}/itens/{{itemDoServicoId}}/consumo"
+  auth:
+    type: bearer
+    token: "{{mechanicAccessToken}}"

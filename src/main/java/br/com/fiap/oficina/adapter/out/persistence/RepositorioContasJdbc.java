@@ -3,6 +3,7 @@ package br.com.fiap.oficina.adapter.out.persistence;
 import br.com.fiap.oficina.application.port.out.RepositorioContas;
 import br.com.fiap.oficina.application.seguranca.DadosConta;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -33,6 +34,35 @@ public final class RepositorioContasJdbc implements RepositorioContas {
                 id, nomeUsuario, hashSenha);
         papeis.forEach(papel -> jdbc.update("INSERT INTO conta_papel (conta_id, codigo_papel) VALUES (?, ?)",
                 id, papel));
+    }
+
+    @Override public void salvarParaCliente(UUID id, String nomeUsuario, String hashSenha, UUID clienteId,
+                                             Set<String> papeis) {
+        jdbc.update("INSERT INTO conta (id, nome_usuario, hash_senha, ativa, cliente_id) VALUES (?, ?, ?, TRUE, ?)",
+                id, nomeUsuario, hashSenha, clienteId);
+        papeis.forEach(papel -> jdbc.update("INSERT INTO conta_papel (conta_id, codigo_papel) VALUES (?, ?)",
+                id, papel));
+    }
+
+    @Override public boolean senhaInicialPendente(String nomeUsuario) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT senha_inicial_pendente FROM conta "
+                + "WHERE lower(nome_usuario) = lower(?)", Boolean.class, nomeUsuario));
+    }
+
+    @Override public Optional<String> hashSenha(String nomeUsuario) {
+        return jdbc.query("SELECT hash_senha FROM conta WHERE lower(nome_usuario) = lower(?)",
+                (rs, row) -> rs.getString("hash_senha"), nomeUsuario).stream().findFirst();
+    }
+
+    @Override public boolean atualizarSenha(String nomeUsuario, String hashAtual, String hashNovo) {
+        return jdbc.update("UPDATE conta SET hash_senha = ?, senha_inicial_pendente = FALSE "
+                        + "WHERE lower(nome_usuario) = lower(?) AND hash_senha = ?",
+                hashNovo, nomeUsuario, hashAtual) == 1;
+    }
+
+    @Override public Optional<UUID> clienteIdVinculado(String nomeUsuario) {
+        return jdbc.query("SELECT cliente_id FROM conta WHERE lower(nome_usuario) = lower(?) AND cliente_id IS NOT NULL",
+                (rs, row) -> rs.getObject("cliente_id", UUID.class), nomeUsuario).stream().findFirst();
     }
 
     @Override public List<DadosConta> listar() {

@@ -1,8 +1,11 @@
 package br.com.fiap.oficina;
 
+import java.time.Instant;
+import java.time.Clock;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
+import br.com.fiap.oficina.application.port.out.RepositorioPriorizacao;
 import br.com.fiap.oficina.application.port.out.RepositorioServicos;
 import br.com.fiap.oficina.application.ordemservico.DadosPendenciaEstoque;
 import br.com.fiap.oficina.application.ordemservico.DadosOrcamentoDaOS;
@@ -14,6 +17,7 @@ import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
 import br.com.fiap.oficina.application.port.in.GestaoPedidosDeCompra;
 import br.com.fiap.oficina.application.ordemservico.CoordenacaoEstoqueDaOrdemDeServico;
 import br.com.fiap.oficina.application.ordemservico.GestaoOrdensDeServicoCoordenacao;
+import br.com.fiap.oficina.application.ordemservico.PublicacaoDeNotificacoesDaOrdem;
 import br.com.fiap.oficina.application.ordemservico.GestaoPedidosDeCompraCoordenacao;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.ItemDoServico;
@@ -39,6 +43,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,12 +51,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 class PersistenciaOrdemServicoEstoqueIT {
+    private static final AtomicInteger SEQUENCIA_PLACAS = new AtomicInteger();
     @Autowired private RepositorioOrdensDeServico repositorioOrdens;
     @Autowired private RepositorioItensEstoque repositorioEstoque;
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private GestaoItensDaOrdemDeServico gestaoItens;
     @Autowired private GestaoPedidosDeCompra gestaoPedidos;
     @Autowired private GestaoOrdensDeServico gestaoOrdens;
+    @Autowired private PublicacaoDeNotificacoesDaOrdem notificacoes;
     @Autowired private ConsultaOrcamentoDaOS consultaOrcamento;
     @Autowired private JdbcTemplate jdbc;
 
@@ -153,6 +160,9 @@ class PersistenciaOrdemServicoEstoqueIT {
             @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                 return repositorioEstoque.buscarPorId(id);
             }
+            @Override public Optional<ItemEstoque> buscarParaAtualizacao(UUID id) {
+                return repositorioEstoque.buscarParaAtualizacao(id);
+            }
             @Override public List<ItemEstoque> listar() { return repositorioEstoque.listar(); }
             @Override public Optional<ReferenciaPedidoDeCompra> buscarReferenciaDoPedido(UUID pedidoId) {
                 return repositorioEstoque.buscarReferenciaDoPedido(pedidoId);
@@ -164,7 +174,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         };
         GestaoOrdensDeServicoCoordenacao coordenacao = new GestaoOrdensDeServicoCoordenacao(repositorioOrdens,
                 Mockito.mock(RepositorioClientes.class), Mockito.mock(RepositorioServicos.class),
-                estoqueComFalha, gestaoItens);
+                estoqueComFalha, gestaoItens, notificacoes, Clock.systemUTC(), Mockito.mock(RepositorioPriorizacao.class));
 
         assertThrows(IllegalStateException.class, () -> executarEmTransacao(
                 () -> coordenacao.registrarConsumoItem(ordem.id(), servicoId, item.id())));
@@ -251,8 +261,8 @@ class PersistenciaOrdemServicoEstoqueIT {
         concluidaPeloMecanico.gerarOrcamento();
         concluidaPeloMecanico.aprovarOrcamento();
         concluidaPeloMecanico.iniciarExecucao();
-        concluidaPeloMecanico.iniciarExecucaoServico(servico.id());
-        concluidaPeloMecanico.concluirServico(servico.id());
+        concluidaPeloMecanico.iniciarExecucaoServico(servico.id(), Instant.now());
+        concluidaPeloMecanico.concluirServico(servico.id(), Instant.now());
         concluidaPeloMecanico.finalizarExecucao();
 
         executarEmTransacao(() -> {
@@ -375,6 +385,9 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public Optional<OrdemDeServico> buscarPorId(UUID id) {
                         return repositorioOrdens.buscarPorId(id);
                     }
+                    @Override public Optional<OrdemDeServico> buscarParaAtualizacao(UUID id) {
+                        return repositorioOrdens.buscarParaAtualizacao(id);
+                    }
                     @Override public Optional<ReferenciaItemDoServico>
                     buscarReferenciaDoItem(UUID itemDoServicoId) {
                         return repositorioOrdens.buscarReferenciaDoItem(itemDoServicoId);
@@ -382,7 +395,7 @@ class PersistenciaOrdemServicoEstoqueIT {
                     @Override public void salvar(OrdemDeServico ordemAtualizada) {
                         throw new IllegalStateException("Falha simulada na gravação da OS");
                     }
-                }, repositorioEstoque);
+                }, repositorioEstoque, notificacoes);
 
         assertThrows(IllegalStateException.class, () -> executarEmTransacao(() -> coordenacaoComFalha.adicionar(
                 ordem.id(), ordem.servicos().getFirst().id(), dados.itemEstoqueId(), 1, BigDecimal.ONE)));
@@ -522,6 +535,9 @@ class PersistenciaOrdemServicoEstoqueIT {
                 new RepositorioItensEstoque() {
                     @Override public Optional<ItemEstoque> buscarPorId(UUID id) {
                         return repositorioEstoque.buscarPorId(id);
+                    }
+                    @Override public Optional<ItemEstoque> buscarParaAtualizacao(UUID id) {
+                        return repositorioEstoque.buscarParaAtualizacao(id);
                     }
                     @Override public List<ItemEstoque> listar() { return repositorioEstoque.listar(); }
                     @Override public Optional<ReferenciaPedidoDeCompra>
@@ -676,14 +692,14 @@ class PersistenciaOrdemServicoEstoqueIT {
         aguardando.gerarOrcamento();
         aguardando.aprovarOrcamento();
         aguardando.iniciarExecucao();
-        assertThrows(IllegalStateException.class, () -> aguardando.iniciarExecucaoServico(servicoId));
+        assertThrows(IllegalStateException.class, () -> aguardando.iniciarExecucaoServico(servicoId, Instant.now()));
         assertEquals(OrdemDeServico.Status.EM_EXECUCAO, aguardando.status());
         assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO,
                 aguardando.servicos().getFirst().situacaoExecucao());
         assertEquals(ItemDoServico.Status.PENDENTE, aguardando.servicos().getFirst().itens().getFirst().status());
         executarEmTransacao(() -> repositorioOrdens.salvar(aguardando));
         OrdemDeServico emExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
-        assertThrows(IllegalStateException.class, () -> emExecucao.concluirServico(servicoId));
+        assertThrows(IllegalStateException.class, () -> emExecucao.concluirServico(servicoId, Instant.now()));
         assertThrows(IllegalStateException.class, emExecucao::finalizarExecucao);
 
         Dados dadosEntrega = prepararDados();
@@ -709,7 +725,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         UUID servicoId = UUID.randomUUID();
         UUID itemEstoqueId = UUID.randomUUID();
         String documento = documentoValido();
-        String placa = "ABC" + String.format("%04d", Math.floorMod(UUID.randomUUID().hashCode(), 10_000));
+        String placa = "TST" + String.format("%04d", SEQUENCIA_PLACAS.getAndIncrement());
         jdbc.update("INSERT INTO cliente (id, nome, documento, email) VALUES (?, ?, ?, ?)", clienteId,
                 "Joana", documento, "joana-" + clienteId + "@example.com");
         jdbc.update("INSERT INTO veiculo (id, cliente_id, placa, marca, modelo, ano) VALUES (?, ?, ?, ?, ?, ?)",

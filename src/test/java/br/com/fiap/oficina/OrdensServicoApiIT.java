@@ -10,12 +10,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import java.util.UUID;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 @SpringBootTest
 @WithMockUser(authorities = {"ordem:receber", "ordem:diagnosticar", "cliente:decidir-orcamento",
@@ -34,7 +38,7 @@ class OrdensServicoApiIT {
         p.add("spring.datasource.hikari.schema", () -> SCHEMA);
     }
     @BeforeEach
-    void prepara() { mvc = MockMvcBuilders.webAppContextSetup(context).build(); }
+    void prepara() { mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build(); }
     @Test
     void conduzCicloComItemEEntrega() throws Exception {
         UUID cliente = UUID.randomUUID(), veiculo = UUID.randomUUID(), servico = UUID.randomUUID();
@@ -55,7 +59,7 @@ class OrdensServicoApiIT {
                 .content("{\"itemEstoqueId\":\"" + estoqueId + "\",\"quantidade\":1,\"precoUnitario\":5}"))
                 .andExpect(status().isCreated());
         mvc.perform(post(raiz + "/orcamento")).andExpect(status().isOk());
-        mvc.perform(post(raiz + "/orcamento/aprovacao")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/orcamento/aprovacao").with(usuarioCliente(cliente))).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/execucao")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/servicos/" + servicoOs + "/execucao")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/servicos/" + servicoOs + "/conclusao")).andExpect(status().isNoContent());
@@ -84,14 +88,14 @@ class OrdensServicoApiIT {
         UUID item = jdbc.queryForObject("SELECT id FROM item_do_servico WHERE servico_os_id = ?", UUID.class, servicoOs);
         mvc.perform(delete(raiz + "/servicos/" + servicoOs + "/itens/" + item)).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/orcamento")).andExpect(status().isOk());
-        mvc.perform(post(raiz + "/orcamento/aprovacao")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/orcamento/aprovacao").with(usuarioCliente(cliente))).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/execucao")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/diagnostico-adicional")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/servicos-adicionais").contentType("application/json").content("{\"servicoId\":\"" + servico + "\"}"))
                 .andExpect(status().isCreated());
         UUID adicional = jdbc.queryForObject("SELECT id FROM servico_os WHERE ordem_servico_id = ? AND id <> ?", UUID.class, ordem, servicoOs);
         mvc.perform(post(raiz + "/orcamento")).andExpect(status().isOk());
-        mvc.perform(post(raiz + "/servicos/" + adicional + "/recusa")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/servicos/" + adicional + "/recusa").with(usuarioCliente(cliente))).andExpect(status().isNoContent());
     }
     @Test
     void reprovaOrcamentoEAprovaAdicional() throws Exception {
@@ -105,7 +109,12 @@ class OrdensServicoApiIT {
         String primeira = "/api/ordens-servico/" + reprovada;
         mvc.perform(post(primeira + "/diagnostico")).andExpect(status().isNoContent());
         mvc.perform(post(primeira + "/orcamento")).andExpect(status().isOk());
-        mvc.perform(post(primeira + "/orcamento/reprovacao")).andExpect(status().isNoContent());
+        UUID outroCliente = UUID.randomUUID();
+        jdbc.update("INSERT INTO cliente (id,nome,documento,email) VALUES (?,?,?,?)", outroCliente, "Outra",
+                "39053344705", "outra@example.com");
+        mvc.perform(post(primeira + "/orcamento/reprovacao").with(usuarioCliente(outroCliente)))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("ORDEM_NAO_ENCONTRADA"));
+        mvc.perform(post(primeira + "/orcamento/reprovacao").with(usuarioCliente(cliente))).andExpect(status().isNoContent());
         mvc.perform(post(primeira + "/execucao")).andExpect(status().isConflict());
 
         mvc.perform(post("/api/ordens-servico").contentType("application/json").content(corpo)).andExpect(status().isCreated());
@@ -113,15 +122,15 @@ class OrdensServicoApiIT {
         String raiz = "/api/ordens-servico/" + ordem;
         mvc.perform(post(raiz + "/diagnostico")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/orcamento")).andExpect(status().isOk());
-        mvc.perform(post(raiz + "/orcamento/aprovacao")).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/orcamento/aprovacao").with(usuarioCliente(cliente))).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/execucao")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/diagnostico-adicional")).andExpect(status().isNoContent());
         mvc.perform(post(raiz + "/servicos-adicionais").contentType("application/json").content("{\"servicoId\":\"" + servico + "\"}"))
                 .andExpect(status().isCreated());
         UUID adicional = jdbc.queryForObject("SELECT id FROM servico_os WHERE ordem_servico_id = ? AND adicional = true", UUID.class, ordem);
         mvc.perform(post(raiz + "/orcamento")).andExpect(status().isOk());
-        mvc.perform(post(raiz + "/servicos/" + adicional + "/aprovacao")).andExpect(status().isNoContent());
-        mvc.perform(post(raiz + "/servicos/" + adicional + "/aprovacao")).andExpect(status().isConflict());
+        mvc.perform(post(raiz + "/servicos/" + adicional + "/aprovacao").with(usuarioCliente(cliente))).andExpect(status().isNoContent());
+        mvc.perform(post(raiz + "/servicos/" + adicional + "/aprovacao").with(usuarioCliente(cliente))).andExpect(status().isConflict());
     }
     @Test
     void trataRequisicoesInvalidasEDocumenta() throws Exception {
@@ -133,5 +142,16 @@ class OrdensServicoApiIT {
                 .andExpect(jsonPath("$.paths['/api/ordens-servico'].post.responses['201']").exists())
                 .andExpect(jsonPath("$.paths['/api/ordens-servico/{ordemId}/diagnostico'].post.responses['204']").exists())
                 .andExpect(jsonPath("$.paths['/api/ordens-servico/{ordemId}/diagnostico'].post.responses['409']").exists());
+    }
+
+    private RequestPostProcessor usuarioCliente(UUID clienteId) {
+        String nomeUsuario = jdbc.query("SELECT nome_usuario FROM conta WHERE cliente_id = ?",
+                (rs, row) -> rs.getString("nome_usuario"), clienteId).stream().findFirst().orElseGet(() -> {
+                    String novoUsuario = "cliente-" + UUID.randomUUID();
+                    jdbc.update("INSERT INTO conta (id,nome_usuario,hash_senha,ativa,cliente_id) VALUES (?,?,?,TRUE,?)",
+                            UUID.randomUUID(), novoUsuario, "hash-teste", clienteId);
+                    return novoUsuario;
+                });
+        return user(nomeUsuario).authorities(new SimpleGrantedAuthority("cliente:decidir-orcamento"));
     }
 }

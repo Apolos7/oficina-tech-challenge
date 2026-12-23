@@ -4,7 +4,7 @@
 
 Este documento define os requisitos funcionais do MVP do **Sistema Integrado de Atendimento e Execução de Serviços** de uma oficina mecânica.
 
-O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; a [matriz de transições](matriz-transicoes-os.md) descreve o fluxo de status. As decisões pendentes estão centralizadas em [Pontos em aberto](pontos-abertos.md).
+O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; a [matriz de transições](matriz-transicoes-os.md) descreve o fluxo de status. A autorização está definida na [ADR-006](adr/ADR-006-autorizacao-baseada-em-papeis-e-escopos.md), e as notificações SSE na [ADR-007](adr/ADR-007-notificacoes-cliente-sse.md). As decisões pendentes estão centralizadas em [Pontos em aberto](pontos-abertos.md).
 
 ## 2. Atores
 
@@ -13,7 +13,7 @@ O [modelo de domínio](ddd/modelo-de-dominio.md) detalha os agregados e regras; 
 | Atendente | Identifica e cadastra clientes e veículos, abre e prioriza OS, registra recebimento e entrega. |
 | Mecânico | Registra diagnóstico, inclui peças, insumos e serviços extras, executa e finaliza a OS. |
 | Estoquista | Controla estoque, registra pendências, compra e recebimento de peças e insumos. |
-| Cliente | Consulta a OS, avalia orçamentos, autoriza reparos adicionais e retira o veículo. |
+| Cliente | Autentica-se com sua conta, consulta as próprias OS, avalia orçamentos, autoriza reparos adicionais, acompanha notificações e retira o veículo. |
 
 ## 3. Requisitos funcionais
 
@@ -58,35 +58,35 @@ Cada serviço é identificado por UUID. Não há regra de unicidade para descri�
 - **RF-19 — Incluir peças e insumos na OS:** a OS deve permitir incluir, em cada serviço, os itens de estoque necessários e suas quantidades. Cada Item do Serviço possui UUID próprio e mantém o vínculo com o Item de Estoque e o preço aplicado no orçamento. Na inclusão, fica reservado se houver saldo para toda a quantidade ou pendente se não houver; não há reserva parcial.
 - **RF-20 — Gerar número da OS:** ao registrar o recebimento da OS, o sistema deve gerar seu identificador único em formato UUID.
 - **RF-21 — Registrar OS recebida:** o atendente deve poder registrar a OS como recebida. O sistema deve atribuir o status **Recebida**.
-- **RF-22 — Notificar criação/recebimento:** após a OS ser recebida e numerada, o sistema deve disponibilizar ou enviar ao cliente uma notificação contendo o número da OS.
+- **RF-22 — Notificar criação/recebimento:** após a OS ser recebida e numerada, o sistema deve emitir no fluxo de notificações do cliente um evento contendo o número da OS.
 - **RF-23 — Registrar serviços solicitados no recebimento:** enquanto a OS está **Recebida**, o atendente deve registrar os serviços inicialmente solicitados pelo cliente. Eles formam o escopo de entrada e não são reparos adicionais.
 - **RF-47 — Corrigir item incluído indevidamente:** durante o diagnóstico, antes de enviar o orçamento da rodada atual, o usuário pode cancelar um Item do Serviço `RESERVADO` ou `PENDENTE` que pertence a um serviço ainda não aprovado. O cancelamento mantém o item na OS para rastreio; se estava reservado, devolve a quantidade ao saldo livre; se estava pendente, remove a referência da pendência no Item de Estoque. Enquanto o orçamento enviado aguarda decisão, sua composição fica congelada. Após aprovação, serviços e itens aprovados não podem ser alterados; uma nova necessidade exige que o mecânico inicie outro diagnóstico e inclua um Serviço da OS adicional. A recusa desse adicional cancela seus itens como consequência da decisão do cliente.
 
 ### 3.5 Diagnóstico, orçamento e aprovação
 
 - **RF-24 — Registrar diagnóstico:** o mecânico deve poder registrar o início do diagnóstico de uma OS que tenha ao menos um Serviço da OS; o sistema deve atribuir o status **Em diagnóstico**.
-- **RF-25 — Notificar diagnóstico:** ao entrar em diagnóstico, o sistema deve disponibilizar ou enviar ao cliente uma notificação com a situação e o número da OS.
+- **RF-25 — Notificar diagnóstico:** ao entrar em diagnóstico, o sistema deve emitir no fluxo de notificações do cliente um evento com a situação e o número da OS.
 - **RF-26 — Gerar orçamento automático:** o sistema deve gerar o orçamento da OS a partir dos serviços, peças e insumos incluídos, registrando os valores aplicados para preservação comercial e histórica.
 - **RF-27 — Aguardar aprovação:** após gerar e enviar um orçamento de uma OS que tenha ao menos um Serviço da OS, o sistema deve registrar a OS como **Aguardando aprovação**. A composição enviada fica congelada durante a decisão. O cliente registra explicitamente a aprovação ou rejeição do orçamento inicial. A aprovação atualiza o orçamento e marca como aprovados os Serviços da OS ativos enviados, mas não altera por si só o status da OS, que permanece **Aguardando aprovação** até o mecânico iniciar a execução. Antes de o cliente registrar essa primeira decisão, o atendente pode finalizar a OS; após a decisão, essa ação não se aplica. Depois de uma aprovação, serviços e itens aprovados permanecem imutáveis. Se o mecânico identificar outra necessidade durante a execução, pode iniciar novo diagnóstico e incluir Serviços da OS adicionais; antes de enviar esse orçamento atualizado, pode corrigir itens dos serviços adicionais ainda não aprovados. Ao enviar, a OS volta a **Aguardando aprovação** e a nova composição fica congelada. Serviços já aprovados permanecem aprovados; os novos adicionais começam pendentes.
-- **RF-28 — Registrar decisões do orçamento:** o sistema deve registrar a ação explícita do cliente de aprovar ou rejeitar o orçamento inicial; a rejeição finaliza a OS e cancela os serviços e itens ainda ativos, devolvendo reservas ao saldo livre e removendo pendências. Em ciclos posteriores, o cliente decide cada Serviço da OS adicional: aprovar inclui seu valor no total aprovado e permite sua execução; recusar marca o serviço como `RECUSADO`, cancela somente esse serviço e seus itens e retorna a OS à execução após todas as decisões da rodada. A recusa de um adicional não rejeita o orçamento inicial nem finaliza a OS.
+- **RF-28 — Registrar decisões do orçamento:** o sistema deve registrar a ação explícita do cliente de aprovar ou rejeitar o orçamento inicial; a rejeição finaliza a OS e cancela os serviços e itens ainda ativos, devolvendo reservas ao saldo livre e removendo pendências. Em ciclos posteriores, o cliente decide cada Serviço da OS adicional: aprovar inclui seu valor no total aprovado e permite sua execução; recusar marca o serviço como `RECUSADO`, cancela somente esse serviço e seus itens e retorna a OS à execução após todas as decisões da rodada. A decisão sobre cada serviço deve gerar um evento de notificação desse serviço, mesmo quando o status da OS não mudar. A recusa de um adicional não rejeita o orçamento inicial nem finaliza a OS.
 - **RF-29 — Impedir execução sem aprovação:** uma OS somente poderá iniciar execução quando houver orçamento aprovado. A existência de itens pendentes não impede o início da OS.
 
 ### 3.6 Priorização e execução dos serviços
 
 - **RF-30 — Priorizar OS aprovada:** o sistema deve permitir que o atendente ordene manualmente e de forma opcional as OS aprovadas para execução, conforme decisões externas ao sistema. O sistema não calcula critérios nem pontuações de prioridade, e a ausência de priorização não impede o início da execução.
 - **RF-31 — Iniciar execução:** o sistema deve permitir iniciar a execução de uma OS aprovada e atribuir o status **Em execução**.
-- **RF-32 — Registrar execução:** o mecânico deve poder registrar a execução dos serviços autorizados na OS. Um Serviço da OS não pode ser executado enquanto houver Item do Serviço pendente entre seus componentes; os demais serviços da OS podem prosseguir.
-- **RF-33 — Registrar reparos adicionais:** durante o diagnóstico, depois que os serviços solicitados pelo cliente já foram registrados na OS recebida, o mecânico deve poder incluir cada necessidade descoberta como um `ServicoDaOS` adicional, vinculado a um Serviço do catálogo, com descrição e preço aplicado próprios. O serviço adicional começa com situação orçamentária `PENDENTE` e pode conter Itens do Serviço.
-- **RF-34 — Registrar decisão sobre reparos adicionais:** após enviar o orçamento atualizado, o sistema deve registrar a decisão do cliente para cada `ServicoDaOS` adicional pendente. A aprovação altera sua situação para `APROVADO` e inclui seu valor no total aprovado; a recusa altera para `RECUSADO`, cancela o serviço e seus itens de estoque e não finaliza a OS. Serviços pendentes ou recusados não podem ser executados nem integrar o valor aprovado.
+- **RF-32 — Registrar execução:** o mecânico deve poder registrar o início e a conclusão dos serviços autorizados na OS. Um Serviço da OS não pode ser executado enquanto houver Item do Serviço pendente entre seus componentes; os demais serviços da OS podem prosseguir. O início e a conclusão de cada serviço devem gerar eventos de notificação ao cliente.
+- **RF-33 — Registrar reparos adicionais:** durante o diagnóstico, depois que os serviços solicitados pelo cliente já foram registrados na OS recebida, o mecânico deve poder incluir cada necessidade descoberta como um `ServicoDaOS` adicional, vinculado a um Serviço do catálogo, com descrição e preço aplicado próprios. O serviço adicional começa com situação orçamentária `PENDENTE` e pode conter Itens do Serviço. Sua inclusão deve gerar um evento de notificação ao cliente.
+- **RF-34 — Registrar decisão sobre reparos adicionais:** após enviar o orçamento atualizado, o sistema deve registrar a decisão do cliente para cada `ServicoDaOS` adicional pendente. A aprovação altera sua situação para `APROVADO` e inclui seu valor no total aprovado; a recusa altera para `RECUSADO`, cancela o serviço e seus itens de estoque e não finaliza a OS. Serviços pendentes ou recusados não podem ser executados nem integrar o valor aprovado. Cada decisão deve gerar um evento de notificação do serviço, mesmo que o status da OS não mude.
 
 ### 3.7 Finalização, entrega e acompanhamento
 
 - **RF-35 — Finalizar OS:** enquanto o orçamento inicial estiver aguardando uma ação explícita do cliente e nenhuma decisão tiver sido registrada, o atendente pode finalizar a OS. Assim que o cliente aprova ou rejeita o orçamento, essa ação não está disponível, ainda que o status da OS permaneça **Aguardando aprovação** após a aprovação. O mecânico pode finalizar uma OS em execução somente depois que todos os Serviços da OS aprovados forem concluídos; um serviço que dependa de Item do Serviço pendente deve aguardar seu recebimento e reserva. O sistema deve atribuir o status **Finalizada** e preservar a forma de encerramento.
-- **RF-36 — Notificar finalização:** após a finalização, o sistema deve disponibilizar ou enviar ao cliente uma notificação que diferencie a conclusão dos serviços, a rejeição do orçamento inicial e o encerramento pelo atendente antes da decisão do orçamento.
+- **RF-36 — Notificar finalização:** após a finalização, o sistema deve emitir no fluxo de notificações do cliente um evento que diferencie a conclusão dos serviços, a rejeição do orçamento inicial e o encerramento pelo atendente antes da decisão do orçamento.
 - **RF-37 — Registrar entrega:** o atendente deve poder registrar a OS como entregue, atribuindo o status **Entregue**.
 - **RF-38 — Validar retirada:** a retirada do veículo pelo cliente deve requerer a identificação do cliente e o número da OS.
-- **RF-39 — Notificar entrega:** após o registro de entrega, o sistema deve disponibilizar ou enviar ao cliente uma notificação da nova situação.
-- **RF-40 — Consultar andamento pelo cliente:** o cliente deve poder consultar, por API, o andamento e os dados relevantes de sua OS.
+- **RF-39 — Notificar entrega:** após o registro de entrega, o sistema deve emitir no fluxo de notificações do cliente um evento com a nova situação.
+- **RF-40 — Consultar andamento pelo cliente:** o cliente autenticado deve poder consultar, por API, o andamento, orçamento e serviços de suas OS. A autorização deve derivar da Conta vinculada ao Cliente autenticado e impedir o acesso às OS de outro cliente.
 - **RF-41 — Listar e detalhar OS:** usuários administrativos devem poder listar as ordens de serviço e consultar seus detalhes, incluindo cliente, veículo, serviços, peças e insumos, orçamento e pendências. Atendimentos anteriores devem ser recuperáveis como histórico do cliente e do veículo. O histórico considera os dados transacionais, os registros de auditoria e os logs da aplicação, com estratégia de auditoria ainda a definir.
 
 ### 3.8 Status e transições da OS
@@ -99,6 +99,13 @@ Cada serviço é identificado por UUID. Não há regra de unicidade para descri�
 ### 3.9 Indicadores operacionais
 
 - **RF-46 — Monitorar tempo médio de execução:** o sistema deve calcular ou disponibilizar o monitoramento do tempo médio de execução dos serviços, utilizando as informações de início e conclusão registradas nas OS.
+
+### 3.10 Conta, acesso e notificações do cliente
+
+- **RF-49 — Criar conta de acesso do cliente:** ao cadastrar um cliente pela operação do atendente, o sistema deve receber `nomeUsuario` e `senhaInicial`, criar uma Conta com o papel `CLIENTE` e vinculá-la ao cliente cadastrado. O login utiliza o mesmo padrão de autenticação das demais contas.
+- **RF-50 — Trocar senha inicial:** toda Conta, independentemente do fluxo de criação, deve exigir a troca da senha inicial no primeiro acesso. A autenticação deve sinalizar que a troca é obrigatória. Até a troca, a única operação autorizada deve ser a alteração da própria senha.
+- **RF-51 — Autorizar operações do cliente:** a Conta com papel `CLIENTE` deve permitir consultar as OS vinculadas ao seu Cliente, decidir o orçamento inicial e decidir cada Serviço da OS adicional. O vínculo do cliente autenticado deve ser obtido da Conta; identificadores informados na requisição não substituem a verificação de propriedade.
+- **RF-52 — Acompanhar mudanças por SSE:** o sistema deve disponibilizar `GET /api/notificacoes` como fluxo SSE autenticado para o cliente. O fluxo deve emitir eventos para todas as OS desse cliente sempre que houver mudança de status da OS, inclusão de Serviço da OS, decisão sobre o serviço ou início e conclusão de sua execução. Cada evento deve identificar a OS e, quando se referir a um Serviço da OS, também o serviço e o tipo de mudança ou nova situação. O fluxo entrega somente eventos novos enquanto a conexão está ativa, sem replay após reconexão; as APIs de consulta continuam sendo a fonte do estado atual.
 
 ## 4. Regras de negócio consolidadas
 
@@ -131,7 +138,8 @@ O fluxo principal estará atendido quando for possível demonstrar, por API, que
 2. Peças e insumos são reservados integralmente no momento da inclusão quando há saldo suficiente; se faltar qualquer quantidade, o Item do Serviço inteiro fica pendente, sem redução do saldo. Antes de enviar cada orçamento, o cancelamento devolve reservas ou remove pendências. Um Pedido de Compra integral só pode ser gerado para item pendente cujo Serviço da OS de origem esteja aprovado; seu recebimento reserva a quantidade para o Item do Serviço de origem. O consumo não desconta o saldo novamente.
 3. O sistema gera o orçamento, o disponibiliza ao cliente e registra sua aprovação ou rejeição.
 4. Uma OS aprovada percorre os status previstos até ser finalizada e entregue, sem permitir início da execução antes da aprovação. A OS pode iniciar execução com pendências, mas serviços que dependam dos itens pendentes permanecem bloqueados.
-5. O cliente consulta o progresso da sua OS por API.
+5. O cliente autentica-se, consulta apenas suas próprias OS por API e acompanha por SSE as mudanças de status das ordens e a inclusão, decisão, início ou conclusão de seus serviços.
 6. A administração lista e detalha OS, recupera atendimentos anteriores por cliente e veículo, mantém os cadastros e consulta o indicador de tempo médio de execução.
 7. Um Serviço da OS adicional `PENDENTE` ou `RECUSADO` não pode ser executado nem integrar o valor aprovado; a decisão do cliente fica registrada.
 8. A rejeição do orçamento inicial finaliza a OS e cancela seus itens reservados ou pendentes, que permanecem registrados; reservas voltam ao saldo livre. Nenhum Pedido de Compra pode ser gerado para esses itens, pois seus Serviços da OS não foram aprovados. Alterações no catálogo não modificam serviços e orçamentos já registrados.
+9. Toda Conta criada exige troca da senha inicial antes de outras operações; uma Conta de cliente criada pelo atendente permite consultar e decidir somente nas OS vinculadas ao Cliente associado.
