@@ -42,6 +42,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -49,6 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 class PersistenciaOrdemServicoEstoqueIT {
+    private static final AtomicInteger SEQUENCIA_PLACAS = new AtomicInteger();
     @Autowired private RepositorioOrdensDeServico repositorioOrdens;
     @Autowired private RepositorioItensEstoque repositorioEstoque;
     @Autowired private PlatformTransactionManager transactionManager;
@@ -722,7 +724,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         UUID servicoId = UUID.randomUUID();
         UUID itemEstoqueId = UUID.randomUUID();
         String documento = documentoValido();
-        String placa = "ABC" + String.format("%04d", Math.floorMod(UUID.randomUUID().hashCode(), 10_000));
+        String placa = "TST" + String.format("%04d", SEQUENCIA_PLACAS.getAndIncrement());
         jdbc.update("INSERT INTO cliente (id, nome, documento, email) VALUES (?, ?, ?, ?)", clienteId,
                 "Joana", documento, "joana-" + clienteId + "@example.com");
         jdbc.update("INSERT INTO veiculo (id, cliente_id, placa, marca, modelo, ano) VALUES (?, ?, ?, ?, ?, ?)",
