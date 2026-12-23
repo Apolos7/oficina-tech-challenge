@@ -1,5 +1,7 @@
 package br.com.fiap.oficina.application.ordemservico;
 
+import java.time.Instant;
+
 import br.com.fiap.oficina.application.notificacao.EventoNotificacaoDaOS;
 import br.com.fiap.oficina.domain.Cliente;
 import br.com.fiap.oficina.domain.OrdemDeServico;
@@ -29,8 +31,8 @@ class PublicacaoDeNotificacoesDaOrdemTest {
         alterar(ordem, OrdemDeServico::gerarOrcamento);
         alterar(ordem, OrdemDeServico::aprovarOrcamento);
         alterar(ordem, OrdemDeServico::iniciarExecucao);
-        alterar(ordem, atual -> atual.iniciarExecucaoServico(servicoId));
-        alterar(ordem, atual -> atual.concluirServico(servicoId));
+        alterar(ordem, atual -> atual.iniciarExecucaoServico(servicoId, Instant.now()));
+        alterar(ordem, atual -> atual.concluirServico(servicoId, Instant.now()));
         alterar(ordem, OrdemDeServico::finalizarExecucao);
         alterar(ordem, atual -> atual.registrarEntrega(atual.id(), cliente.id()));
 

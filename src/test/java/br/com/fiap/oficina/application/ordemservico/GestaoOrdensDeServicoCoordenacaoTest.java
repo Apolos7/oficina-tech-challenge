@@ -1,5 +1,8 @@
 package br.com.fiap.oficina.application.ordemservico;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import br.com.fiap.oficina.application.port.in.GestaoItensDaOrdemDeServico;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
@@ -32,7 +35,8 @@ class GestaoOrdensDeServicoCoordenacaoTest {
             new PublicacaoDeNotificacoesDaOrdem(mock(PublicadorDeNotificacoes.class));
     private final AtomicReference<OrdemDeServico> persistida = new AtomicReference<>();
     private final GestaoOrdensDeServicoCoordenacao gestao =
-            new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, estoque, itens, notificacoes);
+            new GestaoOrdensDeServicoCoordenacao(ordens, clientes, servicos, estoque, itens, notificacoes,
+                    Clock.fixed(Instant.parse("2026-12-21T12:00:00Z"), ZoneOffset.UTC));
     private final Cliente cliente = new Cliente("Ana", "52998224725", "ana@example.com", null);
     private final UUID veiculoId = cliente.incluirVeiculo("ABC1234", "Fiat", "Uno", 2020).id();
     private final Servico servico = new Servico("Revisão", new BigDecimal("150.00"));
@@ -76,6 +80,8 @@ class GestaoOrdensDeServicoCoordenacaoTest {
         gestao.iniciarExecucao(ordemId);
         gestao.iniciarExecucaoServico(ordemId, servicoDaOsId);
         gestao.concluirServico(ordemId, servicoDaOsId);
+        assertEquals(Instant.parse("2026-12-21T12:00:00Z"), persistida.get().servicos().getFirst().iniciadoEm());
+        assertEquals(Instant.parse("2026-12-21T12:00:00Z"), persistida.get().servicos().getFirst().concluidoEm());
         gestao.finalizarExecucao(ordemId);
         assertThrows(IllegalArgumentException.class,
                 () -> gestao.registrarEntrega(ordemId, ordemId, UUID.randomUUID()));
@@ -98,7 +104,7 @@ class GestaoOrdensDeServicoCoordenacaoTest {
         persistida.get().gerarOrcamento();
         persistida.get().aprovarOrcamento();
         persistida.get().iniciarExecucao();
-        persistida.get().iniciarExecucaoServico(servicoDaOsId);
+        persistida.get().iniciarExecucaoServico(servicoDaOsId, Instant.now());
 
         gestao.registrarConsumoItem(ordemId, servicoDaOsId, item.id());
 

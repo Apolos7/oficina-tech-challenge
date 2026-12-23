@@ -13,6 +13,7 @@ import br.com.fiap.oficina.domain.ResultadoDoConsumoDoItemDoServico;
 import br.com.fiap.oficina.domain.Servico;
 import br.com.fiap.oficina.domain.ServicoDaOS;
 import java.util.List;
+import java.time.Clock;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -23,17 +24,19 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     private final RepositorioServicos servicos;
     private final RepositorioItensEstoque itensEstoque;
     private final GestaoItensDaOrdemDeServico itens;
+    private final Clock relogio;
     private final PublicacaoDeNotificacoesDaOrdem notificacoes;
 
     public GestaoOrdensDeServicoCoordenacao(RepositorioOrdensDeServico ordens, RepositorioClientes clientes,
                                             RepositorioServicos servicos, RepositorioItensEstoque itensEstoque,
                                             GestaoItensDaOrdemDeServico itens,
-                                            PublicacaoDeNotificacoesDaOrdem notificacoes) {
+                                            PublicacaoDeNotificacoesDaOrdem notificacoes, Clock relogio) {
         this.ordens = ordens;
         this.clientes = clientes;
         this.servicos = servicos;
         this.itensEstoque = itensEstoque;
         this.itens = itens;
+        this.relogio = Objects.requireNonNull(relogio);
         this.notificacoes = notificacoes;
     }
 
@@ -113,7 +116,7 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public void iniciarExecucaoServico(UUID ordemId, UUID servicoDaOsId) {
-        alterar(ordemId, ordem -> ordem.iniciarExecucaoServico(servicoDaOsId));
+        alterar(ordemId, ordem -> ordem.iniciarExecucaoServico(servicoDaOsId, relogio.instant()));
     }
 
     @Override
@@ -130,7 +133,7 @@ public final class GestaoOrdensDeServicoCoordenacao implements GestaoOrdensDeSer
     @Override
     @TransacaoDeEscrita
     public void concluirServico(UUID ordemId, UUID servicoDaOsId) {
-        alterar(ordemId, ordem -> ordem.concluirServico(servicoDaOsId));
+        alterar(ordemId, ordem -> ordem.concluirServico(servicoDaOsId, relogio.instant()));
     }
 
     @Override

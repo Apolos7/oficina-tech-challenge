@@ -1,6 +1,8 @@
 package br.com.fiap.oficina.adapter.in.http;
 
 import br.com.fiap.oficina.application.port.in.GestaoServicos;
+import br.com.fiap.oficina.application.port.in.ConsultaTempoMedioServico;
+import br.com.fiap.oficina.application.servico.TempoMedioServico;
 import br.com.fiap.oficina.application.servico.DadosServico;
 import br.com.fiap.oficina.application.servico.ServicoNaoEncontradoException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,8 +21,18 @@ import java.util.UUID;
 @RequestMapping("/api/servicos")
 public class ServicosController {
     private final GestaoServicos servicos;
+    private final ConsultaTempoMedioServico tempos;
 
-    public ServicosController(GestaoServicos servicos) { this.servicos = servicos; }
+    public ServicosController(GestaoServicos servicos, ConsultaTempoMedioServico tempos) { this.servicos = servicos; this.tempos = tempos; }
+
+    @Operation(summary = "Consultar tempo médio de execução em segundos", responses = {
+            @ApiResponse(responseCode = "200", description = "Indicador encontrado"),
+            @ApiResponse(responseCode = "404", description = "Serviço não encontrado")})
+    @Secured("servico:consultar")
+    @GetMapping("/{id}/tempo-medio")
+    public ResponseEntity<TempoMedioServico> tempoMedio(@PathVariable UUID id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(tempos.consultar(id));
+    }
 
     @Operation(summary = "Cadastrar serviço", responses = {@ApiResponse(responseCode = "201", description = "Serviço cadastrado"), @ApiResponse(responseCode = "400", description = "Dados inválidos")})
     @Secured("servico:cadastrar")

@@ -1,5 +1,7 @@
 package br.com.fiap.oficina;
 
+import java.time.Instant;
+import java.time.Clock;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
@@ -40,6 +42,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,6 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 class PersistenciaOrdemServicoEstoqueIT {
+    private static final AtomicInteger SEQUENCIA_PLACAS = new AtomicInteger();
     @Autowired private RepositorioOrdensDeServico repositorioOrdens;
     @Autowired private RepositorioItensEstoque repositorioEstoque;
     @Autowired private PlatformTransactionManager transactionManager;
@@ -169,7 +173,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         };
         GestaoOrdensDeServicoCoordenacao coordenacao = new GestaoOrdensDeServicoCoordenacao(repositorioOrdens,
                 Mockito.mock(RepositorioClientes.class), Mockito.mock(RepositorioServicos.class),
-                estoqueComFalha, gestaoItens, notificacoes);
+                estoqueComFalha, gestaoItens, notificacoes, Clock.systemUTC());
 
         assertThrows(IllegalStateException.class, () -> executarEmTransacao(
                 () -> coordenacao.registrarConsumoItem(ordem.id(), servicoId, item.id())));
@@ -256,8 +260,8 @@ class PersistenciaOrdemServicoEstoqueIT {
         concluidaPeloMecanico.gerarOrcamento();
         concluidaPeloMecanico.aprovarOrcamento();
         concluidaPeloMecanico.iniciarExecucao();
-        concluidaPeloMecanico.iniciarExecucaoServico(servico.id());
-        concluidaPeloMecanico.concluirServico(servico.id());
+        concluidaPeloMecanico.iniciarExecucaoServico(servico.id(), Instant.now());
+        concluidaPeloMecanico.concluirServico(servico.id(), Instant.now());
         concluidaPeloMecanico.finalizarExecucao();
 
         executarEmTransacao(() -> {
@@ -687,14 +691,14 @@ class PersistenciaOrdemServicoEstoqueIT {
         aguardando.gerarOrcamento();
         aguardando.aprovarOrcamento();
         aguardando.iniciarExecucao();
-        assertThrows(IllegalStateException.class, () -> aguardando.iniciarExecucaoServico(servicoId));
+        assertThrows(IllegalStateException.class, () -> aguardando.iniciarExecucaoServico(servicoId, Instant.now()));
         assertEquals(OrdemDeServico.Status.EM_EXECUCAO, aguardando.status());
         assertEquals(ServicoDaOS.SituacaoExecucao.NAO_INICIADO,
                 aguardando.servicos().getFirst().situacaoExecucao());
         assertEquals(ItemDoServico.Status.PENDENTE, aguardando.servicos().getFirst().itens().getFirst().status());
         executarEmTransacao(() -> repositorioOrdens.salvar(aguardando));
         OrdemDeServico emExecucao = repositorioOrdens.buscarPorId(ordem.id()).orElseThrow();
-        assertThrows(IllegalStateException.class, () -> emExecucao.concluirServico(servicoId));
+        assertThrows(IllegalStateException.class, () -> emExecucao.concluirServico(servicoId, Instant.now()));
         assertThrows(IllegalStateException.class, emExecucao::finalizarExecucao);
 
         Dados dadosEntrega = prepararDados();
@@ -720,7 +724,7 @@ class PersistenciaOrdemServicoEstoqueIT {
         UUID servicoId = UUID.randomUUID();
         UUID itemEstoqueId = UUID.randomUUID();
         String documento = documentoValido();
-        String placa = "ABC" + String.format("%04d", Math.floorMod(UUID.randomUUID().hashCode(), 10_000));
+        String placa = "TST" + String.format("%04d", SEQUENCIA_PLACAS.getAndIncrement());
         jdbc.update("INSERT INTO cliente (id, nome, documento, email) VALUES (?, ?, ?, ?)", clienteId,
                 "Joana", documento, "joana-" + clienteId + "@example.com");
         jdbc.update("INSERT INTO veiculo (id, cliente_id, placa, marca, modelo, ano) VALUES (?, ?, ?, ?, ?, ?)",
