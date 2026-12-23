@@ -59,8 +59,12 @@ public class EstoqueController {
                 .orElseThrow(ItemEstoqueNaoEncontradoException::new);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(vinculos);
     }
-    @Operation(summary = "Listar itens de estoque")
-    @Secured("estoque:consultar")
+    @Operation(summary = "Listar itens de estoque",
+            description = "Exige estoque:listar ou estoque:consultar. Retorna itens e saldos disponíveis.",
+            responses = {@ApiResponse(responseCode = "200", description = "Itens de estoque"),
+                    @ApiResponse(responseCode = "401", description = "Autenticação ausente ou inválida"),
+                    @ApiResponse(responseCode = "403", description = "Conta sem permissão de listagem")})
+    @Secured({"estoque:listar", "estoque:consultar"})
     @GetMapping
     public ResponseEntity<List<DadosItemEstoque>> listar() { return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(estoque.listar()); }
     @Operation(summary = "Atualizar descrição do item", responses = {@ApiResponse(responseCode = "200", description = "Item atualizado"), @ApiResponse(responseCode = "400", description = "Dados inválidos"), @ApiResponse(responseCode = "404", description = "Item não encontrado")})
