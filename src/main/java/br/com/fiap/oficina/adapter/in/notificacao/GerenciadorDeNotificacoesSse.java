@@ -8,6 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -23,7 +24,24 @@ public class GerenciadorDeNotificacoesSse implements PublicadorDeNotificacoes {
         emissor.onCompletion(() -> remover(clienteId, emissor));
         emissor.onTimeout(() -> remover(clienteId, emissor));
         emissor.onError(erro -> remover(clienteId, emissor));
+        try {
+            emissor.send(SseEmitter.event().comment("conectado"));
+        } catch (IOException | RuntimeException erro) {
+            remover(clienteId, emissor);
+            throw new IllegalStateException("Não foi possível iniciar o fluxo de notificações", erro);
+        }
         return emissor;
+    }
+
+    @Scheduled(fixedRateString = "${notificacoes.sse.intervalo-sinal-de-vida-ms:15000}")
+    void enviarSinaisDeVida() {
+        conexoes.forEach((clienteId, emissores) -> emissores.forEach(emissor -> {
+            try {
+                emissor.send(SseEmitter.event().comment("sinal-de-vida"));
+            } catch (IOException | RuntimeException erro) {
+                remover(clienteId, emissor);
+            }
+        }));
     }
 
     @Override
