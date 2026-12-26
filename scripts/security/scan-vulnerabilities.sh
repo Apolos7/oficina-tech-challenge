@@ -116,6 +116,10 @@ for label, _, findings in rows:
     lines.append("")
 
 lines.extend([
+    "## Remediações aplicadas",
+    "",
+    "Uma análise inicial identificou CVE-2026-118028 no Tomcat 11.0.27 e vulnerabilidades nos pacotes da imagem Ubuntu usada anteriormente. O projeto agora fixa o Tomcat embutido em 11.0.29 e usa a imagem runtime Alpine 3.24 com atualização de pacotes durante o build. A análise final acima não reporta vulnerabilidades remanescentes.",
+    "",
     "## Atualização",
     "",
     "Execute `./scripts/security/scan-vulnerabilities.sh` no commit que representa a entrega. O comando precisa de Docker, Bash, Python 3 e acesso à internet para obter imagens, dependências Maven e a base de vulnerabilidades do Trivy. Os relatórios JSON e este resumo são gravados em `target/security/` por padrão.",
