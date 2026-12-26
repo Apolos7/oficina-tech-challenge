@@ -39,7 +39,7 @@ Essas pendências foram separadas na #183 porque exigem avaliar a imagem-base e 
 
 ## Reproduzir na versão de entrega
 
-Pré-requisitos: Docker com permissão para construir imagens, Git, Bash, Python 3, `tar`, cache Maven com dependências resolvidas e acesso às imagens, ao Maven e às bases do Trivy. Na raiz do checkout:
+Pré-requisitos: JDK 27, Docker com permissão para construir imagens, Git, Bash, Python 3, `tar`, cache Maven com dependências resolvidas e acesso às imagens, ao Maven e às bases do Trivy. Na raiz do checkout:
 
 ```bash
 ./mvnw -B -DskipTests dependency:go-offline
