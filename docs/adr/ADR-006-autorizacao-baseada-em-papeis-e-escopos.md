@@ -34,11 +34,13 @@ As rotas administrativas de clientes, veículos, catálogo, OS, estoque e pedido
 | --- | --- |
 | `ADMINISTRADOR` | `conta:criar`, `conta:consultar`, `conta:alterar-propria-senha` |
 | `ATENDENTE` | `conta:alterar-propria-senha`, `cliente:cadastrar`, `cliente:consultar`, `cliente:atualizar`, `cliente:excluir`, `veiculo:cadastrar`, `veiculo:consultar`, `veiculo:atualizar`, `veiculo:excluir`, `ordem:receber`, `ordem:consultar`, `ordem:priorizar`, `ordem:registrar-entrega`, `ordem:encerrar`, `servico:cadastrar`, `servico:consultar`, `servico:atualizar`, `servico:excluir` |
-| `MECANICO` | `conta:alterar-propria-senha`, `ordem:consultar`, `ordem:diagnosticar`, `ordem:executar`, `ordem:finalizar` |
+| `MECANICO` | `conta:alterar-propria-senha`, `estoque:listar`, `ordem:consultar`, `ordem:diagnosticar`, `ordem:executar`, `ordem:finalizar` |
 | `ESTOQUISTA` | `conta:alterar-propria-senha`, `estoque:cadastrar`, `estoque:consultar`, `estoque:atualizar`, `estoque:excluir`, `estoque:registrar-entrada`, `pedido-compra:consultar`, `pedido-compra:gerar`, `pedido-compra:registrar-recebimento` |
 | `CLIENTE` | `conta:alterar-propria-senha`, `cliente:decidir-orcamento`, `ordem:consultar-propria`, `notificacao:acompanhar` |
 
 As operações de manutenção do catálogo de serviços têm escopos próprios de consulta, criação, atualização e exclusão; nesta matriz inicial são concedidos ao papel `ATENDENTE`. A matriz poderá evoluir quando os fluxos e endpoints forem detalhados, mantendo o princípio de privilégio mínimo.
+
+O escopo `estoque:listar` permite ao mecânico consultar a lista de itens e seus saldos. O escopo `estoque:consultar` mantém o acesso do estoquista à lista, aos detalhes e aos vínculos de cada item; a listagem isolada não concede essas outras operações.
 
 ## Consequências
 
