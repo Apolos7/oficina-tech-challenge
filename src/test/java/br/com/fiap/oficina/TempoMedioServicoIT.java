@@ -1,9 +1,15 @@
 package br.com.fiap.oficina;
 
 import br.com.fiap.oficina.application.port.in.GestaoOrdensDeServico;
+import java.time.Clock;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -14,6 +20,7 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,8 +30,19 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@Import(TempoMedioServicoIT.RelogioDeTeste.class)
 class TempoMedioServicoIT {
     private static final String SCHEMA = "tempo_" + UUID.randomUUID().toString().replace("-", "");
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class RelogioDeTeste {
+        @Bean
+        @Primary
+        Clock relogioDeTeste() {
+            return Clock.fixed(Instant.parse("2026-12-25T00:00:00Z"), ZoneOffset.UTC);
+        }
+    }
+
     @Autowired private JdbcTemplate jdbc;
     @Autowired private GestaoOrdensDeServico ordens;
     @Autowired private WebApplicationContext context;
