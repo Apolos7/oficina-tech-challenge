@@ -172,6 +172,18 @@ Para impedir o merge com testes pendentes ou com falha, um administrador deve ma
 
 Os testes usam H2 em memória, incluindo os testes de integração e de migrations. Não é necessário iniciar o PostgreSQL nem carregar `DATABASE_URL`, `DATABASE_USERNAME` ou `DATABASE_PASSWORD` para executá-los. O PostgreSQL continua sendo o banco da aplicação; H2 é usado apenas no escopo de testes. Os testes de migrations verificam execução fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
+## Análise de vulnerabilidades
+
+A análise reproduzível usa Trivy `0.77.0`, executado em container para não exigir instalação local do scanner. O script constrói a imagem da aplicação, analisa vulnerabilidades nas dependências Maven e nos pacotes da imagem final, e grava JSON por escopo e um resumo Markdown em `target/security/`. Achados são reportados para triagem; a execução só falha por erro da análise, não pela presença de vulnerabilidades.
+
+Pré-requisitos: Docker com daemon disponível, Bash, Python 3 e acesso à internet para baixar as imagens, dependências Maven e a base de vulnerabilidades do Trivy. Execute no commit que representa a entrega:
+
+```bash
+bash scripts/security/scan-vulnerabilities.sh
+```
+
+O resumo registra a data UTC, o hash do commit analisado e as contagens por severidade. `dependencies.json` e `application-image.json` preservam os achados detalhados. Para salvar uma cópia versionável em outro diretório, informe-o como primeiro argumento, por exemplo `bash scripts/security/scan-vulnerabilities.sh docs/security`. O workflow executa a mesma análise e publica os arquivos no artefato `relatorios-testes`. Se Docker, os registries ou a base do Trivy estiverem indisponíveis, o resultado é incompleto e precisa ser repetido após recuperar o acesso; não deve ser tratado como análise sem achados.
+
 ## Documentação da API
 
 A priorização manual é consultada por `GET /api/ordens-servico/priorizacao`, que retorna `versao` e a lista ordenada `ordens`. Para alterá-la, use `PUT` na mesma rota com `{"versao":0,"ordens":["<uuid-da-os>"]}`. A lista substitui a anterior; uma lista vazia remove todas as prioridades. Use a versão obtida na última consulta: alterações concorrentes retornam `409` e exigem nova consulta. Apenas OS prontas para iniciar execução podem entrar na fila; a priorização é opcional e a OS sai da fila quando sua execução começa.

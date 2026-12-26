@@ -27,6 +27,9 @@ jobs:
       - name: Executar testes unitários e de integração
         run: ./mvnw -B verify
 
+      - name: Analisar dependências e imagem com Trivy
+        run: bash scripts/security/scan-vulnerabilities.sh
+
       - name: Disponibilizar relatórios de testes
         if: always()
         uses: actions/upload-artifact@v4
@@ -36,4 +39,5 @@ jobs:
             target/surefire-reports/
             target/failsafe-reports/
             target/site/jacoco/
+            target/security/
           if-no-files-found: ignore
