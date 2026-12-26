@@ -6,8 +6,7 @@ Este documento centraliza decisões e validações ainda pendentes. Os links ind
 
 ### Identificação e vínculos
 
-- Reavaliar vínculos impeditivos ao introduzir novas referências a cliente, veículo, peça ou insumo; os vínculos atuais de cliente e veículo e sua proteção concorrente estão descritos no modelo de domínio.
-- Identificar outros vínculos que devem impedir a exclusão de peça ou insumo e preservar sua integridade diante de operações concorrentes.
+- Reavaliar vínculos impeditivos ao introduzir novas referências a cliente, veículo, peça ou insumo; os vínculos atuais e sua proteção concorrente estão descritos no modelo de domínio e no [inventário de estoque](implementacao/vinculos-exclusao-estoque.md).
 - Documentos: [requisitos funcionais — RF-01 a RF-10](requisitos-funcionais.md), [linguagem ubíqua](ddd/linguagem-ubiqua.md), [modelo de domínio](ddd/modelo-de-dominio.md).
 
 ## Integração e infraestrutura

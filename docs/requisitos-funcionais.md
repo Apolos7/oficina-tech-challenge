@@ -126,7 +126,7 @@ Cada serviço é identificado por UUID. Não há regra de unicidade para descri�
 ## 5. Pendências para validação
 
 - Detalhar os fatos de negócio disponíveis no histórico e sua consulta a partir dos dados transacionais, revisões de auditoria e logs da aplicação.
-- Identificar os demais vínculos que impedem a exclusão de clientes, veículos e itens de estoque.
+- Reavaliar os vínculos impeditivos de exclusão de clientes, veículos e itens de estoque ao introduzir novas referências; os vínculos atuais estão descritos no modelo de domínio e no inventário de estoque.
 
 Os detalhes e documentos relacionados estão em [Pontos em aberto](pontos-abertos.md).
 
