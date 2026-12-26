@@ -15,6 +15,8 @@ RUN java -Djarmode=tools -jar target/*.jar extract --layers --destination extrac
 
 FROM eclipse-temurin:27-jre-alpine-3.24
 
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 
 COPY --from=build /app/extracted/dependencies/ ./
