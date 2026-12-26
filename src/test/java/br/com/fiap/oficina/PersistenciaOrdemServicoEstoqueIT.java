@@ -2,6 +2,7 @@ package br.com.fiap.oficina;
 
 import java.time.Instant;
 import java.time.Clock;
+import java.time.ZoneOffset;
 import br.com.fiap.oficina.application.port.out.RepositorioClientes;
 import br.com.fiap.oficina.application.port.out.RepositorioItensEstoque;
 import br.com.fiap.oficina.application.port.out.RepositorioOrdensDeServico;
@@ -31,7 +32,11 @@ import br.com.fiap.oficina.domain.ValidacaoCpfCnpj;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -50,6 +55,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
+@Import(PersistenciaOrdemServicoEstoqueIT.RelogioDeTeste.class)
 class PersistenciaOrdemServicoEstoqueIT {
     private static final AtomicInteger SEQUENCIA_PLACAS = new AtomicInteger();
     @Autowired private RepositorioOrdensDeServico repositorioOrdens;
@@ -61,6 +67,15 @@ class PersistenciaOrdemServicoEstoqueIT {
     @Autowired private PublicacaoDeNotificacoesDaOrdem notificacoes;
     @Autowired private ConsultaOrcamentoDaOS consultaOrcamento;
     @Autowired private JdbcTemplate jdbc;
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class RelogioDeTeste {
+        @Bean
+        @Primary
+        Clock relogioDeTeste() {
+            return Clock.fixed(Instant.parse("2026-12-25T00:00:00Z"), ZoneOffset.UTC);
+        }
+    }
 
     @Test
     void executaCicloPrincipalDaOsPelosCasosDeUsoDaAplicacao() {

@@ -162,6 +162,10 @@ Para executar também os testes de integração:
 
 O Surefire executa classes `*Test.java` durante a fase `test`. O Failsafe executa classes `*IT.java` durante `integration-test` e verifica os resultados em `verify`.
 
+O mesmo `./mvnw verify` também gera a cobertura JaCoCo usando os dados dos testes unitários e de integração. A cobertura mínima de linhas é de 80% em cada um dos dois domínios críticos: `br.com.fiap.oficina.domain` e `br.com.fiap.oficina.application`. O build falha quando qualquer um dos limites não é atingido. Não há exclusões de classes nesses pacotes.
+
+O relatório HTML por classe e pacote fica em `target/site/jacoco/index.html`; o relatório XML, em `target/site/jacoco/jacoco.xml`. A página inicial mostra a métrica de linhas cobertas e perdidas por pacote, permitindo conferir separadamente os dois domínios críticos. Os arquivos são gerados em `target/` e não devem ser versionados. O workflow de testes publica ambos junto aos relatórios de testes.
+
 O workflow **Testes** executa `./mvnw -B verify` em cada push e na abertura, reabertura ou atualização de pull requests, inclusive de forks. Para investigar uma falha, abra a verificação **Testes completos** no PR ou a execução na aba Actions e consulte os logs e o artefato `relatorios-testes`, quando disponível. Após a correção, um novo push dispara outra execução.
 
 Para impedir o merge com testes pendentes ou com falha, um administrador deve manter **Testes completos** como verificação obrigatória no ruleset de proteção da `main`. A aprovação do PR e as demais regras de proteção continuam necessárias; a configuração do workflow por si só não bloqueia o merge.
