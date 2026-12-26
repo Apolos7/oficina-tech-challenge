@@ -182,7 +182,7 @@ Pré-requisitos: Docker com daemon disponível, Bash, Python 3 e acesso à inter
 bash scripts/security/scan-vulnerabilities.sh
 ```
 
-O resumo registra a data UTC, o hash do commit analisado e as contagens por severidade. `dependencies.json` e `application-image.json` preservam os achados detalhados. O workflow executa a mesma análise e publica os arquivos no artefato `relatorios-testes`. Se Docker, os registries ou a base do Trivy estiverem indisponíveis, o resultado é incompleto e precisa ser repetido após recuperar o acesso; não deve ser tratado como análise sem achados.
+O resumo registra a data UTC, o hash do commit analisado e as contagens por severidade. `dependencies.json` e `application-image.json` preservam os achados detalhados. Para salvar uma cópia versionável em outro diretório, informe-o como primeiro argumento, por exemplo `bash scripts/security/scan-vulnerabilities.sh docs/security`. O workflow executa a mesma análise e publica os arquivos no artefato `relatorios-testes`. Se Docker, os registries ou a base do Trivy estiverem indisponíveis, o resultado é incompleto e precisa ser repetido após recuperar o acesso; não deve ser tratado como análise sem achados.
 
 ## Documentação da API
 

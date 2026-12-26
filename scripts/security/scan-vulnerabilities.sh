@@ -3,7 +3,7 @@ set -euo pipefail
 
 TRIVY_IMAGE="aquasec/trivy:0.77.0"
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-REPORT_DIR="${REPORT_DIR:-${PROJECT_ROOT}/target/security}"
+REPORT_DIR="${1:-${REPORT_DIR:-${PROJECT_ROOT}/target/security}}"
 MAVEN_REPOSITORY="${MAVEN_REPOSITORY:-${HOME}/.m2/repository}"
 IMAGE_REF="oficina:security-$(git -C "${PROJECT_ROOT}" rev-parse --short HEAD)"
 IMAGE_ARCHIVE="${REPORT_DIR}/application-image.tar"
