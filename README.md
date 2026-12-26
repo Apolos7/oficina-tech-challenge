@@ -168,6 +168,12 @@ Para impedir o merge com testes pendentes ou com falha, um administrador deve ma
 
 Os testes usam H2 em memória, incluindo os testes de integração e de migrations. Não é necessário iniciar o PostgreSQL nem carregar `DATABASE_URL`, `DATABASE_USERNAME` ou `DATABASE_PASSWORD` para executá-los. O PostgreSQL continua sendo o banco da aplicação; H2 é usado apenas no escopo de testes. Os testes de migrations verificam execução fora de ordem, checksum alterado, falha de SQL e conflito de versões, usando arquivos temporários próprios sem modificar as migrations da aplicação.
 
+## Análise de vulnerabilidades
+
+Execute `./mvnw -B -DskipTests dependency:go-offline` e depois `./scripts/analisar-vulnerabilidades.sh <commit>` para analisar as dependências e a imagem do commit indicado. O procedimento usa Docker, Python 3, um cache Maven populado e acesso às bases do Trivy; gera resultados e logs em `target/analise-vulnerabilidades/`. A conclusão do comando não significa ausência de achados.
+
+O [relatório de 25/12/2026](docs/seguranca/relatorio-vulnerabilidades-2026-12-25.md) detalha versões, resultados, limitações e pendências. Antes da entrega, repita a análise no commit efetivamente entregue e avalie os achados atuais.
+
 ## Documentação da API
 
 A priorização manual é consultada por `GET /api/ordens-servico/priorizacao`, que retorna `versao` e a lista ordenada `ordens`. Para alterá-la, use `PUT` na mesma rota com `{"versao":0,"ordens":["<uuid-da-os>"]}`. A lista substitui a anterior; uma lista vazia remove todas as prioridades. Use a versão obtida na última consulta: alterações concorrentes retornam `409` e exigem nova consulta. Apenas OS prontas para iniciar execução podem entrar na fila; a priorização é opcional e a OS sai da fila quando sua execução começa.

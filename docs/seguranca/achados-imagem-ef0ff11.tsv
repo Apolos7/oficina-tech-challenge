@@ -1,0 +1,171 @@
+alvo	pacote	cve	severidade	versao_instalada	versao_corrigida	estado	referencia
+ubuntu	bsdutils	CVE-2026-76642	MEDIUM	1:2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-76642
+ubuntu	bsdutils	CVE-2026-78408	MEDIUM	1:2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-78408
+ubuntu	dash	CVE-2026-102473	MEDIUM	0.5.12-12ubuntu3		affected	https://avd.aquasec.com/nvd/cve-2026-102473
+ubuntu	dash	CVE-2026-102474	MEDIUM	0.5.12-12ubuntu3		affected	https://avd.aquasec.com/nvd/cve-2026-102474
+ubuntu	dpkg	CVE-2026-91094	MEDIUM	1.23.7ubuntu1	1.23.7ubuntu1.1	fixed	https://avd.aquasec.com/nvd/cve-2026-91094
+ubuntu	gcc-16-base	CVE-2026-102010	MEDIUM	16-20260322-1ubuntu1	16-20260322-1ubuntu1.1	fixed	https://avd.aquasec.com/nvd/cve-2026-102010
+ubuntu	gcc-16-base	CVE-2026-114690	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-114690
+ubuntu	gcc-16-base	CVE-2026-114691	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-114691
+ubuntu	gcc-16-base	CVE-2026-115455	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-115455
+ubuntu	gcc-16-base	CVE-2026-115456	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-115456
+ubuntu	gcc-16-base	CVE-2026-125709	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-125709
+ubuntu	gpgv	CVE-2026-105712	LOW	2.4.8-4ubuntu3.1		affected	https://avd.aquasec.com/nvd/cve-2026-105712
+ubuntu	libblkid1	CVE-2026-76642	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-76642
+ubuntu	libblkid1	CVE-2026-78408	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-78408
+ubuntu	libc-bin	CVE-2026-136270	HIGH	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-136270
+ubuntu	libc-bin	CVE-2026-100290	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-100290
+ubuntu	libc-bin	CVE-2026-115819	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-115819
+ubuntu	libc-bin	CVE-2026-121757	MEDIUM	2.43-2ubuntu2.7		affected	https://avd.aquasec.com/nvd/cve-2026-121757
+ubuntu	libc-bin	CVE-2026-121758	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-121758
+ubuntu	libc-bin	CVE-2026-124024	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-124024
+ubuntu	libc-bin	CVE-2026-126765	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-126765
+ubuntu	libc-bin	CVE-2026-145112	MEDIUM	2.43-2ubuntu2.7		affected	https://avd.aquasec.com/nvd/cve-2026-145112
+ubuntu	libc-bin	CVE-2026-146837	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-146837
+ubuntu	libc-bin	CVE-2026-146838	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-146838
+ubuntu	libc-bin	CVE-2026-148716	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-148716
+ubuntu	libc-gconv-modules-extra	CVE-2026-136270	HIGH	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-136270
+ubuntu	libc-gconv-modules-extra	CVE-2026-100290	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-100290
+ubuntu	libc-gconv-modules-extra	CVE-2026-115819	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-115819
+ubuntu	libc-gconv-modules-extra	CVE-2026-121757	MEDIUM	2.43-2ubuntu2.7		affected	https://avd.aquasec.com/nvd/cve-2026-121757
+ubuntu	libc-gconv-modules-extra	CVE-2026-121758	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-121758
+ubuntu	libc-gconv-modules-extra	CVE-2026-124024	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-124024
+ubuntu	libc-gconv-modules-extra	CVE-2026-126765	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-126765
+ubuntu	libc-gconv-modules-extra	CVE-2026-145112	MEDIUM	2.43-2ubuntu2.7		affected	https://avd.aquasec.com/nvd/cve-2026-145112
+ubuntu	libc-gconv-modules-extra	CVE-2026-146837	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-146837
+ubuntu	libc-gconv-modules-extra	CVE-2026-146838	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-146838
+ubuntu	libc-gconv-modules-extra	CVE-2026-148716	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-148716
+ubuntu	libc6	CVE-2026-136270	HIGH	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-136270
+ubuntu	libc6	CVE-2026-100290	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-100290
+ubuntu	libc6	CVE-2026-115819	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-115819
+ubuntu	libc6	CVE-2026-121757	MEDIUM	2.43-2ubuntu2.7		affected	https://avd.aquasec.com/nvd/cve-2026-121757
+ubuntu	libc6	CVE-2026-121758	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-121758
+ubuntu	libc6	CVE-2026-124024	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-124024
+ubuntu	libc6	CVE-2026-126765	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-126765
+ubuntu	libc6	CVE-2026-145112	MEDIUM	2.43-2ubuntu2.7		affected	https://avd.aquasec.com/nvd/cve-2026-145112
+ubuntu	libc6	CVE-2026-146837	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-146837
+ubuntu	libc6	CVE-2026-146838	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-146838
+ubuntu	libc6	CVE-2026-148716	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-148716
+ubuntu	libexpat1	CVE-2025-66382	MEDIUM	2.7.4-1ubuntu0.4		affected	https://avd.aquasec.com/nvd/cve-2025-66382
+ubuntu	libexpat1	CVE-2026-141595	MEDIUM	2.7.4-1ubuntu0.4	2.7.4-1ubuntu0.5	fixed	https://avd.aquasec.com/nvd/cve-2026-141595
+ubuntu	libexpat1	CVE-2026-141596	MEDIUM	2.7.4-1ubuntu0.4	2.7.4-1ubuntu0.5	fixed	https://avd.aquasec.com/nvd/cve-2026-141596
+ubuntu	libexpat1	CVE-2026-154165	MEDIUM	2.7.4-1ubuntu0.4	2.7.4-1ubuntu0.6	fixed	https://avd.aquasec.com/nvd/cve-2026-154165
+ubuntu	libgcc-s1	CVE-2026-102010	MEDIUM	16-20260322-1ubuntu1	16-20260322-1ubuntu1.1	fixed	https://avd.aquasec.com/nvd/cve-2026-102010
+ubuntu	libgcc-s1	CVE-2026-114690	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-114690
+ubuntu	libgcc-s1	CVE-2026-114691	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-114691
+ubuntu	libgcc-s1	CVE-2026-115455	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-115455
+ubuntu	libgcc-s1	CVE-2026-115456	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-115456
+ubuntu	libgcc-s1	CVE-2026-125709	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-125709
+ubuntu	libmount1	CVE-2026-76642	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-76642
+ubuntu	libmount1	CVE-2026-78408	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-78408
+ubuntu	libp11-kit0	CVE-2026-13757	MEDIUM	0.26.2-2		affected	https://avd.aquasec.com/nvd/cve-2026-13757
+ubuntu	libp11-kit0	CVE-2026-18938	MEDIUM	0.26.2-2		affected	https://avd.aquasec.com/nvd/cve-2026-18938
+ubuntu	libsmartcols1	CVE-2026-76642	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-76642
+ubuntu	libsmartcols1	CVE-2026-78408	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-78408
+ubuntu	libssl3t64	CVE-2026-107493	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-107493
+ubuntu	libssl3t64	CVE-2026-107494	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-107494
+ubuntu	libssl3t64	CVE-2026-107496	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-107496
+ubuntu	libssl3t64	CVE-2026-120666	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-120666
+ubuntu	libssl3t64	CVE-2026-121481	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-121481
+ubuntu	libssl3t64	CVE-2026-121482	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-121482
+ubuntu	libssl3t64	CVE-2026-124709	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-124709
+ubuntu	libssl3t64	CVE-2026-35190	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-35190
+ubuntu	libssl3t64	CVE-2026-84785	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-84785
+ubuntu	libssl3t64	CVE-2026-84786	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-84786
+ubuntu	libssl3t64	CVE-2026-88822	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-88822
+ubuntu	libssl3t64	CVE-2026-88823	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-88823
+ubuntu	libssl3t64	CVE-2026-95690	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-95690
+ubuntu	libssl3t64	CVE-2026-95691	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-95691
+ubuntu	libssl3t64	CVE-2026-95692	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-95692
+ubuntu	libstdc++6	CVE-2026-102010	MEDIUM	16-20260322-1ubuntu1	16-20260322-1ubuntu1.1	fixed	https://avd.aquasec.com/nvd/cve-2026-102010
+ubuntu	libstdc++6	CVE-2026-114690	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-114690
+ubuntu	libstdc++6	CVE-2026-114691	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-114691
+ubuntu	libstdc++6	CVE-2026-115455	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-115455
+ubuntu	libstdc++6	CVE-2026-115456	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-115456
+ubuntu	libstdc++6	CVE-2026-125709	MEDIUM	16-20260322-1ubuntu1		affected	https://avd.aquasec.com/nvd/cve-2026-125709
+ubuntu	libsystemd0	CVE-2026-40228	LOW	259.9-0ubuntu0.1		affected	https://avd.aquasec.com/nvd/cve-2026-40228
+ubuntu	libudev1	CVE-2026-40228	LOW	259.9-0ubuntu0.1		affected	https://avd.aquasec.com/nvd/cve-2026-40228
+ubuntu	libuuid1	CVE-2026-76642	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-76642
+ubuntu	libuuid1	CVE-2026-78408	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-78408
+ubuntu	libzstd1	CVE-2026-124851	MEDIUM	1.5.7+dfsg-3	1.5.7+dfsg-3ubuntu0.1	fixed	https://avd.aquasec.com/nvd/cve-2026-124851
+ubuntu	locales	CVE-2026-136270	HIGH	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-136270
+ubuntu	locales	CVE-2026-100290	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-100290
+ubuntu	locales	CVE-2026-115819	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-115819
+ubuntu	locales	CVE-2026-121757	MEDIUM	2.43-2ubuntu2.7		affected	https://avd.aquasec.com/nvd/cve-2026-121757
+ubuntu	locales	CVE-2026-121758	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-121758
+ubuntu	locales	CVE-2026-124024	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-124024
+ubuntu	locales	CVE-2026-126765	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.8	fixed	https://avd.aquasec.com/nvd/cve-2026-126765
+ubuntu	locales	CVE-2026-145112	MEDIUM	2.43-2ubuntu2.7		affected	https://avd.aquasec.com/nvd/cve-2026-145112
+ubuntu	locales	CVE-2026-146837	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-146837
+ubuntu	locales	CVE-2026-146838	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-146838
+ubuntu	locales	CVE-2026-148716	MEDIUM	2.43-2ubuntu2.7	2.43-2ubuntu2.9	fixed	https://avd.aquasec.com/nvd/cve-2026-148716
+ubuntu	login	CVE-2026-76642	MEDIUM	1:4.16.0-2+really2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-76642
+ubuntu	login	CVE-2026-78408	MEDIUM	1:4.16.0-2+really2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-78408
+ubuntu	login.defs	CVE-2026-150246	HIGH	1:4.17.4-2ubuntu3	1:4.17.4-2ubuntu3.2	fixed	https://avd.aquasec.com/nvd/cve-2026-150246
+ubuntu	login.defs	CVE-2026-135901	MEDIUM	1:4.17.4-2ubuntu3	1:4.17.4-2ubuntu3.1	fixed	https://avd.aquasec.com/nvd/cve-2026-135901
+ubuntu	login.defs	CVE-2024-56433	LOW	1:4.17.4-2ubuntu3		affected	https://avd.aquasec.com/nvd/cve-2024-56433
+ubuntu	mount	CVE-2026-76642	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-76642
+ubuntu	mount	CVE-2026-78408	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-78408
+ubuntu	openssl	CVE-2026-107493	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-107493
+ubuntu	openssl	CVE-2026-107494	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-107494
+ubuntu	openssl	CVE-2026-107496	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-107496
+ubuntu	openssl	CVE-2026-120666	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-120666
+ubuntu	openssl	CVE-2026-121481	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-121481
+ubuntu	openssl	CVE-2026-121482	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-121482
+ubuntu	openssl	CVE-2026-124709	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-124709
+ubuntu	openssl	CVE-2026-35190	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-35190
+ubuntu	openssl	CVE-2026-84785	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-84785
+ubuntu	openssl	CVE-2026-84786	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-84786
+ubuntu	openssl	CVE-2026-88822	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-88822
+ubuntu	openssl	CVE-2026-88823	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-88823
+ubuntu	openssl	CVE-2026-95690	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-95690
+ubuntu	openssl	CVE-2026-95691	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-95691
+ubuntu	openssl	CVE-2026-95692	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-95692
+ubuntu	openssl-provider-legacy	CVE-2026-107493	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-107493
+ubuntu	openssl-provider-legacy	CVE-2026-107494	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-107494
+ubuntu	openssl-provider-legacy	CVE-2026-107496	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-107496
+ubuntu	openssl-provider-legacy	CVE-2026-120666	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-120666
+ubuntu	openssl-provider-legacy	CVE-2026-121481	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-121481
+ubuntu	openssl-provider-legacy	CVE-2026-121482	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-121482
+ubuntu	openssl-provider-legacy	CVE-2026-124709	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-124709
+ubuntu	openssl-provider-legacy	CVE-2026-35190	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-35190
+ubuntu	openssl-provider-legacy	CVE-2026-84785	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-84785
+ubuntu	openssl-provider-legacy	CVE-2026-84786	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-84786
+ubuntu	openssl-provider-legacy	CVE-2026-88822	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-88822
+ubuntu	openssl-provider-legacy	CVE-2026-88823	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-88823
+ubuntu	openssl-provider-legacy	CVE-2026-95690	MEDIUM	3.5.5-1ubuntu3.7		affected	https://avd.aquasec.com/nvd/cve-2026-95690
+ubuntu	openssl-provider-legacy	CVE-2026-95691	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-95691
+ubuntu	openssl-provider-legacy	CVE-2026-95692	MEDIUM	3.5.5-1ubuntu3.7	3.5.5-1ubuntu3.8	fixed	https://avd.aquasec.com/nvd/cve-2026-95692
+ubuntu	p11-kit	CVE-2026-13757	MEDIUM	0.26.2-2		affected	https://avd.aquasec.com/nvd/cve-2026-13757
+ubuntu	p11-kit	CVE-2026-18938	MEDIUM	0.26.2-2		affected	https://avd.aquasec.com/nvd/cve-2026-18938
+ubuntu	p11-kit-modules	CVE-2026-13757	MEDIUM	0.26.2-2		affected	https://avd.aquasec.com/nvd/cve-2026-13757
+ubuntu	p11-kit-modules	CVE-2026-18938	MEDIUM	0.26.2-2		affected	https://avd.aquasec.com/nvd/cve-2026-18938
+ubuntu	passwd	CVE-2026-150246	HIGH	1:4.17.4-2ubuntu3	1:4.17.4-2ubuntu3.2	fixed	https://avd.aquasec.com/nvd/cve-2026-150246
+ubuntu	passwd	CVE-2026-135901	MEDIUM	1:4.17.4-2ubuntu3	1:4.17.4-2ubuntu3.1	fixed	https://avd.aquasec.com/nvd/cve-2026-135901
+ubuntu	passwd	CVE-2024-56433	LOW	1:4.17.4-2ubuntu3		affected	https://avd.aquasec.com/nvd/cve-2024-56433
+ubuntu	perl-base	CVE-2025-15649	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.6	fixed	https://avd.aquasec.com/nvd/cve-2025-15649
+ubuntu	perl-base	CVE-2026-139841	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.7	fixed	https://avd.aquasec.com/nvd/cve-2026-139841
+ubuntu	perl-base	CVE-2026-139842	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.7	fixed	https://avd.aquasec.com/nvd/cve-2026-139842
+ubuntu	perl-base	CVE-2026-139843	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.7	fixed	https://avd.aquasec.com/nvd/cve-2026-139843
+ubuntu	perl-base	CVE-2026-139845	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.7	fixed	https://avd.aquasec.com/nvd/cve-2026-139845
+ubuntu	perl-base	CVE-2026-148636	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.6	fixed	https://avd.aquasec.com/nvd/cve-2026-148636
+ubuntu	perl-base	CVE-2026-151128	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.7	fixed	https://avd.aquasec.com/nvd/cve-2026-151128
+ubuntu	perl-base	CVE-2026-151129	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.7	fixed	https://avd.aquasec.com/nvd/cve-2026-151129
+ubuntu	perl-base	CVE-2026-40558	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.6	fixed	https://avd.aquasec.com/nvd/cve-2026-40558
+ubuntu	perl-base	CVE-2026-48959	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.5	fixed	https://avd.aquasec.com/nvd/cve-2026-48959
+ubuntu	perl-base	CVE-2026-48961	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.5	fixed	https://avd.aquasec.com/nvd/cve-2026-48961
+ubuntu	perl-base	CVE-2026-48962	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.5	fixed	https://avd.aquasec.com/nvd/cve-2026-48962
+ubuntu	perl-base	CVE-2026-7017	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.5	fixed	https://avd.aquasec.com/nvd/cve-2026-7017
+ubuntu	perl-base	CVE-2026-9538	MEDIUM	5.40.1-7ubuntu0.4	5.40.1-7ubuntu0.5	fixed	https://avd.aquasec.com/nvd/cve-2026-9538
+ubuntu	rust-coreutils	CVE-2026-35370	MEDIUM	0.10.0-1ubuntu2~26.04.1	0.10.0-1ubuntu2~26.04.2	fixed	https://avd.aquasec.com/nvd/cve-2026-35370
+ubuntu	tar	CVE-2026-18477	MEDIUM	1.35+dfsg-4ubuntu0.4	1.35+dfsg-4ubuntu0.5	fixed	https://avd.aquasec.com/nvd/cve-2026-18477
+ubuntu	tar	CVE-2026-18508	MEDIUM	1.35+dfsg-4ubuntu0.4	1.35+dfsg-4ubuntu0.5	fixed	https://avd.aquasec.com/nvd/cve-2026-18508
+ubuntu	util-linux	CVE-2026-76642	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-76642
+ubuntu	util-linux	CVE-2026-78408	MEDIUM	2.41.3-3ubuntu2.2	2.41.3-3ubuntu2.4	fixed	https://avd.aquasec.com/nvd/cve-2026-78408
+gobinary	stdlib	CVE-2026-97044	HIGH	v1.27.3	1.26.12, 1.27.5	fixed	https://avd.aquasec.com/nvd/cve-2026-97044
+gobinary	stdlib	CVE-2026-97048	HIGH	v1.27.3	1.26.12, 1.27.5	fixed	https://avd.aquasec.com/nvd/cve-2026-97048
+gobinary	stdlib	CVE-2026-97049	HIGH	v1.27.3	1.26.12, 1.27.5	fixed	https://avd.aquasec.com/nvd/cve-2026-97049
+gobinary	stdlib	CVE-2026-97050	HIGH	v1.27.3	1.27.5	fixed	https://avd.aquasec.com/nvd/cve-2026-97050
+gobinary	stdlib	CVE-2026-97053	HIGH	v1.27.3	1.26.12, 1.27.5	fixed	https://avd.aquasec.com/nvd/cve-2026-97053
+gobinary	stdlib	CVE-2026-97047	MEDIUM	v1.27.3	1.26.12, 1.27.5	fixed	https://avd.aquasec.com/nvd/cve-2026-97047
+gobinary	stdlib	CVE-2026-97054	MEDIUM	v1.27.3	1.26.11, 1.27.4	fixed	https://avd.aquasec.com/nvd/cve-2026-97054
