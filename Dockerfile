@@ -13,7 +13,7 @@ RUN ./mvnw -q -DskipTests package
 RUN java -Djarmode=tools -jar target/*.jar extract --layers --destination extracted \
     && mv extracted/application/*.jar extracted/application/app.jar
 
-FROM eclipse-temurin:27-jre
+FROM eclipse-temurin:27-jre-alpine-3.24
 
 WORKDIR /app
 
