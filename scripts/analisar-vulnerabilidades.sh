@@ -10,9 +10,18 @@ trivy='aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7
 temporario=$(mktemp -d "${TMPDIR:-/tmp}/oficina-vulnerabilidades.XXXXXXXX")
 cache=${TRIVY_CACHE_DIR:-"$temporario/cache"}
 imagem="oficina-analise-vulnerabilidades:${commit:0:12}-$$"
+docker_cli=${DOCKER_BIN:-docker}
+
+volume_host() {
+    if [[ "$docker_cli" == *.exe ]]; then
+        wslpath -w "$1"
+    else
+        printf '%s' "$1"
+    fi
+}
 
 limpar() {
-    docker image rm "$imagem" >/dev/null 2>&1 || true
+    "$docker_cli" image rm "$imagem" >/dev/null 2>&1 || true
     rm -rf -- "$temporario"
 }
 trap limpar EXIT
@@ -26,9 +35,12 @@ mkdir -p "$resultado" "$temporario/fonte" "$cache"
 git -C "$raiz" archive "$commit" | tar -x -C "$temporario/fonte"
 printf 'commit=%s\ndata_utc=%s\nscanner=%s\n' "$commit" "$instante" "$trivy" > "$resultado/metadados.txt"
 
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$temporario/fonte:/projeto:ro" \
-    -v "$repositorio_maven:/tmp/.m2/repository:ro" \
-    -v "$cache:/cache" "$trivy" \
+docker_source=$(volume_host "$temporario/fonte")
+docker_maven=$(volume_host "$repositorio_maven")
+docker_cache=$(volume_host "$cache")
+"$docker_cli" run --rm -e HOME=/tmp -v "$docker_source:/projeto:ro" \
+    -v "$docker_maven:/tmp/.m2/repository:ro" \
+    -v "$docker_cache:/cache" "$trivy" \
     fs --cache-dir /cache --scanners vuln --include-dev-deps --list-all-pkgs --skip-version-check --format json /projeto \
     > "$resultado/dependencias.json" 2> "$resultado/dependencias.log"
 if grep -q 'Dependency version cannot be determined' "$resultado/dependencias.log"; then
@@ -44,11 +56,13 @@ if not packages or any(not p.get("Version") for p in packages):
     raise SystemExit("Análise Maven incompleta: pacotes ou versões ausentes")
 PY
 
-docker build --pull -t "$imagem" "$temporario/fonte" > "$resultado/build.log" 2>&1
-docker image inspect "$imagem" --format 'imagem_id={{.Id}}' >> "$resultado/metadados.txt"
-docker save -o "$temporario/imagem.tar" "$imagem"
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$temporario/imagem.tar:/entrada/imagem.tar:ro" \
-    -v "$cache:/cache" "$trivy" \
+"$docker_cli" build --pull -t "$imagem" "$docker_source" > "$resultado/build.log" 2>&1
+"$docker_cli" image inspect "$imagem" --format 'imagem_id={{.Id}}' >> "$resultado/metadados.txt"
+docker_tar=$(volume_host "$temporario/imagem.tar")
+"$docker_cli" save -o "$docker_tar" "$imagem"
+docker_image=$(volume_host "$temporario/imagem.tar")
+"$docker_cli" run --rm -e HOME=/tmp -v "$docker_image:/entrada/imagem.tar:ro" \
+    -v "$docker_cache:/cache" "$trivy" \
     image --cache-dir /cache --input /entrada/imagem.tar --scanners vuln --list-all-pkgs --skip-version-check --format json \
     > "$resultado/imagem.json" 2> "$resultado/imagem.log"
 python3 - "$resultado/imagem.json" <<'PY'
