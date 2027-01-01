@@ -26,7 +26,7 @@ mkdir -p "$resultado" "$temporario/fonte" "$cache"
 git -C "$raiz" archive "$commit" | tar -x -C "$temporario/fonte"
 printf 'commit=%s\ndata_utc=%s\nscanner=%s\n' "$commit" "$instante" "$trivy" > "$resultado/metadados.txt"
 
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$temporario/fonte:/projeto:ro" \
+docker run --rm -e HOME=/tmp -v "$temporario/fonte:/projeto:ro" \
     -v "$repositorio_maven:/tmp/.m2/repository:ro" \
     -v "$cache:/cache" "$trivy" \
     fs --cache-dir /cache --scanners vuln --include-dev-deps --list-all-pkgs --skip-version-check --format json /projeto \
@@ -47,7 +47,7 @@ PY
 docker build --pull -t "$imagem" "$temporario/fonte" > "$resultado/build.log" 2>&1
 docker image inspect "$imagem" --format 'imagem_id={{.Id}}' >> "$resultado/metadados.txt"
 docker save -o "$temporario/imagem.tar" "$imagem"
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$temporario/imagem.tar:/entrada/imagem.tar:ro" \
+docker run --rm -e HOME=/tmp -v "$temporario/imagem.tar:/entrada/imagem.tar:ro" \
     -v "$cache:/cache" "$trivy" \
     image --cache-dir /cache --input /entrada/imagem.tar --scanners vuln --list-all-pkgs --skip-version-check --format json \
     > "$resultado/imagem.json" 2> "$resultado/imagem.log"
