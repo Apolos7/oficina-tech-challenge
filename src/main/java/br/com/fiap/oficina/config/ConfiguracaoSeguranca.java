@@ -1,6 +1,7 @@
 package br.com.fiap.oficina.config;
 
 import br.com.fiap.oficina.adapter.in.security.EmissorDeToken;
+import br.com.fiap.oficina.adapter.in.security.DecodificadorJwtRotativo;
 import br.com.fiap.oficina.adapter.out.security.ServicoDeContasJdbc;
 import br.com.fiap.oficina.adapter.out.security.CodificadorDeSenhaBCrypt;
 import br.com.fiap.oficina.adapter.out.persistence.RepositorioContasJdbc;
@@ -24,19 +25,10 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtValidators;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import java.util.Base64;
 import java.util.List;
 
 @Configuration
@@ -93,13 +85,9 @@ class ConfiguracaoSeguranca {
     }
 
     @Bean
-    JwtDecoder decodificadorJwt(@Value("${seguranca.jwt.chave}") String segredoCodificado) {
-        SecretKey chave = new SecretKeySpec(Base64.getDecoder().decode(segredoCodificado), "HmacSHA256");
-        NimbusJwtDecoder decodificador = NimbusJwtDecoder.withSecretKey(chave).macAlgorithm(MacAlgorithm.HS256).build();
-        OAuth2TokenValidator<Jwt> validador =
-                new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer("oficina"));
-        decodificador.setJwtValidator(validador);
-        return decodificador;
+    JwtDecoder decodificadorJwt(@Value("${seguranca.jwt.chave:}") String segredoAtivo,
+                                @Value("${seguranca.jwt.chave-anterior:}") String segredoAnterior) {
+        return new DecodificadorJwtRotativo(segredoAtivo, segredoAnterior);
     }
 
     @Bean
