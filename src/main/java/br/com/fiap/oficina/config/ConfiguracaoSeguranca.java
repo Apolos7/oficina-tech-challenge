@@ -24,6 +24,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
@@ -58,6 +61,7 @@ class ConfiguracaoSeguranca {
     }
 
     @Bean
+    @Order(Ordered.LOWEST_PRECEDENCE)
     ApplicationRunner provisionarAdministradorInicial(RepositorioContas contas,
                                                        GestaoContas gestao,
                                                        @Value("${seguranca.conta-inicial.nome-usuario:}") String nomeUsuario,
@@ -67,7 +71,11 @@ class ConfiguracaoSeguranca {
             if (nomeUsuario.isBlank() || senha.isBlank()) {
                 throw new IllegalStateException("Configure o usuário e a senha do administrador inicial juntos");
             }
-            if (!contas.existeAdministrador()) gestao.criar(nomeUsuario, senha, List.of("ADMINISTRADOR"));
+            try {
+                if (!contas.existeAdministrador()) gestao.criar(nomeUsuario, senha, List.of("ADMINISTRADOR"));
+            } catch (DataAccessException indisponibilidadeDoEsquema) {
+                // Uma falha de migrations deve deixar a aplicação disponível para diagnóstico.
+            }
         };
     }
 
@@ -125,6 +133,7 @@ class ConfiguracaoSeguranca {
                 .authorizeHttpRequests(autorizacao -> autorizacao
                         .requestMatchers(EndpointRequest.to("health")).permitAll()
                         .requestMatchers("/api/autenticacao/login").permitAll()
+                        .requestMatchers("/api/administracao/migrations/**").hasAuthority("migration:gerenciar")
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())

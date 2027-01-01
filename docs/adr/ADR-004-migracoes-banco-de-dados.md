@@ -28,9 +28,9 @@ Após uma migração ser aplicada em qualquer ambiente compartilhado, seu conte�
 
 ### Execução e controle administrativo
 
-Temporariamente, o Spring Boot executa o Flyway na inicialização, valida o histórico e aplica migrations pendentes. Falhas de conexão, validação ou execução impedem a inicialização. O processo de entrega deve aguardar a inicialização bem-sucedida antes de liberar tráfego. A execução usa as migrations empacotadas no artefato e mantém `outOfOrder` habilitado.
+O Spring Boot executa o Flyway na inicialização, valida o histórico e aplica migrations pendentes do artefato. Falhas de conexão, validação ou execução mantêm a aplicação disponível para diagnóstico, mas bloqueiam as rotas de negócio. A execução usa as migrations empacotadas no artefato e mantém `outOfOrder` habilitado.
 
-Como evolução planejada, a aplicação disponibilizará operações administrativas para consultar o estado e controlar a execução, e a execução automática será revista. A inicialização dessas operações, incluindo sua autenticação e autorização, não poderá depender de tabelas ou estruturas que ainda precisam ser migradas. Os endpoints protegidos e o bloqueio de tráfego permanecem pendentes. O plugin Maven também está disponível para operações manuais; ele utiliza os scripts do checkout, que deve corresponder exatamente ao artefato implantado.
+As operações administrativas estão disponíveis para consultar o estado, validar arquivos e checksums, e executar migrations pendentes do artefato implantado. A inicialização dessas operações, incluindo autenticação JWT e autorização pelo escopo `migration:gerenciar`, não depende das tabelas de negócio. O plugin Maven também está disponível para operações manuais; ele utiliza os scripts do checkout, que deve corresponder exatamente ao artefato implantado.
 
 O contrato a detalhar na implementação terá as seguintes operações administrativas, protegidas por JWT e por autorização específica para gerenciamento de migrações:
 
@@ -45,7 +45,7 @@ As respostas não devem expor credenciais nem o conteúdo dos scripts SQL. A imp
 
 ### Rollout administrativo planejado
 
-O fluxo abaixo depende das operações administrativas ainda não implementadas. Enquanto elas não estiverem disponíveis, as migrations são executadas na inicialização, e o processo de entrega deve aguardar seu sucesso antes de liberar tráfego.
+O fluxo operacional usa os endpoints administrativos abaixo. A execução na inicialização é uma tentativa automática; se falhar, o tráfego permanece bloqueado até uma execução administrativa e validação bem-sucedidas.
 
 1. Disponibilizar o artefato da nova versão com as migrações necessárias, mantendo o tráfego de negócio bloqueado para essa versão.
 2. Consultar o estado do banco e validar o histórico com os arquivos disponíveis no artefato.
@@ -71,7 +71,7 @@ Quando for necessária uma correção no banco, ela deverá ser preparada e vers
 ### Custos e cuidados
 
 - Migrações fora de ordem podem produzir resultados diferentes em bancos com históricos distintos e exigem testes dos dois percursos.
-- Os endpoints de administração e o mecanismo que impede o tráfego de negócio precisam funcionar com o esquema ainda não atualizado.
+- Os endpoints de administração e o mecanismo que impede o tráfego de negócio devem continuar funcionando com o esquema ainda não atualizado.
 - O controle de autenticação e autorização das operações administrativas e a compatibilidade entre versões precisam ser implementados e testados.
 - Scripts corretivos e restauração exigem planejamento, principalmente para alterações destrutivas ou de dados.
 
@@ -83,7 +83,4 @@ Quando for necessária uma correção no banco, ela deverá ser preparada e vers
 ## Pendências de implementação
 
 - Implementar e testar o script de criação, as dependências e a configuração do Flyway para PostgreSQL.
-- Definir os caminhos HTTP, formatos de resposta e mecanismo de autorização dos endpoints administrativos, preservando as operações descritas nesta ADR.
-- Implementar o controle de disponibilidade para tráfego de negócio e o acesso administrativo independente do esquema pendente.
-- Testar reconstrução do banco, execução fora de ordem, conflitos de versão, checksums, falhas e concorrência.
-- Documentar e testar a declaração de compatibilidade entre versões, o rollout, o rollback da aplicação e os procedimentos de backup e restauração.
+- Documentar e testar a declaração de compatibilidade entre versões, o rollback da aplicação e os procedimentos de backup e restauração.
