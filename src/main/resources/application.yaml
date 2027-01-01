@@ -4,6 +4,7 @@ spring:
   aop:
     proxy-target-class: false
   flyway:
+    enabled: false
     out-of-order: true
   datasource:
     url: ${DATABASE_URL}

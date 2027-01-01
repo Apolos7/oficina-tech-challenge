@@ -176,6 +176,16 @@ A priorização manual é consultada por `GET /api/ordens-servico/priorizacao`, 
 
 Com a aplicação em execução, acesse `http://localhost:8080/swagger-ui/index.html` para a documentação interativa ou `http://localhost:8080/v3/api-docs` para o documento OpenAPI em JSON.
 
+### Administração de migrations
+
+O startup tenta validar e aplicar as migrations empacotadas no artefato. Se essa operação falhar, a aplicação continua disponível para diagnóstico, mas responde `503` às rotas de negócio até que uma execução e validação concluam com sucesso. As rotas administrativas e de autenticação permanecem acessíveis.
+
+- `GET /api/administracao/migrations` consulta migrations aplicadas, pendentes, fora de ordem e falhas conhecidas.
+- `POST /api/administracao/migrations/validar` valida os arquivos empacotados contra o histórico do banco.
+- `POST /api/administracao/migrations/executar` aplica as migrations pendentes do artefato e valida novamente o estado.
+
+As três operações exigem um JWT com escopo `migration:gerenciar`, concedido ao papel `ADMINISTRADOR`. A execução respeita o lock do Flyway; solicitações concorrentes são serializadas e o resultado só indica sucesso depois da validação e da ausência de migrations pendentes. Respostas não incluem credenciais nem SQL. Falhas aparecem como estado administrativo genérico; os detalhes ficam nos logs da aplicação.
+
 - `POST /api/clientes` cadastra um cliente e retorna `201` e os dados cadastrados.
 - `GET /api/clientes?documento={cpfOuCnpj}` consulta um cliente e retorna `200` ou `404`.
 - `PUT /api/clientes/{id}` atualiza nome, e-mail e telefone de um cliente sem alterar seu CPF ou CNPJ; retorna `200`, `400` ou `404`.
