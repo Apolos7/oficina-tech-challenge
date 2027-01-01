@@ -67,6 +67,12 @@ O escopo `estoque:listar` permite ao mecânico consultar a lista de itens e seus
 - **Autorização dentro dos casos de uso ou agregados:** descartada porque acoplaria regras de acesso do transporte às regras de negócio e ao núcleo hexagonal.
 - **Uma role única de administrador para todas as operações:** descartada por não refletir as responsabilidades distintas de atendimento, mecânica e estoque.
 
-## Evoluções ainda pendentes
+## Rotação e recuperação da chave de assinatura
 
-- Definir política operacional de rotação e recuperação da chave de assinatura.
+A variável `SEGREDO_JWT` contém a chave ativa, usada para assinar novos tokens. `SEGREDO_JWT_ANTERIOR` é opcional e habilita validação com duas chaves durante uma rotação planejada. Ambas são Base64, devem representar pelo menos 32 bytes e são fornecidas exclusivamente por configuração protegida do ambiente. A aplicação falha ao iniciar se a chave ativa estiver ausente ou inválida; mensagens de erro não incluem os valores.
+
+Os tokens emitidos durante a rotação mantêm a validade curta já configurada (15 minutos por padrão). Para uma rotação sem interrupção entre instâncias, a transição ocorre em duas fases: primeiro todas as instâncias recebem `ativa=O` e `anterior=N`, continuando a emitir com `O` enquanto aceitam ambas; depois todas passam para `ativa=N` e `anterior=O`. Após a última instância deixar de emitir com `O`, aguarda-se a maior validade configurada antes de remover `O` da lista aceita. Tokens são stateless e não são renovados automaticamente.
+
+Em suspeita de comprometimento, a chave comprometida nunca ocupa a configuração de anterior. O operador gera uma chave nova, drena ou para todas as instâncias que ainda aceitam a comprometida, configura apenas a chave nova, reinicia o conjunto e mantém o tráfego bloqueado até confirmar a retirada em todas as instâncias. Isso revoga os tokens antigos e exige novo login. Se não for possível retirar a chave de todas as instâncias de forma coordenada, a aplicação não deve receber tráfego durante a recuperação.
+
+Testes cobrem a chave ativa e a anterior, expiração, chave ausente/inválida e recuperação após comprometimento. A configuração de ambiente local fica em `infra/local/.local`, ignorado pelo Git; em ambientes não locais, use o gerenciador de segredos do ambiente.

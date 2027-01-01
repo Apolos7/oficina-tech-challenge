@@ -15,6 +15,7 @@ notificacoes:
 seguranca:
   jwt:
     chave: ${SEGREDO_JWT}
+    chave-anterior: ${SEGREDO_JWT_ANTERIOR:}
     validade-segundos: ${VALIDADE_JWT_SEGUNDOS:900}
   conta-inicial:
     nome-usuario: ${USUARIO_ADMINISTRADOR_INICIAL:}
